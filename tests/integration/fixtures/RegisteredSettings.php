@@ -396,7 +396,9 @@ final class RegisteredSettings
     /** @return array<string, string> Plugin directory (real path, trailing slash) per owner; Pro only while loaded. */
     private static function roots(): array
     {
-        $roots = ['free' => rtrim((string) realpath(dirname(__DIR__, 3)), '/') . '/'];
+        // From the loaded class, not this checkout: an installed archive runs
+        // Free from its own plugin directory.
+        $roots = ['free' => rtrim((string) realpath(dirname((string) (new \ReflectionClass(\Elemacy\Core\Elemacy::class))->getFileName(), 3)), '/') . '/'];
         if (class_exists(\ElemacyPro\Core\ElemacyPro::class)) {
             $roots['pro'] = rtrim((string) realpath(dirname((string) (new \ReflectionClass(\ElemacyPro\Core\ElemacyPro::class))->getFileName(), 3)), '/') . '/';
         }
