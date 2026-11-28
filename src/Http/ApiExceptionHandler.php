@@ -9,7 +9,7 @@ use Elemacy\Http\Exceptions\ValidationException;
 use Throwable;
 
 /**
- * @api
+ * @internal
  */
 class ApiExceptionHandler
 {

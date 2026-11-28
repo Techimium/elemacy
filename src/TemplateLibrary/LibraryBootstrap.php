@@ -42,21 +42,17 @@ class LibraryBootstrap
     }
 
     /**
-     * Core owns the generic "section" block type, so the library always has a
-     * default type even with every module off; it is referenced by ID rather
-     * than auto-resolved. Modules register their own specialized types at
-     * the default `init` priority, and add-ons contribute more through
-     * LIBRARY_TYPES_REGISTER_ACTION at priority 20 — after the modules, and
-     * never on plugins_loaded, which would load translations too early.
+     * The library offers only types a shipped feature can place on a page, so
+     * Core registers none: modules register their own types at the default
+     * `init` priority (Loop Item, for the Loop Builder), and add-ons
+     * contribute more through LIBRARY_TYPES_REGISTER_ACTION at priority 20,
+     * after the modules, and never on plugins_loaded, which would load
+     * translations too early. With every module off no type exists and the
+     * library screen says so. Items of a type that is no longer registered
+     * stay in the database and are simply not listed.
      */
     protected function register_types(): void
     {
-        add_action('init', static function (): void {
-            TypeRegistry::instance()->register(
-                new TypeDefinition('section', __('Section', 'elemacy'), 'block', 'core')
-            );
-        }, 5);
-
         add_action('init', static function (): void {
             do_action(Hooks::LIBRARY_TYPES_REGISTER_ACTION, TypeRegistry::instance());
         }, 20);

@@ -40,7 +40,7 @@
         } catch (e) {
             return null;
         }
-        if (!request || !window.elemacy) {
+        if (!request || !window.elemacyLoopConfig) {
             return null;
         }
 
@@ -55,12 +55,11 @@
             load: function (page) {
                 return new Promise(function (resolve, reject) {
                     $.ajax({
-                        url: window.elemacy.ajax_url,
+                        url: window.elemacyLoopConfig.ajaxUrl,
                         type: 'POST',
                         dataType: 'json',
                         data: {
                             action: 'elemacy_loop_builder_pagination',
-                            _wpnonce: window.elemacy.nonce,
                             request: JSON.stringify($.extend({}, request, { page: page })),
                             paginate_base: paginateBase
                         }

@@ -22,7 +22,7 @@ final class TermStepResolver implements AddressStepResolverInterface
         return 'term';
     }
 
-    public function resolve(AddressStep $step, ?LoopItemInterface $parent): ?LoopItemInterface
+    public function resolve(AddressStep $step, ?LoopItemInterface $parent_item): ?LoopItemInterface
     {
         $id = ctype_digit($step->locator()) ? (int) $step->locator() : 0;
         $term = $id > 0 ? get_term($id) : null;

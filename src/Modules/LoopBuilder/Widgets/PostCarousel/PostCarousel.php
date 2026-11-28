@@ -42,12 +42,13 @@ class PostCarousel extends PostWidget
 
     public function get_style_depends()
     {
-        return ['elemacy-loop-carousel', 'elemacy-post-card'];
+        return ['e-swiper', 'elemacy-loop-carousel', 'elemacy-post-card'];
     }
 
     public function get_script_depends()
     {
-        return ['elemacy-loop-carousel', 'elemacy-post-carousel'];
+        // loop-carousel.js handles both carousels.
+        return ['swiper', 'elemacy-loop-carousel'];
     }
 
     public function items_count_label(): string

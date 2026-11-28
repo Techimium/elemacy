@@ -21,15 +21,20 @@
     // runReadyTrigger records a call per invocation on the element itself,
     // so a test can assert exactly how many times it ran for a given
     // subtree — the whole point of "initialize each subtree once".
-    window.elementorFrontend = {
-      elementsHandler: {
-        runReadyTrigger: function ($element) {
-          var el = $element.get ? $element.get(0) : $element;
-          var count = parseInt(el.getAttribute('data-ready-trigger-count') || '0', 10);
-          el.setAttribute('data-ready-trigger-count', String(count + 1));
-        }
+    window.elemacyFixtureHandler = {
+      runReadyTrigger: function ($element) {
+        var el = $element.get ? $element.get(0) : $element;
+        var count = parseInt(el.getAttribute('data-ready-trigger-count') || '0', 10);
+        el.setAttribute('data-ready-trigger-count', String(count + 1));
       }
     };
+    // Like Elementor, the handler exists only once the front-end has
+    // started. `?started` loads this page as if the lifecycle script were
+    // delayed until after that, so the init event is already behind it.
+    window.elementorFrontend = {};
+    if (/[?&]started\b/.test(location.search)) {
+      window.elementorFrontend.elementsHandler = window.elemacyFixtureHandler;
+    }
   </script>
   <script src="elementor-lifecycle.js"></script>
 </body>

@@ -4,13 +4,14 @@ namespace Elemacy\Modules\ThemeBuilder\Compatibility\Themes;
 
 defined('ABSPATH') || exit;
 
+use Elemacy\Modules\ThemeBuilder\Compatibility\ElementorProLocations;
 use Elemacy\Modules\ThemeBuilder\Compatibility\LayoutWrapperReader;
 use Elemacy\Modules\ThemeBuilder\Contracts\ThemeChromeInterface;
 use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
 
 /**
  * Generic adapter for any classic theme without a dedicated one. See
- * docs/ARCHITECTURE.md § Native chrome replacement.
+ * docs/features/theme-builder.md.
  *
  * For each replaced side it prints Elemacy's own document shell, then loads
  * the theme's header.php/footer.php into a discarded buffer. The load is a
@@ -24,6 +25,13 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
  * template, so the page stays balanced and keeps the theme's layout. See
  * LayoutWrapperReader.
  *
+ * When another owner prints the document shell for a side (Elementor Pro's
+ * own fallback, which on such a theme opens and closes the document whenever
+ * it has a header or a footer template), the adapter prints only the Elemacy
+ * template there, inside that owner's shell: after its body-open on the
+ * header side, before its wp_footer on the footer side. The owner already
+ * discards the theme file, so nothing else is done on that side.
+ *
  * @internal
  */
 class ClassicThemeCompatibility implements ThemeCompatibilityInterface
@@ -34,6 +42,13 @@ class ClassicThemeCompatibility implements ThemeCompatibilityInterface
      * they would before the theme's own template.
      */
     private const PRIORITY = 1000;
+
+    /**
+     * Just before the default priority, where Elementor Pro's fallback prints
+     * the footer shell, so the Footer template lands inside the body it is
+     * about to close.
+     */
+    private const BEFORE_FOREIGN_SHELL = 9;
 
     /**
      * Shell hooks each side's view runs to completion. They are neutralized
@@ -48,6 +63,9 @@ class ClassicThemeCompatibility implements ThemeCompatibilityInterface
     /** @var ThemeChromeInterface */
     private $manager;
 
+    /** @var array<string, bool> Sides already printed into another owner's shell. */
+    private $printed_into_foreign_shell = [];
+
     public function register(ThemeChromeInterface $manager): void
     {
         $this->manager = $manager;
@@ -59,6 +77,9 @@ class ClassicThemeCompatibility implements ThemeCompatibilityInterface
         }
 
         if ($manager->replaces_native_chrome('footer')) {
+            add_action('get_footer', function () {
+                $this->print_before_foreign_footer_shell();
+            }, self::BEFORE_FOREIGN_SHELL, 0);
             add_action('get_footer', function ($name = null, $args = []) {
                 $this->replace('footer', $name, (array) $args);
             }, self::PRIORITY, 2);
@@ -78,6 +99,19 @@ class ClassicThemeCompatibility implements ThemeCompatibilityInterface
      */
     protected function replace(string $side, $name, array $args): void
     {
+        if (!empty($this->printed_into_foreign_shell[$side])) {
+            return;
+        }
+        // Another owner's shell already opened the document (header), or
+        // closed it before the early footer hook could print (a priority
+        // below it): print only the template, never a second shell.
+        if (null !== $this->foreign_shell_priority($side)) {
+            $this->printed_into_foreign_shell[$side] = true;
+            $this->print_template($side);
+
+            return;
+        }
+
         if ('header' === $side) {
             $this->print_shell_open();
         }
@@ -112,6 +146,31 @@ class ClassicThemeCompatibility implements ThemeCompatibilityInterface
 
         // PHPCS - the template and shell are already escaped output; the wrappers are theme markup.
         echo $wrappers['before'], $template, $wrappers['after'], $closing; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+
+    /**
+     * Prints the Footer template ahead of another owner's footer shell, which
+     * would otherwise close the document before the late replacement runs.
+     */
+    private function print_before_foreign_footer_shell(): void
+    {
+        $priority = $this->foreign_shell_priority('footer');
+        if (null === $priority || $priority <= self::BEFORE_FOREIGN_SHELL) {
+            return;
+        }
+
+        $this->printed_into_foreign_shell['footer'] = true;
+        $this->print_template('footer');
+    }
+
+    /**
+     * The get_header/get_footer priority at which another owner prints the
+     * document shell for $side, or null when none does. Only Elementor Pro's
+     * fallback is known to.
+     */
+    protected function foreign_shell_priority(string $side): ?int
+    {
+        return ElementorProLocations::shell_priority($side);
     }
 
     /** Returns what $render printed, closing the buffer even if it throws. */

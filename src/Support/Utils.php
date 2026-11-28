@@ -9,11 +9,6 @@ defined('ABSPATH') || exit;
  */
 class Utils
 {
-    public static function get_plugin_version()
-    {
-        return ELEMACY_VERSION;
-    }
-
     public static function is_pro_active(): bool
     {
         return defined('ELEMACY_PRO_VERSION');

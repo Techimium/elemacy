@@ -174,6 +174,66 @@ final class LoopControlDefaultsTest extends IntegrationTestCase
         self::assertSame([], $this->redeclared_controls(), 'Elementor silently drops a control whose name is already registered.');
     }
 
+    /**
+     * An add-on source's setting names share the widgets' flat namespace with
+     * every other source, so each starts with its source key and an
+     * underscore (design D4: `acf_repeater_field` for source `acf_repeater`).
+     * Free's own sources predate the rule and stay frozen as they are.
+     */
+    public function testEveryAddOnSourceSettingStartsWithItsSourceKey(): void
+    {
+        self::assertSame([], $this->unprefixed_addon_controls($this->rebuild_stacks(), $this->addon_source_keys()));
+    }
+
+    public function testAnUnprefixedAddOnSettingIsCaught(): void
+    {
+        $registry = LoopDataSourceRegistry::instance();
+        $original = $registry->all();
+        $registry->register(new class () implements LoopDataSourceInterface {
+            public function get_key(): string
+            {
+                return 'fixture_addon';
+            }
+
+            public function get_label(): string
+            {
+                return 'Fixture add-on';
+            }
+
+            public function register_controls(BaseWidget $widget): void
+            {
+                $widget->add_control('fixture_addon_ok', ['type' => Controls_Manager::TEXT, 'condition' => ['data_source' => 'fixture_addon']]);
+                $widget->add_control('unprefixed_setting', ['type' => Controls_Manager::TEXT, 'condition' => ['data_source' => 'fixture_addon']]);
+            }
+
+            public function get_items(array $settings): LoopResultDTO
+            {
+                return new LoopResultDTO();
+            }
+
+            public function register_preview_controls(PreviewablePageBase $document): void
+            {
+            }
+
+            public function resolve_preview_item(array $settings): ?LoopItemInterface
+            {
+                return null;
+            }
+        });
+
+        try {
+            $problems = $this->unprefixed_addon_controls($this->rebuild_stacks(), array_merge($this->addon_source_keys(), ['fixture_addon']));
+            self::assertNotSame([], $problems);
+            self::assertStringContainsString('unprefixed_setting', implode("\n", $problems));
+            self::assertStringNotContainsString('fixture_addon_ok', implode("\n", $problems));
+        } finally {
+            $property = new \ReflectionProperty($registry, 'sources');
+            $property->setAccessible(true);
+            $property->setValue($registry, $original);
+            $this->rebuild_stacks();
+        }
+    }
+
     public function testAClashingSourceControlIsCaught(): void
     {
         $registry = LoopDataSourceRegistry::instance();
@@ -243,7 +303,7 @@ final class LoopControlDefaultsTest extends IntegrationTestCase
         $term = wp_insert_term('Default parity ' . bin2hex(random_bytes(4)), 'category');
         self::assertIsArray($term);
         $facts = ['post_id' => $post, 'term_id' => (int) $term['term_id']];
-        $authored = ['acf_repeater' => ['repeater_field' => $this->repeater_on($post)]];
+        $authored = ['acf_repeater' => ['acf_repeater_field' => $this->repeater_on($post)]];
         $grid = $this->rebuild_stacks()['elemacy-loop-grid'];
 
         try {
@@ -319,15 +379,46 @@ final class LoopControlDefaultsTest extends IntegrationTestCase
         return 'elemacy_parity_rows';
     }
 
+    /** @return string[] Keys of the data sources an add-on (Pro) registers. */
+    private function addon_source_keys(): array
+    {
+        $keys = [];
+        foreach (LoopDataSourceRegistry::instance()->all() as $key => $source) {
+            if (0 === strpos(get_class($source), 'ElemacyPro\\')) {
+                $keys[] = (string) $key;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * @param array<string, array<string, array>> $stacks      stack => name => control
+     * @param string[]                            $addon_keys  Source keys the rule applies to.
+     * @return string[] One sentence per control conditioned on an add-on source whose name lacks "<key>_".
+     */
+    private function unprefixed_addon_controls(array $stacks, array $addon_keys): array
+    {
+        $problems = [];
+        foreach ($stacks as $stack => $controls) {
+            foreach ($controls as $name => $control) {
+                foreach (['data_source', 'preview_data_source'] as $condition_key) {
+                    foreach ((array) ($control['condition'][$condition_key] ?? []) as $source) {
+                        if (in_array($source, $addon_keys, true) && 0 !== strpos((string) $name, $source . '_')) {
+                            $problems[] = "$stack: setting \"$name\" belongs to add-on source \"$source\" but does not start with \"{$source}_\" (design D4).";
+                        }
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($problems));
+    }
+
     /** @return array<string, array<string, array<string, array{type: string, default: mixed}>>> owner => stack => name => control */
     private function current_controls(): array
     {
-        $pro_sources = [];
-        foreach (LoopDataSourceRegistry::instance()->all() as $key => $source) {
-            if (0 === strpos(get_class($source), 'ElemacyPro\\')) {
-                $pro_sources[] = $key;
-            }
-        }
+        $pro_sources = $this->addon_source_keys();
 
         $current = ['free' => [], 'pro' => []];
         foreach ($this->rebuild_stacks() as $stack => $controls) {

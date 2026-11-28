@@ -699,6 +699,16 @@ class Search extends BaseWidget
             'class' => 'elemacy-search-form__container',
         ]);
 
+        // The full-screen overlay covers the page, so assistive technology
+        // must treat it as a modal dialog; search.js keeps focus inside it.
+        if (self::SKIN_FULL_SCREEN === $skin) {
+            $this->add_render_attribute('container', [
+                'role'       => 'dialog',
+                'aria-modal' => 'true',
+                'aria-label' => __('Search', 'elemacy'),
+            ]);
+        }
+
         $this->add_render_attribute('label', [
             'class' => 'elemacy-search-form__label',
             'for'   => $input_id,

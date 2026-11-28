@@ -6,7 +6,6 @@ defined('ABSPATH') || exit;
 
 use Elemacy\Integrations\Acf\AcfRepeaterResolver;
 use Elementor\Controls_Manager;
-use Elementor\Plugin;
 use Elementor\Widget_Image_Gallery;
 
 /**
@@ -16,6 +15,9 @@ use Elementor\Widget_Image_Gallery;
  */
 class AcfGallery extends Widget_Image_Gallery
 {
+    /** The saved setting that names the ACF gallery field. */
+    private const FIELD_SETTING = 'gallery_field';
+
     public function get_name()
     {
         return 'elemacy-acf-gallery';
@@ -46,24 +48,32 @@ class AcfGallery extends Widget_Image_Gallery
         return true;
     }
 
-    public function has_widget_inner_wrapper(): bool
-    {
-        return !Plugin::$instance->experiments->is_feature_active('e_optimized_markup');
-    }
-
     protected function register_controls()
     {
         parent::register_controls();
 
-        $this->update_control('wp_gallery', [
-            'label'       => esc_html__('Gallery Field Name', 'elemacy'),
-            'description' => esc_html__('Enter the name of the ACF gallery field that holds the images (e.g., gallery).', 'elemacy'),
-            'label_block' => true,
-            'show_label'  => true,
-            'type'        => Controls_Manager::TEXT,
-            'default'     => 'gallery',
-            'separator'   => 'after',
-        ]);
+        // The images come from an ACF field, so Elementor's own image picker
+        // is replaced by the field's name, saved under this widget's own key.
+        $this->remove_control('wp_gallery');
+
+        $this->add_control(
+            self::FIELD_SETTING,
+            [
+                'label'       => esc_html__('Gallery Field Name', 'elemacy'),
+                'description' => esc_html__('Enter the name of the ACF gallery field that holds the images (e.g., gallery).', 'elemacy'),
+                'label_block' => true,
+                'type'        => Controls_Manager::TEXT,
+                'default'     => 'gallery',
+                'separator'   => 'after',
+            ],
+            [
+                'position' => [
+                    'type' => 'section',
+                    'at'   => 'start',
+                    'of'   => 'section_gallery',
+                ],
+            ]
+        );
     }
 
     public function get_settings_for_display($setting_key = null)
@@ -84,7 +94,7 @@ class AcfGallery extends Widget_Image_Gallery
      */
     private function build_gallery_items(array $settings): array
     {
-        $field_name = (string) ($settings['wp_gallery'] ?? '');
+        $field_name = (string) ($settings[self::FIELD_SETTING] ?? '');
 
         if ('' === $field_name) {
             return [];

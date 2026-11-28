@@ -172,21 +172,6 @@ class Response extends WP_REST_Response implements ResponseInterface
     }
 
     /**
-     * Set the headers for the response.
-     *
-     * @since 1.0.0
-     *
-     * @param array $headers The headers to set.
-     * @return static
-     */
-    public function with_headers(array $headers)
-    {
-        $this->set_headers($headers);
-
-        return $this;
-    }
-
-    /**
      * Format the response data.
      *
      * @since 1.0.0
@@ -233,24 +218,6 @@ class Response extends WP_REST_Response implements ResponseInterface
         $this->set_data($this->format($data, $code));
         $this->set_status($code);
         $this->header('Content-Type', 'application/json', true);
-
-        return $this;
-    }
-
-    /**
-     * Return a text-formatted REST response.
-     *
-     * @since 1.0.0
-     *
-     * @param string $data The response data.
-     * @param int    $code Optional. HTTP status code. Default Response::OK.
-     * @return static
-     */
-    public function text(string $data, int $code = 200)
-    {
-        $this->set_data($data);
-        $this->set_status($code);
-        $this->header('Content-Type', 'text/plain', true);
 
         return $this;
     }

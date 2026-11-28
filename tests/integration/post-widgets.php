@@ -562,6 +562,79 @@ final class PostWidgetsTest extends IntegrationTestCase
     }
 
     /** @return string[] */
+    // ---- Query cost (task 6.4) ----------------------------------------------
+
+    /**
+     * A card's featured image needs its attachment post and its metadata.
+     * Loaded one card at a time that is two queries per card; the page of
+     * cards loads them together instead.
+     */
+    public function testTwelveCardsWithImagesLoadTheirImagesTogether(): void
+    {
+        $attachments = [];
+        foreach (range(1, 12) as $i) {
+            $listing = $this->listing('Pictured listing ' . $i);
+            $attachment = wp_insert_attachment(['post_title' => 'Picture ' . $i, 'post_mime_type' => 'image/png', 'post_status' => 'inherit'], false, $listing, true);
+            self::assertIsInt($attachment);
+            $this->posts[] = $attachment;
+            update_post_meta($attachment, '_wp_attached_file', 'fixture/picture-' . $i . '.png');
+            wp_update_attachment_metadata($attachment, ['width' => 640, 'height' => 480, 'file' => 'fixture/picture-' . $i . '.png', 'sizes' => []]);
+            update_post_meta($listing, '_thumbnail_id', $attachment);
+            $attachments[] = $attachment;
+        }
+        $owner = $this->host($this->settings(['posts_per_page' => 12]));
+        $this->request->visit(get_permalink($owner));
+        foreach ($attachments as $attachment) {
+            clean_post_cache($attachment);
+        }
+
+        [$html, $queries] = $this->recordQueries(fn (): string => $this->renderWidget($owner));
+
+        self::assertSame(12, substr_count($html, '<img '), 'Every card shows its image.');
+        $one_by_one = array_filter($queries, static function (string $sql) use ($attachments): bool {
+            return (bool) preg_match('/\bWHERE\s+ID\s*=\s*(\d+)/i', $sql, $match) && in_array((int) $match[1], $attachments, true)
+                || (bool) preg_match('/\bpost_id\s+IN\s*\(\s*(\d+)\s*\)/i', $sql, $match) && in_array((int) $match[1], $attachments, true);
+        });
+        self::assertSame([], array_values($one_by_one), 'No card loads its image on its own.');
+        self::assertLessThan(24, count($queries), 'Twelve cards with images cost a few queries, not two each: ' . implode("\n", $queries));
+    }
+
+    public function testAGridWithoutPaginationDoesNotCountEveryMatch(): void
+    {
+        $query = $this->stored_posts(4, 'Counted');
+        $plain = $this->host($this->settings($query + ['posts_per_page' => 2]));
+        $paged = $this->host($this->settings($query + ['posts_per_page' => 2, 'pagination_type' => 'numbers']));
+
+        $this->request->visit(get_permalink($plain));
+        [$html, $queries] = $this->recordQueries(fn (): string => $this->renderWidget($plain));
+        self::assertSame(2, count($this->itemIds($html)));
+        self::assertSame([], array_values(preg_grep('/FOUND_ROWS/i', $queries)), 'A grid without pagination never counts every match.');
+
+        $this->request->visit(get_permalink($paged));
+        [$html, $queries] = $this->recordQueries(fn (): string => $this->renderWidget($paged));
+        self::assertNotSame([], preg_grep('/FOUND_ROWS/i', $queries), 'A paginated grid still counts its pages.');
+        self::assertStringContainsString('elemacy-pagination', $html, 'The paginated grid still shows its page links.');
+    }
+
+    /** @return array{0: mixed, 1: string[]} What the callback returned, and every SQL query it ran. */
+    private function recordQueries(callable $run): array
+    {
+        $queries = [];
+        $record = static function ($sql) use (&$queries) {
+            $queries[] = (string) $sql;
+
+            return $sql;
+        };
+        add_filter('query', $record);
+        try {
+            $result = $run();
+        } finally {
+            remove_filter('query', $record);
+        }
+
+        return [$result, $queries];
+    }
+
     private function offered_sources(string $widget): array
     {
         $method = new \ReflectionMethod(Plugin::instance()->widgets_manager->get_widget_types($widget), 'available_sources');

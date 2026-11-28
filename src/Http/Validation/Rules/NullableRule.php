@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
  * Validates that a value is present and null.
  *
  * @since 1.0.0
- * @api
+ * @internal
  */
 class NullableRule extends BaseRule
 {

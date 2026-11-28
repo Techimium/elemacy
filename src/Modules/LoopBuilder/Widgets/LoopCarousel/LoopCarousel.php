@@ -41,14 +41,15 @@ class LoopCarousel extends LoopWidget
         return ['loop', 'carousel', 'slider', 'post', 'custom post type', 'dynamic'];
     }
 
+    /** `swiper` and `e-swiper` are Elementor's own slider script and style. */
     public function get_style_depends()
     {
-        return ['elemacy-loop-carousel'];
+        return ['e-swiper', 'elemacy-loop-carousel'];
     }
 
     public function get_script_depends()
     {
-        return ['elemacy-loop-carousel'];
+        return ['swiper', 'elemacy-loop-carousel'];
     }
 
     protected function register_controls()
@@ -81,7 +82,7 @@ class LoopCarousel extends LoopWidget
             ]
         );
 
-        if (empty($this->get_loop_templates())) {
+        if ($this->has_no_loop_templates()) {
             $this->add_control(
                 'no_templates_notice',
                 [

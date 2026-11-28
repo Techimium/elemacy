@@ -4,14 +4,10 @@ namespace Elemacy\Http;
 
 defined('ABSPATH') || exit;
 
-use Elemacy\Http\Contracts\ArrayableInterface;
-use Elemacy\Http\Contracts\JsonableInterface;
-
-// phpcs:ignore PHPCompatibility.Keywords.ForbiddenNamesAsDeclared.resourceFound -- soft-reserved only; never hard-reserved through PHP 8.x.
 /**
- * @api
+ * @internal
  */
-abstract class Resource implements ArrayableInterface, JsonableInterface
+abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNamesAsDeclared.resourceFound -- soft-reserved only; never hard-reserved through PHP 8.x.
 {
     protected $resource;
 
@@ -63,17 +59,6 @@ abstract class Resource implements ArrayableInterface, JsonableInterface
         }
 
         return $data;
-    }
-
-    /**
-     * Convert the resource to a JSON string.
-     *
-     * @return string The JSON-encoded paginator representation
-     * @since 1.0.0
-     */
-    public function to_json()
-    {
-        return wp_json_encode($this->to_array());
     }
 
     /**

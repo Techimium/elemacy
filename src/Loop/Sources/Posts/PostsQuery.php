@@ -98,6 +98,12 @@ class PostsQuery
             $args['paged'] = $paged;
         }
 
+        // A list without pagination never shows a page count, so the total
+        // is not counted.
+        if (!empty($settings[PostsSettings::UNPAGINATED])) {
+            $args['no_found_rows'] = true;
+        }
+
         $args = PostsFilters::apply($args, $settings);
 
         if (PostsFilters::avoids_duplicates($settings) && ShownPosts::all()) {

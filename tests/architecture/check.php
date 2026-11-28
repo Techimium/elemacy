@@ -37,8 +37,10 @@
  *    contract): every Free class, interface and trait carries exactly one of
  *    `@api` and `@internal`; every interface lives in a Contracts/ folder and
  *    ends in `Interface`; no `@api` interface's signature names an
- *    `@internal` Free class; and Pro's shipped source references only `@api`
- *    Free symbols (checked when Pro's checkout sits beside this one).
+ *    `@internal` Free class; and every PHP file Pro ships (src/, its main file
+ *    and uninstall.php) references only `@api` Free symbols, including a
+ *    class named in a class_exists()-style string (checked when Pro's
+ *    checkout sits beside this one; ELEMACY_PRO_ROOT points at another copy).
  * 9. One layout for Free and Pro (docs/ARCHITECTURE.md § Where files go):
  *    canonical role folders and no synonyms (Mock, Locked, views, Helpers,
  *    Utils, scripts, styles...); PascalCase folders of PHP and fixed asset
@@ -62,6 +64,10 @@
  */
 
 $plugin_root = dirname(__DIR__, 2) . '/';
+// Pro's checkout, beside this one in development and CI. ELEMACY_PRO_ROOT
+// points at another copy (used to plant a violation without editing Pro).
+$pro_root = rtrim(getenv('ELEMACY_PRO_ROOT') ?: dirname($plugin_root) . '/elemacy-pro', '/') . '/';
+$has_pro = is_dir($pro_root . 'src');
 $shared_layers = ['Core', 'Http', 'Elementor', 'Widgets', 'Loop', 'Conditions', 'TemplateLibrary', 'Integrations', 'Support'];
 // Inside these modules only the named folders may reach Elementor: the rest is
 // a builder-neutral engine.
@@ -151,8 +157,8 @@ $unversioned_rest = [
     '/[\'"`]\/(?:wp-json\/)?elemacy\/(?!v\d+\/)[a-z{]/',
 ];
 $public_name_roots = ['Free' => $plugin_root];
-if (is_dir(dirname($plugin_root) . '/elemacy-pro/src')) {
-    $public_name_roots['Pro'] = dirname($plugin_root) . '/elemacy-pro/';
+if ($has_pro) {
+    $public_name_roots['Pro'] = $pro_root;
 }
 
 foreach ($public_name_roots as $plugin => $root) {
@@ -399,28 +405,36 @@ foreach ($free_symbols as $fqn => $symbol) {
     }
 }
 
-// 8c. Pro references only stable Free symbols.
-if (is_dir(dirname($plugin_root) . '/elemacy-pro/src')) {
-    $pro_root = dirname($plugin_root) . '/elemacy-pro/';
-
+// 8c. Pro references only stable Free symbols: in every PHP file it ships
+// (src/, its main file and uninstall.php), as code and as a class name inside
+// an existence check such as class_exists('Elemacy\\...').
+if ($has_pro) {
+    $pro_php = array_filter([$pro_root . 'elemacy-pro.php', $pro_root . 'uninstall.php'], 'is_file');
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pro_root . 'src', FilesystemIterator::SKIP_DOTS)) as $file_info) {
-        if ('php' !== $file_info->getExtension()) {
-            continue;
+        if ('php' === $file_info->getExtension()) {
+            $pro_php[] = $file_info->getPathname();
         }
+    }
 
+    foreach ($pro_php as $pro_file) {
         $code = '';
-        foreach (token_get_all((string) file_get_contents($file_info->getPathname())) as $token) {
+        foreach (token_get_all((string) file_get_contents($pro_file)) as $token) {
             if (!is_array($token) || !in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
                 $code .= is_array($token) ? $token[1] : $token;
             }
         }
 
         preg_match_all('/(?:^use\s+|\\\\)(Elemacy\\\\[\w\\\\]+)/m', $code, $references);
-        foreach (array_unique($references[1]) as $reference) {
+        preg_match_all('/\b(?:class|interface|trait)_exists\(\s*([\'"])(?:\\\\){0,2}(Elemacy(?:\\\\{1,2}\w+)+)\1/', $code, $named);
+        $relative_path = ltrim(str_replace($pro_root, '', $pro_file), '/');
+        // A name in a string may escape its separators ('Elemacy\\Core\\Hooks').
+        $unescape = static fn(string $name): string => str_replace('\\\\', '\\', $name);
+
+        foreach (array_unique(array_map($unescape, array_merge($references[1], $named[2]))) as $reference) {
             if (isset($free_symbols[$reference]) && !$is_api($reference)) {
-                $violations[] = sprintf('[Pro uses internal] elemacy-pro/%s references @internal %s', ltrim(str_replace($pro_root, '', $file_info->getPathname()), '/'), $reference);
+                $violations[] = sprintf('[Pro uses internal] elemacy-pro/%s references @internal %s', $relative_path, $reference);
             } elseif (!isset($free_symbols[$reference])) {
-                $violations[] = sprintf('[Pro uses unknown] elemacy-pro/%s references %s, which Free does not declare', ltrim(str_replace($pro_root, '', $file_info->getPathname()), '/'), $reference);
+                $violations[] = sprintf('[Pro uses unknown] elemacy-pro/%s references %s, which Free does not declare', $relative_path, $reference);
             }
         }
     }
@@ -428,8 +442,8 @@ if (is_dir(dirname($plugin_root) . '/elemacy-pro/src')) {
 
 // 9. One layout for both plugins (docs/ARCHITECTURE.md § Where files go).
 $layout_roots = ['Free' => $plugin_root];
-if (is_dir(dirname($plugin_root) . '/elemacy-pro/src')) {
-    $layout_roots['Pro'] = dirname($plugin_root) . '/elemacy-pro/';
+if ($has_pro) {
+    $layout_roots['Pro'] = $pro_root;
 }
 $role_synonyms = [
     'Mock' => 'Placeholders', 'Locked' => 'Placeholders', 'views' => 'Views', 'Helpers' => 'Support',

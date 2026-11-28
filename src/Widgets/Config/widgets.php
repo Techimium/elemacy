@@ -12,6 +12,11 @@ use Elemacy\Widgets\SiteLogo\SiteLogo;
 /**
  * The widget platform's own general-purpose widgets. A feature module lists
  * its widgets in its own Config/widgets.php, returned by Module::get_widgets().
+ *
+ * An entry is `name`, `title`, `icon`, `description`, `class`, and optionally
+ * `requires` (a plugin the widget needs: 'acf') and `extends` (the Elementor
+ * class the widget is built on). A widget whose requirement is not met is not
+ * registered and not offered on the Widgets screen.
  */
 return [
     [
@@ -42,6 +47,7 @@ return [
         'description' => __('Turn any ACF repeater field into collapsible accordion panels for FAQs and more.', 'elemacy'),
         'class'    => AcfAccordion::class,
         'requires' => 'acf',
+        'extends'  => 'Elementor\\Widget_Accordion',
     ],
     [
         'name'     => 'elemacy-acf-icon-list',
@@ -50,6 +56,7 @@ return [
         'description' => __('Show an ACF repeater field as a tidy list with a custom icon beside every item.', 'elemacy'),
         'class'    => AcfIconList::class,
         'requires' => 'acf',
+        'extends'  => 'Elementor\\Widget_Icon_List',
     ],
     [
         'name'     => 'elemacy-acf-gallery',
@@ -58,5 +65,6 @@ return [
         'description' => __('Show any ACF gallery field as a clean, responsive image gallery on your pages.', 'elemacy'),
         'class'    => AcfGallery::class,
         'requires' => 'acf',
+        'extends'  => 'Elementor\\Widget_Image_Gallery',
     ],
 ];

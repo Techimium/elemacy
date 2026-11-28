@@ -79,12 +79,12 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
     {
         $query = new AcfRepeaterQuery();
 
-        // rows_offset=1 skips "Row 0"; page 2 of size 2 then skips "Row 1"
+        // acf_repeater_offset=1 skips "Row 0"; page 2 of size 2 then skips "Row 1"
         // and "Row 2" too — expecting exactly "Row 3", "Row 4" in order,
         // matching array_slice(range(0..5) minus the first, offset 2, length 2).
         $result = $query->get_items([
-            'repeater_field' => $this->field_key, 'source_type' => 'specific_post', 'specific_post_id' => $this->post_id,
-            'rows_number' => 2, 'rows_offset' => 1, 'pagination_type' => 'numbers', 'paged' => 2,
+            'acf_repeater_field' => $this->field_key, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post_id,
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 1, 'pagination_type' => 'numbers', 'paged' => 2,
         ]);
 
         self::assertSame(['Row 3', 'Row 4'], self::labels($result->items));
@@ -97,8 +97,8 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
     {
         $query = new AcfRepeaterQuery();
         $settings = [
-            'repeater_field' => $this->field_key, 'source_type' => 'specific_post', 'specific_post_id' => $this->post_id,
-            'rows_number' => 2, 'rows_offset' => 0, 'pagination_type' => 'numbers',
+            'acf_repeater_field' => $this->field_key, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post_id,
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 0, 'pagination_type' => 'numbers',
         ];
 
         $all_labels = [];
@@ -116,8 +116,8 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
         $query = new AcfRepeaterQuery();
 
         $result = $query->get_items([
-            'repeater_field' => $this->field_key, 'source_type' => 'specific_post', 'specific_post_id' => $this->post_id,
-            'rows_number' => 0, 'rows_offset' => 4,
+            'acf_repeater_field' => $this->field_key, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post_id,
+            'acf_repeater_number' => 0, 'acf_repeater_offset' => 4,
         ]);
 
         self::assertSame(['Row 4', 'Row 5'], self::labels($result->items));
@@ -129,8 +129,8 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
         $query = new AcfRepeaterQuery();
 
         $result = $query->get_items([
-            'repeater_field' => $this->field_key, 'source_type' => 'specific_post', 'specific_post_id' => $this->post_id,
-            'rows_number' => 2, 'rows_offset' => 999,
+            'acf_repeater_field' => $this->field_key, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post_id,
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 999,
         ]);
 
         self::assertSame([], $result->items);
@@ -142,8 +142,8 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
         $query = new AcfRepeaterQuery();
 
         $result = $query->get_items([
-            'repeater_field' => $this->field_key, 'source_type' => 'specific_post', 'specific_post_id' => $this->post_id,
-            'rows_number' => 2, 'rows_offset' => 3,
+            'acf_repeater_field' => $this->field_key, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post_id,
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 3,
         ]);
 
         self::assertSame(['Row 3', 'Row 4'], self::labels($result->items));
@@ -177,7 +177,7 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
         try {
             self::assertTrue((bool) update_field($parent_key, [[$child => [['label' => 'A'], ['label' => 'B']]]], $this->post_id));
             $query = new AcfRepeaterQuery();
-            $settings = ['repeater_field' => $child, 'source_type' => 'specific_post', 'specific_post_id' => $this->post_id, 'rows_number' => 0, 'rows_offset' => 0];
+            $settings = ['acf_repeater_field' => $child, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post_id, 'acf_repeater_number' => 0, 'acf_repeater_offset' => 0];
 
             $cursor = AcfCursor::snapshot();
             try {
@@ -189,7 +189,7 @@ final class AcfRepeaterQueryPaginationTest extends IntegrationTestCase
             }
 
             self::assertSame([], $inside_parent_row->items, 'The editor must not list a sub-repeater\'s rows.');
-            self::assertCount(1, $query->get_items(['repeater_field' => $parent] + $settings)->items, 'The parent repeater still loops.');
+            self::assertCount(1, $query->get_items(['acf_repeater_field' => $parent] + $settings)->items, 'The parent repeater still loops.');
 
             $this->expectException(ValidationException::class);
             (new AcfRepeaterPolicy())->get_public_settings($settings, [], 1);

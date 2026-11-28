@@ -30,14 +30,11 @@ class ConditionManager implements ConditionRegistrarInterface
 
     public function register(ConditionInterface $condition): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Condition',
-            $condition->get_name(),
-            $this->conditions[$condition->get_name()] ?? null,
-            $condition
-        );
+        $name = $condition->get_name();
 
-        $this->conditions[$condition->get_name()] = $condition;
+        if (RegistryIdentifierGuard::accepts('Condition', $name, $this->conditions[$name] ?? null, $condition)) {
+            $this->conditions[$name] = $condition;
+        }
 
         return $this;
     }

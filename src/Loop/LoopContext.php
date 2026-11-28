@@ -106,10 +106,10 @@ final class LoopContext
         }
     }
 
-    /** The address $item gets inside $parent, or null past the nesting limit. */
-    public static function address_under(?LoopFrame $parent, LoopItemInterface $item): ?ItemAddress
+    /** The address $item gets inside $parent_frame, or null past the nesting limit. */
+    public static function address_under(?LoopFrame $parent_frame, LoopItemInterface $item): ?ItemAddress
     {
-        $base = $parent ? $parent->address() : new ItemAddress();
+        $base = $parent_frame ? $parent_frame->address() : new ItemAddress();
 
         if (null === $base) {
             return null;

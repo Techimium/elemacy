@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
  * Contract for validation rule.
  *
  * @since 1.0.0
- * @api
+ * @internal
  */
 interface RuleInterface
 {

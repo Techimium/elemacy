@@ -28,6 +28,7 @@ class CreateTemplateRequest extends Request
             'conditions.*.type' => 'string',
             'conditions.*.operator' => 'required|string|in:include,exclude',
             'conditions.*.value' => 'string',
+            'conditions.*.params' => 'nullable|array',
         ];
     }
 
@@ -42,6 +43,7 @@ class CreateTemplateRequest extends Request
             'conditions.*.type' => Sanitizer::TEXT,
             'conditions.*.operator' => Sanitizer::TEXT,
             'conditions.*.value' => Sanitizer::TEXT,
+            'conditions.*.params' => Sanitizer::ARRAY_DEEP,
         ];
     }
 }

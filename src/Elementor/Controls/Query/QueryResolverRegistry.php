@@ -9,7 +9,6 @@ use Elemacy\Elementor\Contracts\QueryResolverInterface;
 use Elemacy\Elementor\Contracts\QueryResolverRegistrarInterface;
 use Elemacy\Support\ConfigList;
 use Elemacy\Support\Utils;
-use InvalidArgumentException;
 
 /**
  * The resolvers elemacy_query can search with, by key. Populated on first use
@@ -52,15 +51,27 @@ class QueryResolverRegistry implements QueryResolverRegistrarInterface
     }
 
     /**
-     * @throws InvalidArgumentException If another resolver already has the key.
+     * The first resolver registered for a key keeps it. A second one is
+     * refused with a developer notice rather than an exception, so a clash
+     * between two add-ons never breaks the pickers.
      */
     public function register(QueryResolverInterface $resolver): void
     {
         $key = $resolver->key();
 
         if (isset($this->resolvers[$key])) {
-            /* translators: %s: query resolver key. */
-            throw new InvalidArgumentException(sprintf('A query resolver for "%s" is already registered.', esc_html($key)));
+            _doing_it_wrong(
+                __METHOD__,
+                esc_html(sprintf(
+                    'A query resolver for "%s" is already registered by %s; keeping it and ignoring %s.',
+                    $key,
+                    get_class($this->resolvers[$key]),
+                    get_class($resolver)
+                )),
+                '1.0.0'
+            );
+
+            return;
         }
 
         $this->resolvers[$key] = $resolver;

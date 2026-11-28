@@ -6,6 +6,7 @@ defined('ABSPATH') || exit;
 
 use Elemacy\Core\Hooks;
 use Elemacy\Core\ModuleManager;
+use Elemacy\Elementor\Support\CoreWidgetClass;
 use Elemacy\Http\Exceptions\NotFoundException;
 use Elemacy\Integrations\Acf\AcfRepeaterResolver;
 use Elemacy\Support\Utils;
@@ -138,13 +139,24 @@ class WidgetRegistry
     }
 
     /**
+     * `requires` names a plugin the widget needs ('acf'). `extends` names the
+     * Elementor class the widget is built on: Elementor retires its own
+     * widgets over time, and loading a widget whose parent class is gone
+     * would be a fatal error on every request, so it is left out instead.
+     * Elementor loads its widget classes lazily, so the check goes through
+     * CoreWidgetClass rather than a plain class_exists().
+     *
      * @param array<string, mixed> $widget The widget config entry.
      */
     private function meets_requirements(array $widget): bool
     {
-        $requires = $widget['requires'] ?? null;
+        $extends = $widget['extends'] ?? null;
 
-        if ($requires === 'acf') {
+        if (is_string($extends) && '' !== $extends && !CoreWidgetClass::exists($extends)) {
+            return false;
+        }
+
+        if (($widget['requires'] ?? null) === 'acf') {
             return AcfRepeaterResolver::is_acf_active();
         }
 

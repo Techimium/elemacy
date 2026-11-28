@@ -48,6 +48,11 @@ class ManualPostsQuery
             $args['has_password'] = false;
         }
 
+        // A list without pagination never shows a page count.
+        if (!empty($settings[PostsSettings::UNPAGINATED])) {
+            $args['no_found_rows'] = true;
+        }
+
         $query = new WP_Query($args);
         $items = array_map(static fn ($post): PostLoopItem => new PostLoopItem($post), $query->posts);
 

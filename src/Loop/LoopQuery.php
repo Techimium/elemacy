@@ -18,10 +18,10 @@ final class LoopQuery
     private int $page;
     private bool $is_preview;
 
-    public function __construct(array $settings, ?LoopFrame $parent = null, int $page = 1, bool $is_preview = false)
+    public function __construct(array $settings, ?LoopFrame $parent_frame = null, int $page = 1, bool $is_preview = false)
     {
         $this->settings = $settings;
-        $this->parent = $parent;
+        $this->parent = $parent_frame;
         $this->page = max(1, $page);
         $this->is_preview = $is_preview;
     }

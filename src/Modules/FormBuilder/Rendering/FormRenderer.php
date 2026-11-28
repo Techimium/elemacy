@@ -44,7 +44,9 @@ final class FormRenderer
     /**
      * @param FormDefinition $form The saved form.
      * @param array          $view show_labels (bool, default true), button_text (string),
-     *                             button_column (one of the column widths, default '100').
+     *                             button_column (one of the column widths, default '100'),
+     *                             field_classes (an extra class per field ID, for a builder
+     *                             that styles single fields).
      */
     public function render(FormDefinition $form, array $view = []): string
     {
@@ -64,7 +66,7 @@ final class FormRenderer
 
             // A type whose add-on is inactive renders nothing and is not validated.
             if (null !== $type) {
-                $html .= $this->field($type, $field, $context, $show_labels);
+                $html .= $this->field($type, $field, $context, $show_labels, (string) ($view['field_classes'][$field->id()] ?? ''));
             }
         }
 
@@ -76,7 +78,7 @@ final class FormRenderer
         return $html . '</form>';
     }
 
-    private function field(FieldTypeInterface $type, Field $field, RenderContext $context, bool $show_labels): string
+    private function field(FieldTypeInterface $type, Field $field, RenderContext $context, bool $show_labels, string $extra_class = ''): string
     {
         $control = $type->render_control($field, $context);
         $layout = $type->layout();
@@ -89,6 +91,10 @@ final class FormRenderer
 
         if ($field->is_required()) {
             $classes[] = 'elemacy-form-field-required';
+        }
+
+        if ('' !== $extra_class) {
+            $classes[] = sanitize_html_class($extra_class);
         }
 
         $html = '<div class="' . esc_attr(implode(' ', $classes)) . '" data-field-id="' . esc_attr($field->id()) . '">';

@@ -44,6 +44,20 @@ node run-journeys.mjs --grep '@popups'                         # Free + Pro
 node run-topbar-prerender.mjs                                  # a prerendered top bar on Hello Elementor (needs --hello-elementor-theme)
 ```
 
+## Widget journeys for the 1.0 renames
+
+`journeys/carousel-dots.spec.mjs`, `acf-gallery.spec.mjs` and `form-column-width.spec.mjs` carry `@widgets`. They author the setting in the editor, save, reopen and check the saved element, then check what a visitor gets.
+
+- `carousel-dots`: Post Carousel Pagination style (`dots_size`, `dots_color`, `dots_active_color`; the old `pagination_*` keys are not saved) and the computed style of the Swiper bullets.
+- `acf-gallery` (`@acf-pro`): the ACF Gallery widget stores the field name as `gallery_field`, never `wp_gallery`, and the front end renders the ACF field's images. ACF Free has no gallery field type, so the case skips with a message when ACF Pro is absent.
+- `form-column-width`: Form Builder's responsive Column Width. Two fields at 50% on desktop and 100% on mobile sit side by side then stack; a form saved with only `width: '50'` stays 50% wide on desktop, tablet and phone viewports.
+
+The ACF gallery page and the directly written Form page come from `shared/seed-page.php` (through `shared/seed.mjs`), which follows the guarded `journey-fixture.php` conventions: the documents belong to the run author, so the normal cleanup removes them.
+
+```bash
+npm run test:journeys --prefix tests/e2e -- --grep '@widgets'
+```
+
 ## Run and choose media
 
 Explicit output directories must be new; an existing directory is rejected to protect unrelated files. Defaults create a fresh private directory automatically.

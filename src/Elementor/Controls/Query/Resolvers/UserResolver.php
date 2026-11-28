@@ -84,7 +84,9 @@ class UserResolver implements QueryResolverInterface
 
     /**
      * The user-query args that limit who can be found. Anything but `all`
-     * means authors, so a malformed request gets the narrower set.
+     * means authors, so a malformed request gets the narrower set. `all` is a
+     * request, not a grant: it applies only to someone WordPress lets list
+     * users, and everyone else still gets authors.
      *
      * @param array<string, mixed> $query
      *
@@ -92,7 +94,7 @@ class UserResolver implements QueryResolverInterface
      */
     private function scope(array $query): array
     {
-        if (self::WHO_ALL === ($query['who'] ?? self::WHO_AUTHORS)) {
+        if (self::WHO_ALL === ($query['who'] ?? self::WHO_AUTHORS) && current_user_can('list_users')) {
             return [];
         }
 

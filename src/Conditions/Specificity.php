@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
  * The ordered levels a display condition can target, from the whole site down
  * to one object. A template's specificity is the highest level among the
  * conditions that actually matched the request, and the most specific matching
- * template wins. See docs/ARCHITECTURE.md § Template precedence.
+ * template wins. See docs/features/conditions.md § Template precedence.
  *
  * Values are spaced by ten so a level can be inserted between two existing
  * ones without renumbering; only their order is meaningful.

@@ -4,7 +4,6 @@
 class TransportRouteProbe extends \Elemacy\Http\Route
 {
     protected static array $routes = [];
-    protected static array $group_stack = [];
     protected static string $namespace_name = 'fixture';
 
     public function contract(): array
@@ -13,26 +12,12 @@ class TransportRouteProbe extends \Elemacy\Http\Route
     }
 }
 
-check('Nested route groups preserve all prefixes and middleware; namespace is frozen', static function () {
-    TransportRouteProbe::group(['prefix' => '/outer', 'middleware' => 'Outer'], static function () {
-        TransportRouteProbe::group(['prefix' => '/inner', 'middleware' => 'Inner'], static function () {
-            TransportRouteProbe::get('/leaf', ['Controller', 'index']);
-        });
-    });
+check('A route keeps its middleware in order and the namespace it was registered under', static function () {
+    TransportRouteProbe::get('/leaf', ['Controller', 'index'])->middleware(['Outer', 'Inner']);
     TransportRouteProbe::set_namespace('later');
-    return TransportRouteProbe::get_routes()[0]->contract() === ['fixture', '/outer/inner/leaf', ['Outer', 'Inner']];
-});
-
-check('Throwing route groups restore the registration stack', static function () {
-    try {
-        TransportRouteProbe::group(['prefix' => '/failed', 'middleware' => 'Failed'], static function () {
-            throw new \Error('fixture');
-        });
-    } catch (\Error $error) {
-        // Following registration must not inherit failed group state.
-    }
-    $route = TransportRouteProbe::get('/after', ['Controller', 'index']);
-    return $route->contract() === ['later', '/after', []];
+    $after = TransportRouteProbe::get('/after', ['Controller', 'index']);
+    return TransportRouteProbe::get_routes()[0]->contract() === ['fixture', '/leaf', ['Outer', 'Inner']]
+        && $after->contract() === ['later', '/after', []];
 });
 
 class TransportAjaxProbe extends \Elemacy\Http\AjaxRouter

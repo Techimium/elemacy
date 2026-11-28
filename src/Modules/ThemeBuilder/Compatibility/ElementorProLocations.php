@@ -56,6 +56,37 @@ final class ElementorProLocations
         return $this->served[$location];
     }
 
+    /**
+     * The get_header/get_footer priority at which Elementor Pro's own fallback
+     * prints the document shell for $side on this request, or null when it
+     * does not. That fallback (Pro's `theme_support` component) serves themes
+     * that register no Pro locations: once Pro has a header or a footer
+     * template it hooks both get_header and get_footer, printing the doctype
+     * through body-open on one and wp_footer through `</html>` on the other,
+     * and discarding the theme's file on each, even on a side Pro has no
+     * template for. Its hooks are added on `template_redirect`, so this is
+     * meaningful only once the page template is loading.
+     */
+    public static function shell_priority(string $side): ?int
+    {
+        if (
+            !in_array($side, ['header', 'footer'], true) || !function_exists('has_action')
+            || !class_exists('\ElementorPro\Modules\ThemeBuilder\Module')
+        ) {
+            return null;
+        }
+
+        $module = \ElementorPro\Modules\ThemeBuilder\Module::instance();
+        $support = is_object($module) && method_exists($module, 'get_component') ? $module->get_component('theme_support') : null;
+        if (!is_object($support)) {
+            return null;
+        }
+
+        $priority = has_action("get_{$side}", [$support, "get_{$side}"]);
+
+        return false === $priority ? null : (int) $priority;
+    }
+
     /** Lets the next request ask Elementor Pro again. */
     public function forget(): void
     {

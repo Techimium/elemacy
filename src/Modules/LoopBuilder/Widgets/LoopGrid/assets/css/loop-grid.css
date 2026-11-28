@@ -23,17 +23,23 @@
     line-height: 1.5;
 }
 
-/* Page-URL pagination (Current Query): dim the loop while the next page loads. */
-.elemacy-ajax-pagination[data-elemacy-loop-mode="page"] .elemacy-loop-grid {
+/* Numbered pagination (both transports): dim the loop while the next page loads. */
+.elemacy-ajax-pagination .elemacy-loop-grid {
     transition: opacity 0.3s ease;
 }
 
-.elemacy-ajax-pagination[data-elemacy-loop-mode="page"].elemacy-is-loading .elemacy-loop-grid {
+.elemacy-ajax-pagination.elemacy-is-loading .elemacy-loop-grid {
     opacity: 0.5;
 }
 
+/* The first item of a new page takes focus without drawing a ring the
+   visitor did not ask for; keyboard focus inside it still shows. */
+.elemacy-loop-grid > [tabindex="-1"]:focus:not(:focus-visible) {
+    outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .elemacy-ajax-pagination[data-elemacy-loop-mode="page"] .elemacy-loop-grid {
+    .elemacy-ajax-pagination .elemacy-loop-grid {
         transition: none;
     }
 }

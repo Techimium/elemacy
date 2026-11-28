@@ -21,7 +21,7 @@ use Elemacy\Core\Container;
  * Controllers are resolved through the Container and a controller method's
  * first typed parameter is hydrated from the request. Access is enforced only
  * by attached middleware; a route without middleware is public. See
- * docs/ARCHITECTURE.md § Transport.
+ * docs/features/transport.md.
  *
  * @api
  */
@@ -32,8 +32,6 @@ class Route
     /** @var Route[] */
     protected static array $routes = [];
 
-    protected static array $group_stack = [];
-
     protected string $namespace = '';
     protected string $method = '';
     protected string $endpoint = '';
@@ -41,7 +39,6 @@ class Route
     /** @var array{0: class-string, 1: string} */
     protected array $action = [];
     protected array $middleware = [];
-    protected array $patterns = [];
 
     protected Container $container;
 
@@ -74,20 +71,6 @@ class Route
     public function middleware($middleware)
     {
         $this->middleware = array_merge($this->middleware, (array) $middleware);
-
-        return $this;
-    }
-
-    /**
-     * Constrains a `{param}` in the endpoint to a regex pattern.
-     *
-     * @param string $name  The route parameter name.
-     * @param string $regex The regex pattern the parameter must match.
-     * @return $this
-     */
-    public function where(string $name, string $regex)
-    {
-        $this->patterns[$name] = $regex;
 
         return $this;
     }
@@ -129,18 +112,6 @@ class Route
     }
 
     /**
-     * Registers a PATCH route.
-     *
-     * @param string $endpoint The route endpoint.
-     * @param array  $action   The controller and method to handle the route.
-     * @return self
-     */
-    public static function patch(string $endpoint, array $action): self
-    {
-        return static::register_route('patch', $endpoint, $action);
-    }
-
-    /**
      * Registers a DELETE route.
      *
      * @param string $endpoint The route endpoint.
@@ -166,29 +137,10 @@ class Route
         $route->method = $method;
         $route->endpoint = $endpoint;
         $route->action = $action;
-        $route->apply_group_options();
 
         static::$routes[] = $route;
 
         return $route;
-    }
-
-    /**
-     * Registers a group of routes sharing a prefix and/or middleware.
-     *
-     * @param array   $options Group options: `prefix` and `middleware`.
-     * @param Closure $closure Defines the routes that belong to the group.
-     * @return void
-     */
-    public static function group(array $options, Closure $closure): void
-    {
-        static::$group_stack[] = $options;
-
-        try {
-            $closure();
-        } finally {
-            array_pop(static::$group_stack);
-        }
     }
 
     /**
@@ -199,27 +151,6 @@ class Route
     public static function get_routes(): array
     {
         return static::$routes;
-    }
-
-    /**
-     * Composes every ancestor's prefix and middleware.
-     *
-     * @return void
-     */
-    protected function apply_group_options(): void
-    {
-        $prefixes = [];
-        foreach (static::$group_stack as $group) {
-            if (!empty($group['prefix'])) {
-                $prefixes[] = trim($group['prefix'], '/');
-            }
-            if (!empty($group['middleware'])) {
-                $this->middleware($group['middleware']);
-            }
-        }
-        if ($prefixes) {
-            $this->endpoint = '/' . implode('/', $prefixes) . '/' . ltrim($this->endpoint, '/');
-        }
     }
 
     /**
@@ -283,12 +214,7 @@ class Route
      */
     protected function get_formatted_endpoint(): string
     {
-        return preg_replace_callback('/\{(\w+)\}/', function ($matches) {
-            $param = $matches[1];
-            $pattern = isset($this->patterns[$param]) ? $this->patterns[$param] : '[^/]+';
-
-            return '(?P<' . $param . '>' . $pattern . ')';
-        }, $this->endpoint);
+        return (string) preg_replace('/\{(\w+)\}/', '(?P<$1>[^/]+)', $this->endpoint);
     }
 
     /**

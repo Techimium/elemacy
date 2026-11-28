@@ -14,7 +14,8 @@ defined('ABSPATH') || exit;
 interface QueryResolverRegistrarInterface
 {
     /**
-     * @throws \InvalidArgumentException If another resolver already has the key.
+     * The first resolver registered for a key keeps it; a second one is
+     * refused with a developer notice, never an exception.
      */
     public function register(QueryResolverInterface $resolver): void;
 }

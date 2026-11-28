@@ -32,8 +32,8 @@ export function TemplateDisplay({ display }: { display: Display }) {
     return (
         <div className="space-y-1" data-display-state={display.state}>
             <div className="flex flex-wrap gap-1">
-                {display.summary.map((label) => (
-                    <Badge key={label} variant="secondary">{label}</Badge>
+                {display.summary.map((label, index) => (
+                    <Badge key={`${label}-${index}`} variant="secondary">{label}</Badge>
                 ))}
                 {display.exclusions > 0 && (
                     <Badge variant="outline">

@@ -51,6 +51,34 @@
                 "type": "select",
                 "default": "posts"
             },
+            "dots_active_color": {
+                "type": "color",
+                "default": ""
+            },
+            "dots_alignment": {
+                "type": "choose",
+                "default": "center"
+            },
+            "dots_color": {
+                "type": "color",
+                "default": ""
+            },
+            "dots_offset": {
+                "type": "slider",
+                "default": {
+                    "unit": "px",
+                    "size": "",
+                    "sizes": []
+                }
+            },
+            "dots_size": {
+                "type": "slider",
+                "default": {
+                    "unit": "px",
+                    "size": "",
+                    "sizes": []
+                }
+            },
             "equal_height": {
                 "type": "switcher",
                 "default": ""
@@ -94,34 +122,6 @@
             "orderby": {
                 "type": "select",
                 "default": "date"
-            },
-            "pagination_active_color": {
-                "type": "color",
-                "default": ""
-            },
-            "pagination_alignment": {
-                "type": "choose",
-                "default": "center"
-            },
-            "pagination_color": {
-                "type": "color",
-                "default": ""
-            },
-            "pagination_offset": {
-                "type": "slider",
-                "default": {
-                    "unit": "px",
-                    "size": "",
-                    "sizes": []
-                }
-            },
-            "pagination_size": {
-                "type": "slider",
-                "default": {
-                    "unit": "px",
-                    "size": "",
-                    "sizes": []
-                }
             },
             "pause_on_hover": {
                 "type": "switcher",
@@ -1879,6 +1879,34 @@
                 "type": "select",
                 "default": "posts"
             },
+            "dots_active_color": {
+                "type": "color",
+                "default": ""
+            },
+            "dots_alignment": {
+                "type": "choose",
+                "default": "center"
+            },
+            "dots_color": {
+                "type": "color",
+                "default": ""
+            },
+            "dots_offset": {
+                "type": "slider",
+                "default": {
+                    "unit": "px",
+                    "size": "",
+                    "sizes": []
+                }
+            },
+            "dots_size": {
+                "type": "slider",
+                "default": {
+                    "unit": "px",
+                    "size": "",
+                    "sizes": []
+                }
+            },
             "equal_height": {
                 "type": "switcher",
                 "default": "yes"
@@ -1914,34 +1942,6 @@
             "orderby": {
                 "type": "select",
                 "default": "date"
-            },
-            "pagination_active_color": {
-                "type": "color",
-                "default": ""
-            },
-            "pagination_alignment": {
-                "type": "choose",
-                "default": "center"
-            },
-            "pagination_color": {
-                "type": "color",
-                "default": ""
-            },
-            "pagination_offset": {
-                "type": "slider",
-                "default": {
-                    "unit": "px",
-                    "size": "",
-                    "sizes": []
-                }
-            },
-            "pagination_size": {
-                "type": "slider",
-                "default": {
-                    "unit": "px",
-                    "size": "",
-                    "sizes": []
-                }
             },
             "pause_on_hover": {
                 "type": "switcher",
@@ -3589,77 +3589,77 @@
     },
     "pro": {
         "elemacy-loop-carousel": {
-            "options_page_id": {
-                "type": "select",
-                "default": ""
-            },
-            "repeater_field": {
+            "acf_repeater_field": {
                 "type": "text",
                 "default": ""
             },
-            "rows_number": {
+            "acf_repeater_number": {
                 "type": "number",
                 "default": 0
             },
-            "rows_offset": {
+            "acf_repeater_offset": {
                 "type": "number",
                 "default": 0
             },
-            "source_type": {
+            "acf_repeater_options_page": {
                 "type": "select",
-                "default": "current_post"
+                "default": ""
             },
-            "specific_post_id": {
+            "acf_repeater_post_id": {
                 "type": "select2",
                 "default": ""
+            },
+            "acf_repeater_source": {
+                "type": "select",
+                "default": "current_post"
             }
         },
         "elemacy-loop-grid": {
-            "options_page_id": {
-                "type": "select",
-                "default": ""
-            },
-            "repeater_field": {
+            "acf_repeater_field": {
                 "type": "text",
                 "default": ""
             },
-            "rows_number": {
+            "acf_repeater_number": {
                 "type": "number",
                 "default": 0
             },
-            "rows_offset": {
+            "acf_repeater_offset": {
                 "type": "number",
                 "default": 0
             },
-            "source_type": {
+            "acf_repeater_options_page": {
                 "type": "select",
-                "default": "current_post"
+                "default": ""
             },
-            "specific_post_id": {
+            "acf_repeater_post_id": {
                 "type": "select2",
                 "default": ""
+            },
+            "acf_repeater_source": {
+                "type": "select",
+                "default": "current_post"
             }
         },
         "elemacy_loop": {
+            "acf_repeater_field": {
+                "type": "text",
+                "default": ""
+            },
+            "acf_repeater_options_page": {
+                "type": "select",
+                "default": ""
+            },
+            "acf_repeater_post_id": {
+                "type": "select2",
+                "default": ""
+            },
             "acf_repeater_preview_path": {
                 "type": "select",
                 "default": ""
             },
-            "options_page_id": {
-                "type": "select",
-                "default": ""
-            },
-            "repeater_field": {
-                "type": "text",
-                "default": ""
-            },
-            "source_type": {
+            "acf_repeater_source": {
                 "type": "select",
                 "default": "current_post"
-            },
-            "specific_post_id": {
-                "type": "select2",
-                "default": ""
             }
         }
     }

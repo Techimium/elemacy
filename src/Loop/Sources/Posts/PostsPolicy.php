@@ -35,6 +35,7 @@ class PostsPolicy implements PublicLoopSourcePolicyInterface
 
         $public = $this->query->sanitize_ajax_settings($saved, $page);
         $public[PostsSettings::PUBLIC_QUERY] = true;
+        $public[PostsSettings::UNPAGINATED] = empty($settings['pagination_type']);
         return $public;
     }
 }

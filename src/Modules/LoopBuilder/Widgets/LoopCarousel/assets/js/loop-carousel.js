@@ -1,118 +1,188 @@
+/**
+ * Loop Carousel and Post Carousel: one Elementor element handler per widget.
+ *
+ * The slider is always Elementor's own Swiper (elementorFrontend.utils.swiper,
+ * declared by both widgets as the `swiper` script and `e-swiper` style), never
+ * whatever copy another plugin put on the page. Per-device values switch at
+ * the site's Elementor breakpoints, custom and additional ones included.
+ * Elementor destroys a widget's previous handler when the editor re-renders
+ * it, and the handler stops its slider then, so one slider runs per widget.
+ */
 (function ($) {
     'use strict';
 
+    var WIDGETS = ['elemacy-loop-carousel', 'elemacy-post-carousel'];
+
+    // Desktop values when a setting is empty; tablet and phone show fewer
+    // slides unless set, as Elementor's own carousels do.
+    var DESKTOP = { slidesPerView: 3, slidesPerGroup: 1, spaceBetween: 20 };
+
+    function number(value) {
+        var parsed = parseInt(value, 10);
+        return isNaN(parsed) ? null : parsed;
+    }
+
     /**
-     * Loop Carousel Frontend Script
-     * Initialize Swiper slider for the loop carousel.
+     * One device's slider values: the device's own setting, else the next
+     * larger device's value (Elementor's responsive inheritance), except the
+     * slide count, which falls back to `defaultSlides` when one is given.
      */
-    const WidgetLoopCarouselHandler = function ($scope, $) {
-        const $carouselContainer = $scope.find('.elemacy-loop-carousel');
+    function deviceValues(settings, suffix, larger, defaultSlides) {
+        var gap = settings['space_between' + suffix];
+        var gapSize = gap && typeof gap === 'object' ? number(gap.size) : null;
 
-        if (!$carouselContainer.length) {
-            return;
+        return {
+            slidesPerView: number(settings['slides_per_view' + suffix]) || defaultSlides || larger.slidesPerView,
+            slidesPerGroup: number(settings['slides_to_scroll' + suffix]) || 1,
+            spaceBetween: gapSize !== null ? gapSize : larger.spaceBetween
+        };
+    }
+
+    /**
+     * Swiper breakpoints are minimum widths; Elementor's devices up to
+     * desktop are maximum widths. So each device starts one pixel above the
+     * next smaller device's value, and desktop starts above the largest one
+     * (with default breakpoints: phone 0, tablet 768, desktop 1025).
+     */
+    function breakpoints(settings) {
+        var responsive = elementorFrontend.config.responsive || {};
+        var active = responsive.activeBreakpoints || {};
+        var desktop = deviceValues(settings, '', DESKTOP);
+        var defaults = { mobile: 1, tablet: desktop.slidesPerView === 1 ? 1 : 2 };
+        var devices = Object.keys(active).filter(function (name) {
+            return active[name].direction === 'max';
+        }).sort(function (a, b) {
+            return active[b].value - active[a].value;
+        });
+        var result = {};
+        var larger = desktop;
+
+        result[devices.length ? active[devices[0]].value + 1 : 0] = desktop;
+
+        devices.forEach(function (device, index) {
+            var next = devices[index + 1];
+            var values = deviceValues(settings, '_' + device, larger, defaults[device]);
+            result[next ? active[next].value + 1 : 0] = values;
+            larger = values;
+        });
+
+        if (active.widescreen && active.widescreen.direction === 'min') {
+            result[active.widescreen.value] = deviceValues(settings, '_widescreen', desktop);
         }
 
-        const isEditMode = elementorFrontend.isEditMode();
-        let elementSettings = {};
+        return { desktop: desktop, breakpoints: result };
+    }
 
-        if (isEditMode && !!$scope.data('model-cid')) {
-            const model = elementorFrontend.config.elements.data[$scope.data('model-cid')];
-            if (model) {
-                elementSettings = model.attributes;
+    function defineHandler() {
+        return class LoopCarouselHandler extends elementorModules.frontend.handlers.Base {
+            getDefaultSettings() {
+                return {
+                    selectors: {
+                        carousel: '.elemacy-loop-carousel',
+                        next: '.elemacy-swiper-button-next',
+                        prev: '.elemacy-swiper-button-prev',
+                        dots: '.swiper-pagination'
+                    }
+                };
             }
-        } else {
-            const dataSettings = $scope.attr('data-settings');
-            if (dataSettings) {
-                try {
-                    elementSettings = JSON.parse(dataSettings);
-                } catch (e) { }
+
+            getDefaultElements() {
+                var selectors = this.getSettings('selectors');
+
+                // findElement() skips a nested carousel inside one of the slides.
+                return {
+                    $carousel: this.findElement(selectors.carousel),
+                    $next: this.findElement(selectors.next),
+                    $prev: this.findElement(selectors.prev),
+                    $dots: this.findElement(selectors.dots)
+                };
             }
-        }
 
-        const slidesPerView = parseInt(elementSettings.slides_per_view) || 3;
-        const slidesToScroll = parseInt(elementSettings.slides_to_scroll) || 1;
-        const autoplay = elementSettings.autoplay === 'yes';
-        const autoplaySpeed = parseInt(elementSettings.autoplay_speed) || 5000;
-        const pauseOnHover = elementSettings.pause_on_hover === 'yes';
-        const loop = elementSettings.loop === 'yes';
-        const spaceBetween = elementSettings.space_between?.size !== undefined ? parseInt(elementSettings.space_between.size) : 20;
-        const transitionSpeed = parseInt(elementSettings.transition_speed) || 500;
+            swiperOptions() {
+                var settings = this.getElementSettings();
+                var devices = breakpoints(settings);
+                var options = {
+                    slidesPerView: devices.desktop.slidesPerView,
+                    slidesPerGroup: devices.desktop.slidesPerGroup,
+                    spaceBetween: devices.desktop.spaceBetween,
+                    loop: settings.loop === 'yes',
+                    speed: number(settings.transition_speed) || 500,
+                    breakpoints: devices.breakpoints
+                };
 
-        const swiperOptions = {
-            slidesPerView: slidesPerView,
-            slidesPerGroup: slidesToScroll,
-            spaceBetween: spaceBetween,
-            loop: loop,
-            speed: transitionSpeed,
-            breakpoints: {
-                320: {
-                    slidesPerView: parseInt(elementSettings.slides_per_view_mobile) || 1,
-                    slidesPerGroup: parseInt(elementSettings.slides_to_scroll_mobile) || 1,
-                    spaceBetween: elementSettings.space_between_mobile?.size !== undefined ? parseInt(elementSettings.space_between_mobile.size) : spaceBetween
-                },
-                768: {
-                    slidesPerView: parseInt(elementSettings.slides_per_view_tablet) || 2,
-                    slidesPerGroup: parseInt(elementSettings.slides_to_scroll_tablet) || 1,
-                    spaceBetween: elementSettings.space_between_tablet?.size !== undefined ? parseInt(elementSettings.space_between_tablet.size) : spaceBetween
-                },
-                1024: {
-                    slidesPerView: slidesPerView,
-                    slidesPerGroup: slidesToScroll,
-                    spaceBetween: spaceBetween
+                if (settings.autoplay === 'yes') {
+                    options.autoplay = {
+                        delay: number(settings.autoplay_speed) || 5000,
+                        disableOnInteraction: false,
+                        pauseOnMouseEnter: settings.pause_on_hover === 'yes'
+                    };
                 }
+
+                if (this.elements.$next.length && this.elements.$prev.length) {
+                    options.navigation = {
+                        nextEl: this.elements.$next[0],
+                        prevEl: this.elements.$prev[0]
+                    };
+                }
+
+                if (this.elements.$dots.length) {
+                    options.pagination = {
+                        el: this.elements.$dots[0],
+                        clickable: true,
+                        type: 'bullets'
+                    };
+                }
+
+                return options;
             }
-        };
 
-        if (autoplay) {
-            swiperOptions.autoplay = {
-                delay: autoplaySpeed,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: pauseOnHover
-            };
-        }
+            onInit() {
+                super.onInit.apply(this, arguments);
 
-        // Navigation
-        const $nextBtn = $scope.find('.elemacy-swiper-button-next');
-        const $prevBtn = $scope.find('.elemacy-swiper-button-prev');
-        if ($nextBtn.length && $prevBtn.length) {
-            swiperOptions.navigation = {
-                nextEl: $nextBtn[0],
-                prevEl: $prevBtn[0],
-            };
-        }
+                var $carousel = this.elements && this.elements.$carousel;
+                if (!$carousel || !$carousel.length) {
+                    return;
+                }
 
-        // Pagination
-        const $pagination = $scope.find('.swiper-pagination');
-        if ($pagination.length) {
-            swiperOptions.pagination = {
-                el: $pagination[0],
-                clickable: true,
-                type: 'bullets',
-            };
-        }
+                // A slider left on this node by an earlier run of the handler
+                // (the same markup hydrated twice) is stopped first.
+                var stale = $carousel[0].swiper;
+                if (stale && !stale.destroyed) {
+                    stale.destroy(true, true);
+                }
 
-        // Initialize Swiper using Elementor's native utility
-        const initSwiper = function () {
-            if ('undefined' === typeof Swiper) {
-                // Fetch Elementor Swiper async utility if Swiper is not globally defined.
-                // Works in Elementor 3.3+
-                const asyncSwiper = elementorFrontend.utils.swiper;
-                new asyncSwiper($carouselContainer, swiperOptions).then(function (newSwiperInstance) {
-                    $carouselContainer.data('swiper', newSwiperInstance);
+                var self = this;
+                new elementorFrontend.utils.swiper($carousel, this.swiperOptions()).then(function (swiper) {
+                    // The editor re-rendered the widget while Swiper loaded.
+                    if (self.isDestroyed) {
+                        swiper.destroy(true, true);
+                        return;
+                    }
+                    self.swiper = swiper;
+                    $carousel.data('swiper', swiper);
                 });
-            } else {
-                const swiperInstance = new Swiper($carouselContainer[0], swiperOptions);
-                $carouselContainer.data('swiper', swiperInstance);
+            }
+
+            onDestroy() {
+                super.onDestroy.apply(this, arguments);
+                this.isDestroyed = true;
+
+                if (this.swiper && !this.swiper.destroyed) {
+                    this.swiper.destroy(true, true);
+                }
+                if (this.elements && this.elements.$carousel) {
+                    this.elements.$carousel.removeData('swiper');
+                }
+                this.swiper = null;
             }
         };
-
-        initSwiper();
-    };
-
-    window.elemacyLoop = window.elemacyLoop || {};
-    window.elemacyLoop.carousel = WidgetLoopCarouselHandler;
+    }
 
     $(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction('frontend/element_ready/elemacy-loop-carousel.default', WidgetLoopCarouselHandler);
+        var Handler = defineHandler();
+
+        WIDGETS.forEach(function (widget) {
+            elementorFrontend.elementsHandler.attachHandler(widget, Handler);
+        });
     });
 })(jQuery);

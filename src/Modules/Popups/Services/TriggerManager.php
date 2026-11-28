@@ -30,14 +30,11 @@ class TriggerManager implements TriggerRegistrarInterface
 
     public function register(TriggerInterface $trigger): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Popup trigger',
-            $trigger->get_name(),
-            $this->triggers[$trigger->get_name()] ?? null,
-            $trigger
-        );
+        $name = $trigger->get_name();
 
-        $this->triggers[$trigger->get_name()] = $trigger;
+        if (RegistryIdentifierGuard::accepts('Popup trigger', $name, $this->triggers[$name] ?? null, $trigger)) {
+            $this->triggers[$name] = $trigger;
+        }
 
         return $this;
     }

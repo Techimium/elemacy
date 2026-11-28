@@ -81,7 +81,7 @@ class LoopGrid extends LoopWidget
             ]
         );
 
-        if (empty($this->get_loop_templates())) {
+        if ($this->has_no_loop_templates()) {
             $this->add_control(
                 'no_templates_notice',
                 [

@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
  * unknown method, or malformed action syntax. Extends HttpException so it
  * carries a status and renders as a clean API error.
  *
- * @api
+ * @internal
  */
 class InvalidRouteActionException extends HttpException
 {

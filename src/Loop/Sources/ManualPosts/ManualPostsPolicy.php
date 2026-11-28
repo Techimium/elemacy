@@ -26,6 +26,7 @@ class ManualPostsPolicy implements PublicLoopSourcePolicyInterface
             ManualPostsSettings::IDS => PostsFilters::id_list($settings[ManualPostsSettings::IDS] ?? []),
             ManualPostsSettings::PER_PAGE => PostsSettings::page_size($settings[ManualPostsSettings::PER_PAGE] ?? null),
             ManualPostsSettings::PUBLIC_QUERY => true,
+            PostsSettings::UNPAGINATED => empty($settings['pagination_type']),
             'paged' => $page,
         ];
     }

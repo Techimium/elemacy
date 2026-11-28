@@ -33,7 +33,10 @@ class PostResolver implements QueryResolverInterface
     {
         $posts = get_posts([
             'post_type'        => $this->resolve_post_types($query),
-            'post_status'      => $this->resolve_post_status($query),
+            // Never from the request: this answers anyone who can edit a
+            // post, so a requested status would list other people's drafts
+            // and private posts.
+            'post_status'      => [PostStatus::PUBLISH],
             's'                => $term,
             'posts_per_page'   => self::MAX_RESULTS,
             'orderby'          => 'date',
@@ -60,10 +63,22 @@ class PostResolver implements QueryResolverInterface
         $titles = [];
 
         foreach ($posts as $post) {
-            $titles[$post->ID] = $this->post_result($post)->text;
+            if ($this->may_read($post)) {
+                $titles[$post->ID] = $this->post_result($post)->text;
+            }
         }
 
         return $titles;
+    }
+
+    /**
+     * A stored id may point to a post that is not published, such as the
+     * author's own draft, so any status is looked up. Its title is disclosed
+     * only when WordPress would let this user read the post.
+     */
+    private function may_read(WP_Post $post): bool
+    {
+        return PostStatus::PUBLISH === $post->post_status || current_user_can('read_post', $post->ID);
     }
 
     private function post_result(WP_Post $post): QueryResultDTO
@@ -105,17 +120,5 @@ class PostResolver implements QueryResolverInterface
         $valid = array_values(array_intersect($requested, $allowed));
 
         return empty($valid) ? $allowed : $valid;
-    }
-
-    /**
-     * @param array<string, mixed> $query
-     *
-     * @return string[]
-     */
-    private function resolve_post_status(array $query): array
-    {
-        $status = array_filter(array_map('sanitize_key', (array) ($query['post_status'] ?? PostStatus::PUBLISH)));
-
-        return empty($status) ? [PostStatus::PUBLISH] : $status;
     }
 }

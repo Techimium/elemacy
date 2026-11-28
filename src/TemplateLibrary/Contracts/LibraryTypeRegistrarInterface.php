@@ -8,7 +8,8 @@ use Elemacy\TemplateLibrary\TypeDefinition;
 
 /**
  * Handed to {@see \Elemacy\Core\Hooks::LIBRARY_TYPES_REGISTER_ACTION}
- * listeners. Adds a library item type; a name already taken is rejected.
+ * listeners. Adds a library item type. A name already taken is refused with a
+ * developer notice, never an exception: the type already registered stays.
  *
  * @since 1.0.0
  * @api

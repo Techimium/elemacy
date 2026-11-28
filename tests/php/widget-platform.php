@@ -129,3 +129,95 @@ check('WidgetRegistry::toggle_widget() refuses a widget whose owner is not avail
 
     return false;
 });
+
+check('WidgetRegistry leaves out a widget built on an Elementor class the installed Elementor no longer ships, without loading the widget\'s class', static function () use ($widget_platform_registry) {
+    delete_option('elemacy_widgets');
+
+    $entries = static function (array $widgets): array {
+        $widgets[] = ['name' => 'elemacy-fixture-orphan', 'title' => 'Orphan', 'icon' => '', 'class' => 'Elemacy\\Tests\\NeverLoadedOrphanWidget', 'extends' => 'Elementor\\Fixture_Removed_Widget'];
+        $widgets[] = ['name' => 'elemacy-fixture-based', 'title' => 'Based', 'icon' => '', 'class' => FixturePlatformWidget::class, 'extends' => FixtureWidgetsManager::class];
+
+        return $widgets;
+    };
+
+    add_filter(\Elemacy\Core\Hooks::WIDGETS_REGISTER_FILTER, $entries);
+
+    try {
+        $names = array_column($widget_platform_registry()->get_available_widgets(), 'name');
+    } finally {
+        remove_all_actions(\Elemacy\Core\Hooks::WIDGETS_REGISTER_FILTER);
+    }
+
+    return !in_array('elemacy-fixture-orphan', $names, true)
+        && in_array('elemacy-fixture-based', $names, true)
+        && !class_exists('Elemacy\\Tests\\NeverLoadedOrphanWidget', false);
+});
+
+check('CoreWidgetClass: before Elementor registers widgets, a not-yet-loaded core widget class counts as present when Elementor ships its file; afterwards only a loaded class counts', static function () {
+    $root = sys_get_temp_dir() . '/elemacy-core-widget-' . uniqid('', true) . '/';
+    mkdir($root . 'includes/widgets', 0777, true);
+    touch($root . 'includes/widgets/image-gallery.php');
+    $fired = $GLOBALS['__wp_actions_fired']['elementor/widgets/register'] ?? null;
+    unset($GLOBALS['__wp_actions_fired']['elementor/widgets/register']);
+
+    try {
+        $before = \Elemacy\Elementor\Support\CoreWidgetClass::exists('Elementor\\Widget_Image_Gallery', $root)
+            && \Elemacy\Elementor\Support\CoreWidgetClass::exists('\\Elementor\\Widget_Image_Gallery', $root)
+            && !\Elemacy\Elementor\Support\CoreWidgetClass::exists('Elementor\\Widget_Accordion', $root)
+            && !\Elemacy\Elementor\Support\CoreWidgetClass::exists('Elemacy\\Tests\\NotAnElementorWidget', $root);
+        $GLOBALS['__wp_actions_fired']['elementor/widgets/register'] = 1;
+        $after = !\Elemacy\Elementor\Support\CoreWidgetClass::exists('Elementor\\Widget_Image_Gallery', $root)
+            && \Elemacy\Elementor\Support\CoreWidgetClass::exists(FixtureWidgetsManager::class, $root);
+    } finally {
+        if (null === $fired) {
+            unset($GLOBALS['__wp_actions_fired']['elementor/widgets/register']);
+        } else {
+            $GLOBALS['__wp_actions_fired']['elementor/widgets/register'] = $fired;
+        }
+        unlink($root . 'includes/widgets/image-gallery.php');
+        rmdir($root . 'includes/widgets');
+        rmdir($root . 'includes');
+        rmdir($root);
+    }
+
+    return $before && $after;
+});
+
+check('every shipped widget built on one of Elementor\'s own widget classes declares that class, so it is skipped when Elementor removes it', static function () {
+    $declared = array_column(require \Elemacy\Support\Utils::get_plugin_path('src/Widgets/Config/widgets.php'), 'extends', 'name');
+
+    return 'Elementor\\Widget_Accordion' === ($declared['elemacy-acf-accordion'] ?? null)
+        && 'Elementor\\Widget_Icon_List' === ($declared['elemacy-acf-icon-list'] ?? null)
+        && 'Elementor\\Widget_Image_Gallery' === ($declared['elemacy-acf-gallery'] ?? null);
+});
+
+check('BaseWidget keeps Elementor\'s inner wrapper only while the site has optimized markup off, like Elementor\'s own widgets', static function () {
+    $plugin   = \Elementor\Plugin::instance();
+    $previous = $plugin->experiments ?? null;
+    $widget   = new class extends \Elemacy\Widgets\BaseWidget {
+    };
+
+    $with = static function (bool $optimized) use ($plugin, $widget): bool {
+        $plugin->experiments = new class ($optimized) {
+            private bool $optimized;
+
+            public function __construct(bool $optimized)
+            {
+                $this->optimized = $optimized;
+            }
+
+            public function is_feature_active($feature)
+            {
+                return 'e_optimized_markup' === $feature && $this->optimized;
+            }
+        };
+
+        return $widget->has_widget_inner_wrapper();
+    };
+
+    try {
+        return true === $with(false) && false === $with(true);
+    } finally {
+        $plugin->experiments = $previous;
+    }
+});

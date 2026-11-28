@@ -23,7 +23,7 @@ class PopupFrontendAssets
         wp_register_script(
             'elemacy-popups-engine',
             Utils::get_plugin_url('src/Modules/Popups/assets/js/engine.js'),
-            ['jquery', 'elemacy-frontend', 'elemacy-elementor-lifecycle'],
+            ['jquery', 'elemacy-elementor-lifecycle'],
             ELEMACY_VERSION,
             true
         );

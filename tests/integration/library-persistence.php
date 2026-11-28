@@ -101,6 +101,19 @@ final class LibraryPersistenceTest extends IntegrationTestCase
 {
     private array $posts = [];
 
+    private bool $registered_fixture_type = false;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The library registers no generic block type of its own; these tests need one with no document class of its own.
+        if (TypeRegistry::instance()->get('fixture_section') === null) {
+            TypeRegistry::instance()->register(new TypeDefinition('fixture_section', 'Fixture Section', 'block', 'fixture-extension'));
+            $this->registered_fixture_type = true;
+        }
+    }
+
     protected function tearDown(): void
     {
         try {
@@ -109,6 +122,15 @@ final class LibraryPersistenceTest extends IntegrationTestCase
             }
         } finally {
             $this->posts = [];
+            if ($this->registered_fixture_type) {
+                // The registry has no unregister(); later test classes must not see the fixture type.
+                $types = new \ReflectionProperty(TypeRegistry::class, 'types');
+                $types->setAccessible(true);
+                $registered = $types->getValue(TypeRegistry::instance());
+                unset($registered['fixture_section']);
+                $types->setValue(TypeRegistry::instance(), $registered);
+                $this->registered_fixture_type = false;
+            }
             parent::tearDown();
         }
     }
@@ -126,7 +148,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     {
         $service = Container::instance()->make(BlockTemplateService::class);
         $created = $service->create(CreateBlockTemplateDTO::from_array([
-            'title' => 'Block type sync', 'type' => 'section', 'status' => 'publish',
+            'title' => 'Block type sync', 'type' => 'fixture_section', 'status' => 'publish',
         ]));
         $this->own($created->id);
 
@@ -150,6 +172,31 @@ final class LibraryPersistenceTest extends IntegrationTestCase
             get_post_meta($created->id, '_elementor_template_type', true),
             'The Elementor document type must stay synchronized with the new library type — a Loop Item needs elemacy_loop, not the stale wp-page left over from creation.'
         );
+    }
+
+    public function testTheLibraryRefusesToCreateTheWithheldSectionType(): void
+    {
+        $server = $this->elemacy_rest();
+        $before = (int) wp_count_posts(\Elemacy\TemplateLibrary\LibraryPostType::POST_TYPE)->publish + (int) wp_count_posts(\Elemacy\TemplateLibrary\LibraryPostType::POST_TYPE)->draft;
+
+        $request = new \WP_REST_Request('POST', '/elemacy/v1/library/templates');
+        $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+        $request->set_header('Content-Type', 'application/json');
+        $request->set_body(wp_json_encode(['title' => 'Withheld section', 'type' => 'section', 'status' => 'draft']));
+        $response = $server->dispatch($request);
+
+        self::assertSame(422, $response->get_status(), wp_json_encode($response->get_data()));
+        self::assertNull(TypeRegistry::instance()->get('section'));
+        $after = (int) wp_count_posts(\Elemacy\TemplateLibrary\LibraryPostType::POST_TYPE)->publish + (int) wp_count_posts(\Elemacy\TemplateLibrary\LibraryPostType::POST_TYPE)->draft;
+        self::assertSame($before, $after, 'A refused create makes nothing.');
+
+        $types = $server->dispatch((function () {
+            $r = new \WP_REST_Request('GET', '/elemacy/v1/library/template-types');
+            $r->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+
+            return $r;
+        })());
+        self::assertNotContains('section', array_column($types->get_data()['data'], 'value'));
     }
 
     /* ── Task 5.2: an extension-registered block type needs no edit here ── */
@@ -220,7 +267,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     public function testDocumentWriterUpdateActuallyFixesTheBlockDocumentTypeDesyncBug(): void
     {
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'DW desync fix', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'DW desync fix', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
         self::assertSame('wp-page', get_post_meta($id, '_elementor_template_type', true));
 
@@ -237,7 +284,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     public function testDocumentWriterUpdateRejectsAWrongGroupIdWithoutMutation(): void
     {
         $writer = Container::instance()->make(DocumentWriter::class);
-        $block_id = $writer->create('block', ['post_title' => 'DW wrong group', 'post_status' => 'publish'], 'section');
+        $block_id = $writer->create('block', ['post_title' => 'DW wrong group', 'post_status' => 'publish'], 'fixture_section');
         $this->own($block_id);
 
         $caught = null;
@@ -286,19 +333,19 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         // it already has must not throw despite update_post_meta() reporting
         // no rows changed for TEMPLATE_TYPE.
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'Repeat type update', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'Repeat type update', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
         $caught = null;
 
         try {
-            $writer->update($id, 'block', [], 'section');
+            $writer->update($id, 'block', [], 'fixture_section');
         } catch (\Throwable $error) {
             $caught = $error;
         }
 
         self::assertNull($caught, 'Updating a type to the value it already has must not throw.');
-        self::assertSame('section', get_post_meta($id, MetaKeys::TEMPLATE_TYPE, true));
+        self::assertSame('fixture_section', get_post_meta($id, MetaKeys::TEMPLATE_TYPE, true));
     }
 
     /* ── Listing must not disturb the request's global post ─────────── */
@@ -363,7 +410,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     {
         $block = Container::instance()->make(BlockTemplateService::class);
         $created = $block->create(CreateBlockTemplateDTO::from_array([
-            'title' => 'Not a popup', 'type' => 'section', 'status' => 'publish',
+            'title' => 'Not a popup', 'type' => 'fixture_section', 'status' => 'publish',
         ]));
         $this->own($created->id);
 
@@ -481,7 +528,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     {
         $service = Container::instance()->make(BlockTemplateService::class);
         $created = $service->create(CreateBlockTemplateDTO::from_array([
-            'title' => 'Has generated CSS', 'type' => 'section', 'status' => 'publish',
+            'title' => 'Has generated CSS', 'type' => 'fixture_section', 'status' => 'publish',
         ]));
         $this->own($created->id);
 
@@ -535,7 +582,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     {
         $service = Container::instance()->make(BlockTemplateService::class);
         $created = $service->create(CreateBlockTemplateDTO::from_array([
-            'title' => 'Multi meta source', 'type' => 'section', 'status' => 'publish',
+            'title' => 'Multi meta source', 'type' => 'fixture_section', 'status' => 'publish',
         ]));
         $this->own($created->id);
 
@@ -557,7 +604,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     {
         $service = Container::instance()->make(BlockTemplateService::class);
         $created = $service->create(CreateBlockTemplateDTO::from_array([
-            'title' => 'Nasty content', 'type' => 'section', 'status' => 'publish',
+            'title' => 'Nasty content', 'type' => 'fixture_section', 'status' => 'publish',
         ]));
         $this->own($created->id);
 
@@ -595,7 +642,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     public function testDocumentDuplicatorExcludesItsOwnBaseGeneratedElementorCaches(): void
     {
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'DD generated caches', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'DD generated caches', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
         update_post_meta($id, '_elementor_css', ['time' => time(), 'status' => 'inline']);
@@ -622,7 +669,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         }, 10, 2);
 
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'DD extra exclusions', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'DD extra exclusions', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
         update_post_meta($id, '_elemacy_fixture_caller_excluded', 'x');
@@ -641,7 +688,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     public function testDocumentDuplicatorPreservesMultiValuedMetadataMultiplicity(): void
     {
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'DD multi meta', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'DD multi meta', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
         add_post_meta($id, '_elemacy_fixture_multi', 'first', false);
@@ -658,7 +705,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     public function testDocumentDuplicatorPreservesElementorDataByteEquivalentlyIncludingSlashing(): void
     {
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'DD nasty content', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'DD nasty content', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
         $elements = [[
@@ -679,7 +726,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
     public function testDocumentDuplicatorRejectsAWrongGroupIdWithoutCreatingAnything(): void
     {
         $writer = Container::instance()->make(DocumentWriter::class);
-        $id = $writer->create('block', ['post_title' => 'DD wrong group', 'post_status' => 'publish'], 'section');
+        $id = $writer->create('block', ['post_title' => 'DD wrong group', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
         $duplicator = Container::instance()->make(DocumentDuplicator::class);
@@ -738,7 +785,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
 
         $service = Container::instance()->make(BlockTemplateService::class);
         $created = $service->create(CreateBlockTemplateDTO::from_array([
-            'title' => 'Notify update/duplicate', 'type' => 'section', 'status' => 'publish',
+            'title' => 'Notify update/duplicate', 'type' => 'fixture_section', 'status' => 'publish',
         ]));
         $this->own($created->id);
         self::assertCount(1, $seen, 'create() itself must fire exactly one notification.');
@@ -773,7 +820,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         $caught = null;
 
         try {
-            $writer->create('block', ['post_title' => 'Should not survive', 'post_status' => 'publish'], 'section');
+            $writer->create('block', ['post_title' => 'Should not survive', 'post_status' => 'publish'], 'fixture_section');
         } catch (\RuntimeException $error) {
             $caught = $error;
         }
@@ -789,7 +836,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         // The source is created with an ordinary, non-failing repository —
         // only the duplicate() call under test below uses the failing one,
         // so its call counter starts fresh at zero for that call alone.
-        $source_id = (Container::instance()->make(DocumentWriter::class))->create('block', ['post_title' => 'DD failure source', 'post_status' => 'publish'], 'section');
+        $source_id = (Container::instance()->make(DocumentWriter::class))->create('block', ['post_title' => 'DD failure source', 'post_status' => 'publish'], 'fixture_section');
         $this->own($source_id);
 
         // copy_meta() itself writes via add_post_meta() directly, not
@@ -821,7 +868,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         // "create copies as drafts until all required writes complete" — not
         // inherit the source's own publish status.
         $writer = Container::instance()->make(DocumentWriter::class);
-        $source_id = $writer->create('block', ['post_title' => 'Draft-first source', 'post_status' => 'publish'], 'section');
+        $source_id = $writer->create('block', ['post_title' => 'Draft-first source', 'post_status' => 'publish'], 'fixture_section');
         $this->own($source_id);
 
         $duplicator = Container::instance()->make(DocumentDuplicator::class);
@@ -1048,12 +1095,12 @@ final class LibraryPersistenceTest extends IntegrationTestCase
 
     public function testStoredLibraryTypesStillMapToTheDocumentedElementorDocumentTypes(): void
     {
-        // docs/ARCHITECTURE-CONTRACTS.md's "Library types and Elementor
+        // docs/CONTRACTS.md's "Library types and Elementor
         // document names" table, re-verified after the whole of phase 5:
         // these are the stored values every builder's write path commits to
         // — only how they get resolved/synchronized changed, never what
         // they resolve to.
-        self::assertSame('wp-page', (Container::instance()->make(DocumentWriter::class))->document_type('section'));
+        self::assertNull(TypeRegistry::instance()->get('section'), 'The first release registers no generic section type.');
         self::assertSame('elemacy_loop', (Container::instance()->make(DocumentWriter::class))->document_type('loop'));
         self::assertSame('elemacy_header', (Container::instance()->make(DocumentWriter::class))->document_type('header'));
         self::assertSame('elemacy_footer', (Container::instance()->make(DocumentWriter::class))->document_type('footer'));

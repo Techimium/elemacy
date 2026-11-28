@@ -72,10 +72,10 @@ function TypeSelect({
     return (
         <>
             <Select
-                value={rule.type || undefined}
+                value={rule.type || ''}
                 onValueChange={(v) => {
                     const next = allConditions.find((c) => c.value === v);
-                    onChange({ ...rule, type: v, value: '', requires_value: next?.requires_value || undefined });
+                    onChange({ ...rule, type: v, value: '', params: undefined, requires_value: next?.requires_value || undefined });
                 }}
             >
                 <SelectTrigger className="flex-1 min-w-0" aria-label={__('Condition', 'elemacy')}>

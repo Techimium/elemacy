@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
  * Validates that the given value is a string.
  *
  * @since 1.0.0
- * @api
+ * @internal
  */
 class StringRule extends BaseRule
 {

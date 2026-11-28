@@ -106,7 +106,17 @@ class AdminScripts
         wp_register_style('elemacy-admin-app', ELEMACY_URL . 'assets/admin/css/admin.css', [], ELEMACY_VERSION);
         wp_enqueue_style('elemacy-admin-app');
 
-        wp_register_script('elemacy-admin-app', ELEMACY_URL . 'assets/admin/js/admin.js', ['wp-i18n'], ELEMACY_VERSION, true);
+        // The build reads React from WordPress's own handles (window.React,
+        // window.ReactDOM, window.ReactJSXRuntime) instead of bundling a copy,
+        // so there is one React on the page; Pro reaches it through
+        // window.ElemacyShared. See src-react/vite.config.ts.
+        wp_register_script(
+            'elemacy-admin-app',
+            ELEMACY_URL . 'assets/admin/js/admin.js',
+            ['react', 'react-dom', 'react-jsx-runtime', 'wp-i18n'],
+            ELEMACY_VERSION,
+            true
+        );
         wp_enqueue_script('elemacy-admin-app');
         wp_set_script_translations('elemacy-admin-app', 'elemacy', ELEMACY_PATH . 'languages');
     }

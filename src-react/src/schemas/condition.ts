@@ -6,6 +6,11 @@ export const ConditionRuleSchema = z.object({
     type: z.string(),
     operator: z.enum(['include', 'exclude']),
     value: z.string(),
+    /**
+     * Extra inputs a condition stores beyond `value`. Passed back to the
+     * server untouched, so editing a rule never drops them.
+     */
+    params: z.record(z.string(), z.unknown()).optional(),
     availability: AvailabilitySchema.optional(),
     /**
      * Set when the author picks, in this form, a condition whose rules must

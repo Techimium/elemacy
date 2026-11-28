@@ -10,7 +10,7 @@ use Elemacy\Http\Contracts\RuleInterface;
  * Abstract base class for validation rules.
  *
  * @since 1.0.0
- * @api
+ * @internal
  */
 abstract class BaseRule implements RuleInterface
 {

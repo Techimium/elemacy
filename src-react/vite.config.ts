@@ -1,6 +1,6 @@
 import path from "path"
 import fs from "node:fs"
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -42,6 +42,49 @@ function wpI18nCalls() {
   }
 }
 
+// React comes from WordPress, not from this bundle. WordPress registers the
+// `react`, `react-dom` and `react-jsx-runtime` script handles (6.6+), which
+// set window.React, window.ReactDOM and window.ReactJSXRuntime, and
+// AdminScripts.php lists them as dependencies of `elemacy-admin-app`. A bundled
+// copy would be a second React on the page, and Plugin Check (React_Usage_Check)
+// rejects an inlined react-dom. Each React import becomes a tiny module whose
+// default export is the WordPress global; `syntheticNamedExports` resolves
+// every named import (`useState`, `createRoot`, `jsx`, ...) as a property of
+// that global at run time, so the app follows whatever React version
+// WordPress ships. Pro reaches the same instance through ElemacyShared.React.
+// The dev server keeps its own pre-bundled React (build only).
+const WP_REACT_GLOBALS: Record<string, string> = {
+  'react': 'React',
+  'react-dom': 'ReactDOM',
+  'react-dom/client': 'ReactDOM',
+  'react/jsx-runtime': 'ReactJSXRuntime',
+}
+const WP_GLOBAL_PREFIX = '\0elemacy-wp-global:'
+
+function wpReactGlobals(): Plugin {
+  return {
+    name: 'elemacy-wp-react-globals',
+    apply: 'build',
+    enforce: 'pre',
+    resolveId(id) {
+      return id in WP_REACT_GLOBALS ? WP_GLOBAL_PREFIX + WP_REACT_GLOBALS[id] : null
+    },
+    load(id) {
+      if (!id.startsWith(WP_GLOBAL_PREFIX)) {
+        return null
+      }
+      return { code: `export default window.${id.slice(WP_GLOBAL_PREFIX.length)};`, syntheticNamedExports: true }
+    },
+    generateBundle(_options, bundle) {
+      const bundled = Object.values(bundle).flatMap(output => output.type === 'chunk' ? Object.keys(output.modules) : [])
+        .filter(id => /node_modules\/(react|react-dom|scheduler)\//.test(id))
+      if (bundled.length) {
+        this.error(`React must come from WordPress, but the admin bundle inlines:\n  ${bundled.join('\n  ')}`)
+      }
+    },
+  }
+}
+
 const DEV_SERVER_URL = process.env.ELEMACY_VITE_DEV_SERVER ?? readWpConfigDevServer() ?? 'http://localhost:5173'
 const DEV_SERVER = new URL(DEV_SERVER_URL)
 
@@ -58,7 +101,7 @@ export default defineConfig({
       host: DEV_SERVER.hostname
     }
   },
-  plugins: [wpI18nCalls(), react(), tailwindcss()],
+  plugins: [wpReactGlobals(), wpI18nCalls(), react(), tailwindcss()],
   // No static public/ assets belong in the WP build output (kills vite.svg).
   publicDir: false,
   resolve: {
