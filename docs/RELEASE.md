@@ -201,9 +201,11 @@ The build is reproducible (fixed timestamps, sorted entries written one at a tim
 
 ### Hand-off: make 1.0 release-ready (2026-11-28)
 
+CI is green on both pull requests' branches (`release/make-1-0-release-ready`): Free `feb7600` and Pro `ce0926b`, with Pro pinned to that Free commit. Every integration job ran the full suite: Free on Elementor 3.35.9 and 4.3.5 and its installed archive (740 tests each, 0 failures); Pro on PHP 7.4 + WordPress 6.8 and its installed Free and Pro pair (740 tests, 0 failures, then every packaged browser runner). The suite runner now fails a job that ends before PHPUnit finishes. A test that switched to a missing theme had been ending two jobs halfway with exit status 0.
+
 Still to do before tagging, each a step only the owner can take:
-- Commit and push Free first, then Pro, so CI runs: triggers, the PHP 7.4 lint, Pro's pinned-contract step, the package-install job, and the PHP 7.4 + WordPress 6.8 job. Then advance Pro's `ELEMACY_FREE_REVISION` to the pushed Free commit.
-- Rebuild both ZIPs from the committed trees so `verify-package.py` passes outright, and record the new checksums above.
+- Review and merge the Free pull request into `release/1.0.0` first, then the Pro one.
+- Rebuild both ZIPs from the merged trees and record their checksums above.
 - `main` must hold the released source before the WordPress.org submission (the readme links the public repository).
 
 Saved content to re-save on demo and test sites, because 1.0 renames these settings without a migration:
