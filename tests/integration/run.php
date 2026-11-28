@@ -33,9 +33,20 @@ try {
     if (isset($arguments[0], $scenarios[$arguments[0]])) {
         array_splice($arguments, 0, 1, ['--filter', $scenarios[$arguments[0]]]);
     }
-    exit((new PHPUnit\TextUI\Command())->run(array_merge([
+    // A test that reaches exit() or wp_die() ends the process with status 0
+    // and no summary, which would let a half-run suite pass. Fail it instead.
+    $finished = false;
+    register_shutdown_function(static function () use (&$finished): void {
+        if (!$finished) {
+            fwrite(STDERR, "Integration suite ended before PHPUnit finished (exit or wp_die inside a test).\n");
+            exit(1);
+        }
+    });
+    $status = (new PHPUnit\TextUI\Command())->run(array_merge([
         'phpunit', '--configuration', __DIR__ . '/phpunit.xml.dist',
-    ], $arguments), false));
+    ], $arguments), false);
+    $finished = true;
+    exit($status);
 } catch (Throwable $error) {
     fwrite(STDERR, 'Integration bootstrap refused: ' . $error->getMessage() . "\n");
     exit(1);
