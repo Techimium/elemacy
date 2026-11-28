@@ -4,7 +4,6 @@ namespace Elemacy\Widgets\NavMenu;
 
 defined('ABSPATH') || exit;
 
-use Elementor\Plugin;
 use Elemacy\Widgets\BaseWidget;
 use Elemacy\Widgets\NavMenu\Controls\DropdownStyleSection;
 use Elemacy\Widgets\NavMenu\Controls\LayoutSection;
@@ -66,13 +65,6 @@ class NavMenu extends BaseWidget
     public function get_style_depends(): array
     {
         return ['elemacy-nav-menu'];
-    }
-
-    public function has_widget_inner_wrapper(): bool
-    {
-        $experiments = Plugin::$instance->experiments ?? null;
-
-        return !(is_object($experiments) && $experiments->is_feature_active('e_optimized_markup'));
     }
 
     protected function register_controls(): void

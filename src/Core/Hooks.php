@@ -14,7 +14,7 @@ final class Hooks
 
     // Fired after the built-in modules register, so add-ons can add their own
     // (passes a Contracts\ModuleRegistrarInterface).
-    public const REGISTER_MODULES_ACTION = 'elemacy/action/register_modules';
+    public const REGISTER_MODULES_ACTION = 'elemacy/action/modules/register';
 
     // Fired early — after dependency/compatibility checks, before any
     // provider's boot runs — so a service provider can
@@ -22,10 +22,17 @@ final class Hooks
     // register_provider() on it). Pro subscribes from its own plugin
     // bootstrap, so its own provider registration does not depend on the
     // later LOADED_ACTION below.
-    public const REGISTER_PROVIDERS_ACTION = 'elemacy/action/register_providers';
+    public const REGISTER_PROVIDERS_ACTION = 'elemacy/action/providers/register';
 
     // Fired after the stored DB version changes (passes old, new version strings).
     public const VERSION_UPDATED_ACTION = 'elemacy/action/version_updated';
+
+    // The client address every rate limit counts against (passes the
+    // connecting address, REMOTE_ADDR). A site behind a reverse proxy or CDN
+    // returns the visitor's real address here, once, for forms and for any
+    // add-on's limits. Forwarding headers are never read unless a callback on
+    // this filter does so for a proxy the site trusts.
+    public const CLIENT_IP_FILTER = 'elemacy/filter/client_ip';
 
     // Lets extensions declare additional meta keys DocumentDuplicator must
     // exclude from a duplicate — their own generated caches/analytics beyond
@@ -54,9 +61,6 @@ final class Hooks
     // Admin scripts.
     public const ADMIN_SCRIPT_DATA_FILTER     = 'elemacy/filter/admin_script_data';
     public const ENQUEUE_ADMIN_SCRIPTS_ACTION = 'elemacy/action/enqueue_admin_scripts';
-
-    // Frontend scripts.
-    public const FRONTEND_SCRIPT_DATA_FILTER     = 'elemacy/filter/frontend_script_data';
 
     // Widgets
     // Filters the widget catalog (the Config/widgets.php array) so add-ons can
@@ -163,11 +167,9 @@ final class Hooks
     public const FORM_ACTION_RUN_ACTION = 'elemacy/action/forms/action_run';
     public const FORM_SUBMITTED_ACTION  = 'elemacy/action/forms/submitted';
 
-    // The submission rate limit (passes ['limit' => 5, 'window' => 60]) and
-    // the client IP it is counted against (passes REMOTE_ADDR). Filter the IP
-    // only to an address a trusted proxy of this site reports.
+    // The submission rate limit (passes ['limit' => 5, 'window' => 60]). The
+    // address it is counted against comes from CLIENT_IP_FILTER.
     public const FORM_RATE_LIMIT_FILTER = 'elemacy/filter/forms/rate_limit';
-    public const FORM_CLIENT_IP_FILTER  = 'elemacy/filter/forms/client_ip';
 
     // Dynamic Tags.
     // Fired after free registers its dynamic tags and groups, so add-ons can

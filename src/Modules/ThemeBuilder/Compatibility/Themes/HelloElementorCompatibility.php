@@ -13,7 +13,7 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
  * footer, so this adapter answers it for the side being asked about and renders
  * the Elemacy template through Hello's own `wp_body_open` and `get_footer`.
  * The side is marked only for Hello's own check, never earlier: see
- * docs/ARCHITECTURE.md § Native chrome replacement.
+ * docs/features/theme-builder.md.
  *
  * @internal
  */

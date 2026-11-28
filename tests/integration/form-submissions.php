@@ -757,6 +757,19 @@ final class FormSubmissionsTest extends IntegrationTestCase
         }
     }
 
+    public function testAFilteredClientIpThatIsNotAnAddressFallsBackToTheConnectingAddress(): void
+    {
+        $id = $this->page();
+        $directory = dirname($GLOBALS['elemacy_test_environment']['root']);
+        $base = ['form_source' => 'elementor', 'form_owner' => (string) $id, 'form_id' => 'form123', 'form_fields' => $this->values()];
+        for ($i = 0; $i < 5; ++$i) {
+            self::assertTrue($this->native($base, false, null, 'not-an-address-' . $i)['success']);
+        }
+        self::assertFalse($this->native($base)['success'], 'Invalid filtered addresses each opened their own bucket instead of using the connecting address.');
+        @unlink($directory . '/form-native-mail.jsonl');
+        @unlink($directory . '/form-native-users.jsonl');
+    }
+
     public function testFilteredClientIpLimitsEachVisitorBehindOneProxy(): void
     {
         $id = $this->page();

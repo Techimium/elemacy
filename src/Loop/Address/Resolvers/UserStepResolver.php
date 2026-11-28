@@ -23,7 +23,7 @@ final class UserStepResolver implements AddressStepResolverInterface
         return 'user';
     }
 
-    public function resolve(AddressStep $step, ?LoopItemInterface $parent): ?LoopItemInterface
+    public function resolve(AddressStep $step, ?LoopItemInterface $parent_item): ?LoopItemInterface
     {
         $id = ctype_digit($step->locator()) ? (int) $step->locator() : 0;
         $user = $id > 0 ? get_userdata($id) : false;

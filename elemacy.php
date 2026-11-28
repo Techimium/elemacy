@@ -13,6 +13,7 @@
  * Requires at least: 6.8
  * Requires PHP: 7.4
  * Requires Plugins: elementor
+ * Elementor tested up to: 4.3.5
  *
  * Requires Elementor 3.35.9 or higher (see Elemacy\Core\CompatibilityChecker::
  * MIN_ELEMENTOR_VERSION and F/docs/ELEMENTOR-COMPATIBILITY.md) — the WordPress

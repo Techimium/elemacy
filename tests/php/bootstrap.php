@@ -44,9 +44,24 @@ function register_activation_hook($file, $callback)
     return true;
 }
 
+/**
+ * Records incorrect-usage notices so a check can assert one was raised.
+ */
+function _doing_it_wrong($function_name, $message, $version)
+{
+    $GLOBALS['__doing_it_wrong'][] = $function_name . ': ' . $message;
+}
+
+/** False unless a check sets $GLOBALS['__is_admin']. */
 function is_admin()
 {
-    return false;
+    return !empty($GLOBALS['__is_admin']);
+}
+
+/** False unless a check sets $GLOBALS['__doing_ajax']. */
+function wp_doing_ajax()
+{
+    return !empty($GLOBALS['__doing_ajax']);
 }
 
 /**
@@ -243,6 +258,43 @@ function do_action($hook, ...$args)
             $callback(...array_slice($args, 0, $accepted_args));
         }
     }
+}
+
+/** Core's has_action(): the priority $callback is hooked at, or false; with no callback, whether any is. */
+function has_action($hook, $callback = false)
+{
+    foreach ($GLOBALS['__wp_actions'][$hook] ?? [] as $priority => $callbacks) {
+        foreach ($callbacks as [$registered]) {
+            if (false === $callback) {
+                return true;
+            }
+            if ($registered === $callback) {
+                return $priority;
+            }
+        }
+    }
+
+    return false;
+}
+
+/** Core's remove_action(): unhooks $callback from $hook at $priority. */
+function remove_action($hook, $callback, $priority = 10)
+{
+    foreach ($GLOBALS['__wp_actions'][$hook][$priority] ?? [] as $index => [$registered]) {
+        if ($registered === $callback) {
+            unset($GLOBALS['__wp_actions'][$hook][$priority][$index]);
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/** Core's wp_style_is(): only 'registered' is modelled, from $GLOBALS['__registered_styles']. */
+function wp_style_is($handle, $status = 'enqueued')
+{
+    return 'registered' === $status && in_array($handle, $GLOBALS['__registered_styles'] ?? [], true);
 }
 
 function remove_all_actions($hook, $priority = false)
@@ -534,6 +586,11 @@ function sanitize_url($url)
     return filter_var((string) $url, FILTER_SANITIZE_URL) ?: '';
 }
 
+function wp_unslash($value)
+{
+    return is_string($value) ? stripslashes($value) : $value;
+}
+
 function sanitize_key($key)
 {
     return preg_replace('/[^a-z0-9_\-]/', '', strtolower((string) $key));
@@ -617,6 +674,7 @@ class WP_Post
     public $post_content = '';
     public $post_excerpt = '';
     public $post_type = 'post';
+    public $post_status = 'publish';
 
     public function __construct(int $id, array $data = [])
     {

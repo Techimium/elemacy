@@ -40,13 +40,18 @@ def verify(files, revision, dirty, tag=None):
 
 rules = json.loads((root / 'src-react/scripts/package-manifest.json').read_text())
 shipped = {name: '<?php\n' if name.endswith('.php') else '\n' for name in rules['requiredFiles'] + rules['requiredRuntime']}
-shipped.update({'vendor/autoload.php': '<?php\n', 'composer.json': '{}\n'})
+content_hash = json.loads((root / 'composer.lock').read_text())['content-hash']
+autoload = '<?php\nreturn ComposerAutoloaderInit{}::getLoader();\n'
+shipped.update({'vendor/autoload.php': autoload.format('elemacy_' + content_hash), 'composer.json': '{}\n'})
 cases = [
     ('an artifact built cleanly from the release revision passes', shipped, head, False, None),
     ('an artifact built from an older revision is rejected as stale', shipped, parent, False, 'Archive is stale'),
     ('an artifact built from a dirty tree is rejected', shipped, head, True, 'uncommitted changes'),
     ('vendor/ without composer.json is rejected', {name: content for name, content in shipped.items() if name != 'composer.json'}, head, False, 'without the composer.json'),
     ('an incomplete production build is rejected', {name: content for name, content in shipped.items() if name != 'assets/admin/js/admin.js'}, head, False, 'Required production file missing'),
+    ('an autoloader named after the lock alone (a development install\'s name) is rejected', {**shipped, 'vendor/autoload.php': autoload.format(content_hash)}, head, False, 'not the package suffix'),
+    ('a build without the generated translation template is rejected', {name: content for name, content in shipped.items() if name != 'languages/elemacy.pot'}, head, False, 'Required production file missing'),
+    ('a shipped manual text-domain loader is rejected', {**shipped, 'src/Core/Elemacy.php': "<?php\nload_plugin_textdomain('elemacy');\n"}, head, False, 'load_plugin_textdomain'),
 ]
 for unwanted in ['wp-assets/icon.svg', '.wordpress-org/icon.png', 'docs/RELEASE.md', '.env', 'src-react/package.json', 'tests/test.php', 'assets/admin/js/admin.js.map', 'src/../secret.php', '/tmp/secret.php']:
     cases.append((f'{unwanted} is rejected', {**shipped, unwanted: 'unneeded'}, head, False,

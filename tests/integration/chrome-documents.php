@@ -62,7 +62,7 @@ final class ChromeDocumentsTest extends IntegrationTestCase
             if (false === $this->previous_schema) {
                 delete_option(OptionKeys::SCHEMA_VERSION);
             } else {
-                update_option(OptionKeys::SCHEMA_VERSION, $this->previous_schema, false);
+                update_option(OptionKeys::SCHEMA_VERSION, $this->previous_schema, true);
             }
         } finally {
             parent::tearDown();
@@ -225,7 +225,7 @@ final class ChromeDocumentsTest extends IntegrationTestCase
         };
 
         delete_option(OptionKeys::SCHEMA_VERSION);
-        add_option(OptionKeys::SCHEMA_VERSION, Migrator::BASELINE_VERSION, '', false);
+        add_option(OptionKeys::SCHEMA_VERSION, Migrator::BASELINE_VERSION, '', true);
 
         global $wp_filter;
 

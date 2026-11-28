@@ -6,7 +6,9 @@ defined('ABSPATH') || exit;
 
 use Elemacy\Loop\Contracts\ContextualLoopSourceInterface;
 use Elemacy\Loop\Contracts\LoopDataSourceInterface;
+use Elemacy\Loop\Contracts\NativePostItemInterface;
 use Elemacy\Loop\DTO\LoopResultDTO;
+use WP_Query;
 
 /**
  * The one way core asks a source for items: a whole LoopQuery for a source that
@@ -19,10 +21,36 @@ final class LoopQueryDispatcher
 {
     public static function items(LoopDataSourceInterface $source, array $settings, int $page = 1, bool $is_preview = false): LoopResultDTO
     {
-        if ($source instanceof ContextualLoopSourceInterface) {
-            return $source->query(new LoopQuery($settings, LoopContext::current_frame(), $page, $is_preview));
+        $result = $source instanceof ContextualLoopSourceInterface
+            ? $source->query(new LoopQuery($settings, LoopContext::current_frame(), $page, $is_preview))
+            : $source->get_items($settings);
+
+        self::prime_thumbnails($result->items);
+
+        return $result;
+    }
+
+    /**
+     * Loads the featured images of a page of posts together, so a card or
+     * template that shows them costs two queries per page, not two per item.
+     * WordPress does this itself only for its main loop.
+     *
+     * @param array $items
+     */
+    private static function prime_thumbnails(array $items): void
+    {
+        $posts = [];
+
+        foreach ($items as $item) {
+            if ($item instanceof NativePostItemInterface) {
+                $posts[] = $item->get_post();
+            }
         }
 
-        return $source->get_items($settings);
+        if (count($posts) > 1) {
+            $page = new WP_Query();
+            $page->posts = $posts;
+            update_post_thumbnail_cache($page);
+        }
     }
 }

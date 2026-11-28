@@ -56,4 +56,24 @@ class PostTypes
             static::as_sub_values()
         );
     }
+
+    /**
+     * Public hierarchical post type slugs, e.g. pages (same exclusions as
+     * as_sub_values()).
+     *
+     * @return string[]
+     */
+    public static function hierarchical_names(): array
+    {
+        $excluded = apply_filters(Hooks::CONDITIONS_EXCLUDED_POST_TYPES_FILTER, static::EXCLUDED);
+        $types    = get_post_types(
+            [
+                'public'       => true,
+                'hierarchical' => true,
+            ],
+            'names'
+        );
+
+        return array_values(array_diff($types, $excluded));
+    }
 }

@@ -42,7 +42,6 @@ use Elemacy\Elementor\Compatibility\AtomicElementsAdapter;
 use Elemacy\Elementor\Compatibility\Capabilities;
 use Elemacy\Elementor\Compatibility\ElementTreeWalker;
 use Elemacy\Elementor\Compatibility\StylesRendererAdapter;
-use Elemacy\Core\Migrations\BatchCursor;
 use Elemacy\Core\Migrator;
 use Elemacy\Core\Multisite\SiteBatchIterator;
 use Elemacy\Elementor\Rendering\AtomicStylesRenderer;
@@ -251,12 +250,6 @@ class SchemaFlowMigrator extends Migrator
     {
         return (string) get_option($this->option_key(), self::BASELINE_VERSION);
     }
-}
-
-class SchemaFlowCursor extends BatchCursor
-{
-    public function acquire_lock(): bool { return true; }
-    public function release_lock(): void {}
 }
 
 final class RecordingMigrator extends SchemaFlowMigrator
@@ -710,7 +703,7 @@ check('Elemacy::get_module_manager() before init() returns an empty manager rath
     return $fixture_pre_init_manager instanceof ModuleManager && $fixture_pre_init_manager->get_modules() === [];
 });
 
-check('Elemacy::init(): first call registers every provider before booting any of them, then fires LOADED_ACTION and subscribes the native init-hook library-type registrations', static function () use ($elemacy) {
+check('Elemacy::init(): first call registers every provider before booting any of them, then fires LOADED_ACTION and subscribes only the add-on library-type hook (no built-in type registers at init:5 since Section was withheld)', static function () use ($elemacy) {
     FixtureOrderTrackingProvider::$log = [];
     $loaded_before = did_action(Hooks::LOADED_ACTION);
     $init_p5_before = count($GLOBALS['__wp_actions']['init'][5] ?? []);
@@ -720,7 +713,7 @@ check('Elemacy::init(): first call registers every provider before booting any o
 
     return FixtureOrderTrackingProvider::$log === ['register:fixture-a', 'register:fixture-b', 'boot:fixture-a', 'boot:fixture-b']
         && did_action(Hooks::LOADED_ACTION) === $loaded_before + 1
-        && count($GLOBALS['__wp_actions']['init'][5] ?? []) === $init_p5_before + 1
+        && count($GLOBALS['__wp_actions']['init'][5] ?? []) === $init_p5_before
         && count($GLOBALS['__wp_actions']['init'][20] ?? []) === $init_p20_before + 1;
 });
 
@@ -1370,8 +1363,13 @@ final class FakeElementorFrontend
 
 final class FakeElementorPreview
 {
-    public function __construct(private bool $preview_mode, private int $post_id)
+    private bool $preview_mode;
+    private int $post_id;
+
+    public function __construct(bool $preview_mode, int $post_id)
     {
+        $this->preview_mode = $preview_mode;
+        $this->post_id      = $post_id;
     }
 
     public function is_preview_mode(): bool
@@ -3713,7 +3711,10 @@ check('TriggerManager reports a mock trigger as an inactive extension, not unkno
         && $availability->get_reason_code() === FeatureAvailability::EXTENSION_INACTIVE;
 });
 
-/* ── Task 10.1: RegistryIdentifierGuard — reserved/duplicate identifiers ── */
+/* ── RegistryIdentifierGuard — reserved/duplicate identifiers ── */
+/* A refusal is a developer notice, never an exception; the "keeps the    */
+/* first, carries on" behavior of all six registries is in                */
+/* registry-conflicts.php.                                                */
 /* Each check uses a fresh registry instance so it can never disturb the   */
 /* shared $manager/$rule_manager/$trigger_manager singletons above.        */
 
@@ -3762,28 +3763,22 @@ final class NamedFixtureTrigger extends BaseTrigger
 }
 
 check('ConditionManager rejects registering the reserved identifier "type"', static function () {
-    try {
-        (new ConditionManager())->register(new FixedCondition('type', true));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    $registry = new ConditionManager();
+    $registry->register(new FixedCondition('type', true));
 
-    return false;
+    return null === $registry->get('type');
 });
 
 check('ConditionManager rejects two distinct non-mock conditions claiming the same name', static function () {
     $registry = new ConditionManager();
-    $registry->register(new FixedCondition('dup/fixture-condition', true));
+    $first    = new FixedCondition('dup/fixture-condition', true);
+    $registry->register($first);
 
-    try {
-        // Same class, different content (matches=false vs true) — genuinely
-        // distinct registrations, not an idempotent re-declaration.
-        $registry->register(new FixedCondition('dup/fixture-condition', false));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    // Same class, different content (matches=false vs true) — genuinely
+    // distinct registrations, not an idempotent re-declaration.
+    $registry->register(new FixedCondition('dup/fixture-condition', false));
 
-    return false;
+    return $registry->get('dup/fixture-condition') === $first;
 });
 
 check('ConditionManager tolerates re-registering an identical condition under a name it already owns', static function () {
@@ -3804,48 +3799,38 @@ check('ConditionManager still allows a real condition to override a mock of the 
 });
 
 check('ConditionManager rejects a mock trying to displace the real condition already holding its name', static function () {
+    $GLOBALS['__doing_it_wrong'] = [];
+
     $registry = new ConditionManager();
     $registry->register(new FixedCondition('mock/locked', true));
+    $registry->register(new FixedMockCondition());
 
-    try {
-        $registry->register(new FixedMockCondition());
-    } catch (\InvalidArgumentException $e) {
-        // The real implementation stays in place and stays available.
-        return $registry->get('mock/locked') instanceof FixedCondition
-            && $registry->get_availability('mock/locked')->is_available()
-            && strpos($e->getMessage(), 'mock/locked') !== false;
-    }
+    $notices = $GLOBALS['__doing_it_wrong'];
+    $GLOBALS['__doing_it_wrong'] = [];
 
-    return false;
+    // The real implementation stays in place and stays available.
+    return $registry->get('mock/locked') instanceof FixedCondition
+        && $registry->get_availability('mock/locked')->is_available()
+        && 1 === count($notices)
+        && strpos($notices[0], 'mock/locked') !== false;
 });
 
 check('RuleManager rejects a mock trying to displace the real rule already holding its name', static function () {
     $registry = new RuleManager();
     $registry->register(new NamedFixtureRule('mock/rule', 'Real'));
+    $registry->register(new FixedMockRule());
 
-    try {
-        $registry->register(new FixedMockRule());
-    } catch (\InvalidArgumentException $e) {
-        return $registry->get('mock/rule') instanceof NamedFixtureRule
-            && $registry->get_availability('mock/rule')->is_available();
-    }
-
-    return false;
+    return $registry->get('mock/rule') instanceof NamedFixtureRule
+        && $registry->get_availability('mock/rule')->is_available();
 });
 
 check('RegistryIdentifierGuard: a mock may still supersede another mock', static function () {
-    try {
-        RegistryIdentifierGuard::assert_registrable(
-            'Condition',
-            'mock/locked',
-            new FixedMockCondition(),
-            new FixedMockCondition()
-        );
-    } catch (\InvalidArgumentException $e) {
-        return false;
-    }
-
-    return true;
+    return RegistryIdentifierGuard::accepts(
+        'Condition',
+        'mock/locked',
+        new FixedMockCondition(),
+        new FixedMockCondition()
+    );
 });
 
 check('RegistryIdentifierGuard covers all four replacement branches directionally', static function () {
@@ -3854,13 +3839,7 @@ check('RegistryIdentifierGuard covers all four replacement branches directionall
     $mock   = new FixedMockCondition();
 
     $accepts = static function (?object $existing, object $incoming): bool {
-        try {
-            RegistryIdentifierGuard::assert_registrable('Condition', 'branch/fixture', $existing, $incoming);
-        } catch (\InvalidArgumentException $e) {
-            return false;
-        }
-
-        return true;
+        return RegistryIdentifierGuard::accepts('Condition', 'branch/fixture', $existing, $incoming);
     };
 
     return $accepts($mock, $real_a)                                     // real supersedes mock
@@ -3870,43 +3849,39 @@ check('RegistryIdentifierGuard covers all four replacement branches directionall
 });
 
 check('RegistryIdentifierGuard names the unavailable stand-in when a mock is what was rejected', static function () {
-    try {
-        RegistryIdentifierGuard::assert_registrable(
-            'Condition',
-            'mock/locked',
-            new FixedCondition('mock/locked', true),
-            new FixedMockCondition()
-        );
-    } catch (\InvalidArgumentException $e) {
-        // Distinguishes a downgrade attempt from a real-vs-real collision.
-        return strpos($e->getMessage(), 'unavailable stand-in') !== false
-            && strpos($e->getMessage(), 'FixedMockCondition') !== false;
-    }
+    $GLOBALS['__doing_it_wrong'] = [];
 
-    return false;
+    $accepted = RegistryIdentifierGuard::accepts(
+        'Condition',
+        'mock/locked',
+        new FixedCondition('mock/locked', true),
+        new FixedMockCondition()
+    );
+
+    $notices = $GLOBALS['__doing_it_wrong'];
+    $GLOBALS['__doing_it_wrong'] = [];
+
+    // Distinguishes a downgrade attempt from a real-vs-real collision.
+    return !$accepted
+        && 1 === count($notices)
+        && strpos($notices[0], 'unavailable stand-in') !== false
+        && strpos($notices[0], 'FixedMockCondition') !== false;
 });
 
 check('RuleManager rejects registering the reserved identifier "id"', static function () {
-    try {
-        (new RuleManager())->register(new NamedFixtureRule('id'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    $registry = new RuleManager();
+    $registry->register(new NamedFixtureRule('id'));
 
-    return false;
+    return null === $registry->get('id');
 });
 
 check('RuleManager rejects two distinct non-mock rules claiming the same name', static function () {
     $registry = new RuleManager();
-    $registry->register(new NamedFixtureRule('dup/fixture-rule', 'A'));
+    $first    = new NamedFixtureRule('dup/fixture-rule', 'A');
+    $registry->register($first);
+    $registry->register(new NamedFixtureRule('dup/fixture-rule', 'B'));
 
-    try {
-        $registry->register(new NamedFixtureRule('dup/fixture-rule', 'B'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
-
-    return false;
+    return $registry->get('dup/fixture-rule') === $first;
 });
 
 check('RuleManager still allows a real rule to override a mock of the same name (extension activation)', static function () {
@@ -3919,26 +3894,19 @@ check('RuleManager still allows a real rule to override a mock of the same name 
 });
 
 check('TriggerManager rejects registering the reserved identifier "unknown"', static function () {
-    try {
-        (new TriggerManager())->register(new NamedFixtureTrigger('unknown'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    $registry = new TriggerManager();
+    $registry->register(new NamedFixtureTrigger('unknown'));
 
-    return false;
+    return null === $registry->get('unknown');
 });
 
 check('TriggerManager rejects two distinct non-mock triggers claiming the same name', static function () {
     $registry = new TriggerManager();
-    $registry->register(new NamedFixtureTrigger('dup/fixture-trigger', 'A'));
+    $first    = new NamedFixtureTrigger('dup/fixture-trigger', 'A');
+    $registry->register($first);
+    $registry->register(new NamedFixtureTrigger('dup/fixture-trigger', 'B'));
 
-    try {
-        $registry->register(new NamedFixtureTrigger('dup/fixture-trigger', 'B'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
-
-    return false;
+    return $registry->get('dup/fixture-trigger') === $first;
 });
 
 check('TriggerManager still allows a real trigger to override a mock of the same name (extension activation)', static function () {
@@ -4311,33 +4279,11 @@ check('sync() never lowers a newer schema version on a downgrade (older code reg
         && get_option(OptionKeys::SCHEMA_VERSION) === '5.0.0';
 });
 
-/* ── Task 11.6: BatchCursor — resumable offset + expiring lock ─────── */
-
-check('BatchCursor::get_offset() defaults to 0 for a never-used name', static function () {
-    return (new BatchCursor('fixture_batch_' . uniqid()))->get_offset() === 0;
-});
-
-check('BatchCursor::advance() persists the offset for a later cursor instance of the same name', static function () {
-    $name = 'fixture_batch_' . uniqid();
-    (new BatchCursor($name))->advance(150);
-
-    return (new BatchCursor($name))->get_offset() === 150;
-});
-
-check('BatchCursor::complete() resets the offset back to 0', static function () {
-    $name = 'fixture_batch_' . uniqid();
-    $cursor = new BatchCursor($name);
-    $cursor->advance(200);
-    $cursor->complete();
-
-    return $cursor->get_offset() === 0;
-});
-
 /* ── Task 11.6: resumable multi-batch migration + concurrency lock ── */
 
 /**
- * A migration whose single step processes one fixed-size batch per call via
- * a real BatchCursor, returning false (not yet complete) until every batch
+ * A migration whose single step processes one fixed-size batch per call,
+ * keeping its offset in an option, returning false (not yet complete) until every batch
  * is done — proving Migrator::run()'s "false means not yet complete, don't
  * advance the marker, try again on a later sync()" contract end to end,
  * exactly the shape task 14.2's real counter-consolidation migration will
@@ -4368,31 +4314,21 @@ final class ResumableBatchMigrator extends SchemaFlowMigrator
 
     public function consolidate($from, $to)
     {
-        $cursor = new SchemaFlowCursor($this->cursor_name);
+        $offset = (int) get_option($this->cursor_name, 0);
+        $remaining = self::TOTAL_ITEMS - $offset;
 
-        if (!$cursor->acquire_lock()) {
-            return false;
+        if ($remaining <= 0) {
+            delete_option($this->cursor_name);
+            return true;
         }
 
-        try {
-            $offset = $cursor->get_offset();
-            $remaining = self::TOTAL_ITEMS - $offset;
-
-            if ($remaining <= 0) {
-                $cursor->complete();
-                return true;
-            }
-
-            $batch = min(self::BATCH_SIZE, $remaining);
-            for ($i = 0; $i < $batch; $i++) {
-                $this->processed[] = $offset + $i;
-            }
-            $cursor->advance($offset + $batch);
-
-            return $offset + $batch >= self::TOTAL_ITEMS ? true : false;
-        } finally {
-            $cursor->release_lock();
+        $batch = min(self::BATCH_SIZE, $remaining);
+        for ($i = 0; $i < $batch; $i++) {
+            $this->processed[] = $offset + $i;
         }
+        update_option($this->cursor_name, $offset + $batch);
+
+        return $offset + $batch >= self::TOTAL_ITEMS ? true : false;
     }
 }
 
@@ -4937,7 +4873,7 @@ check('LoopDataSourceRegistry::instance() returns the same instance across calls
     return LoopDataSourceRegistry::instance() === LoopDataSourceRegistry::instance();
 });
 
-/* ── Task 10.1: RegistryIdentifierGuard on LoopDataSourceRegistry/       ── */
+/* ── RegistryIdentifierGuard on LoopDataSourceRegistry/                  ── */
 /* TypeRegistry — neither has a mock-stand-in concept, so a duplicate is   */
 /* tolerated only when it is an identical re-declaration (PHP's loose      */
 /* object equality: same class, equal property values).                   */
@@ -4981,28 +4917,21 @@ final class ConflictingFixedLoopDataSource implements LoopDataSourceInterface
 }
 
 check('LoopDataSourceRegistry rejects registering the reserved identifier "type"', static function () {
-    try {
-        (new LoopDataSourceRegistry())->register(new FixedLoopDataSource('type'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    $registry = new LoopDataSourceRegistry();
+    $registry->register(new FixedLoopDataSource('type'));
 
-    return false;
+    return null === $registry->get('type');
 });
 
 check('LoopDataSourceRegistry rejects two distinct implementations claiming the same key', static function () {
     $registry = new LoopDataSourceRegistry();
     $registry->register(new FixedLoopDataSource('dup-source'));
 
-    try {
-        // A different class (even sharing the parent's fields) is a
-        // genuinely different implementation, not an idempotent re-declaration.
-        $registry->register(new ConflictingFixedLoopDataSource('dup-source'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    // A different class (even sharing the parent's fields) is a
+    // genuinely different implementation, not an idempotent re-declaration.
+    $registry->register(new ConflictingFixedLoopDataSource('dup-source'));
 
-    return false;
+    return $registry->get('dup-source') instanceof FixedLoopDataSource;
 });
 
 check('LoopDataSourceRegistry tolerates re-registering an identical source under a key it already owns', static function () {
@@ -5037,38 +4966,28 @@ check('LoopDataSourceRegistry::replace() intentionally substitutes an already-re
 });
 
 check('LoopDataSourceRegistry::replace() still refuses a reserved identifier', static function () {
-    try {
-        (new LoopDataSourceRegistry())->replace(new FixedLoopDataSource('id'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    $registry = new LoopDataSourceRegistry();
+    $registry->replace(new FixedLoopDataSource('id'));
 
-    return false;
+    return null === $registry->get('id');
 });
 
 check('TypeRegistry rejects registering the reserved identifier "id"', static function () {
-    try {
-        (new TypeRegistry())->register(new TypeDefinition('id', 'Reserved', 'block', 'fixture-extension'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    $registry = new TypeRegistry();
+    $registry->register(new TypeDefinition('id', 'Reserved', 'block', 'fixture-extension'));
 
-    return false;
+    return null === $registry->get('id');
 });
 
 check('TypeRegistry rejects two distinct type definitions claiming the same name', static function () {
     $registry = new TypeRegistry();
     $registry->register(new TypeDefinition('dup/fixture-type', 'A', 'block', 'fixture-extension'));
 
-    try {
-        // Same class, different label — genuinely distinct content, not an
-        // idempotent re-declaration of the exact same type.
-        $registry->register(new TypeDefinition('dup/fixture-type', 'B', 'block', 'fixture-extension'));
-    } catch (\InvalidArgumentException $e) {
-        return true;
-    }
+    // Same class, different label — genuinely distinct content, not an
+    // idempotent re-declaration of the exact same type.
+    $registry->register(new TypeDefinition('dup/fixture-type', 'B', 'block', 'fixture-extension'));
 
-    return false;
+    return 'A' === $registry->get('dup/fixture-type')->label;
 });
 
 check('TypeRegistry tolerates re-registering an identical type definition under a name it already owns', static function () {
@@ -6680,5 +6599,8 @@ require __DIR__ . '/nested-loops.php';
 require __DIR__ . '/widget-platform.php';
 require __DIR__ . '/post-widgets.php';
 require __DIR__ . '/loop-page-argument.php';
+require __DIR__ . '/registry-conflicts.php';
+require __DIR__ . '/condition-rules.php';
+require __DIR__ . '/inline-css-fallback.php';
 
 conclude();

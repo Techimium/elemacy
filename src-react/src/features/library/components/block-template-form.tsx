@@ -45,14 +45,14 @@ export function BlockTemplateForm({ defaultValues, onSubmit, onSaveAndEdit, subm
     const [pending, setPending] = useState<null | 'save' | 'edit'>(null);
     const busy = pending !== null;
 
-    // Default a new template to Core's always-present generic "section" type.
-    // The selector is hidden when only one type exists, so this keeps the
-    // submitted value valid even when the user never sees a choice.
+    // Default a new template to the first available type. The selector is
+    // hidden when only one type exists, so this keeps the submitted value
+    // valid even when the user never sees a choice.
     const form = useForm<CreateBlockTemplate>({
         resolver: zodResolver(CreateBlockTemplateSchema),
         defaultValues: defaultValues || {
             title: "",
-            type: "section",
+            type: templateTypes[0]?.value ?? "",
             status: "publish",
         }
     })

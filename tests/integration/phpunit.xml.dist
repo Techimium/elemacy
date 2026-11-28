@@ -47,6 +47,7 @@
             <file>real-theme-chrome.php</file>
             <file>location-layouts.php</file>
             <file>elementor-pro-coexistence.php</file>
+            <file>elementor-pro-mixed-chrome.php</file>
             <file>theme-hook-cleaner.php</file>
             <file>chrome-documents.php</file>
             <file>atomic-rendering.php</file>
@@ -81,6 +82,9 @@
             <file>posts-manual-related-sources.php</file>
             <file>post-card.php</file>
             <file>post-widgets.php</file>
+            <file>widget-platform.php</file>
+            <file>registered-settings.php</file>
+            <file>loop-editor-only-lists.php</file>
         </testsuite>
     </testsuites>
 </phpunit>

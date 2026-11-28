@@ -3,7 +3,6 @@
 namespace Elemacy\Tests\Integration;
 
 use Elemacy\Core\Migrations\DatabaseLease;
-use Elemacy\Core\Migrations\BatchCursor;
 
 require_once __DIR__ . '/IntegrationTestCase.php';
 require_once __DIR__ . '/fixtures/MigrationLeaseFixture.php';
@@ -80,23 +79,38 @@ final class MigrationLeasesTest extends IntegrationTestCase
         }
     }
 
-    public function testCursorDoesNotAdvanceAfterLosingItsLease(): void
+    public function testSchemaMarkerIsAutoloadedOnFreshInstallAndUpdate(): void
     {
         global $wpdb;
-        $name = 'fixture_' . wp_generate_uuid4();
-        $cursor = new BatchCursor($name);
-        self::assertTrue($cursor->acquire_lock());
-        $key = 'elemacy_migration_cursor_lock_' . $name;
-        $wpdb->update($wpdb->options, ['option_value' => (time() - 1) . ':expired'], ['option_name' => $key]);
+        $prefix = 'elemacy_fixture_autoload_' . wp_generate_uuid4();
+        add_option($prefix . '_counter', '0', '', false);
+        $autoload = static function (string $key) use ($wpdb): string {
+            return (string) $wpdb->get_var($wpdb->prepare("SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", $key));
+        };
+        // WordPress writes `yes` before 6.6 and `on` from 6.6 for an explicit true.
+        $autoloaded = ['yes', 'on'];
         try {
-            $cursor->advance(20);
-            self::fail('Expired cursor lease advanced progress.');
-        } catch (\RuntimeException $error) {
-            self::assertSame(0, $cursor->get_offset());
+            // A fresh install seeds the marker at the latest version, autoloaded.
+            (new Fixtures\MigrationLeaseFixture($prefix))->sync(true);
+            self::assertSame('1', get_option($prefix . '_schema'));
+            self::assertContains($autoload($prefix . '_schema'), $autoloaded, 'sync() reads the marker on every request, so a fresh install stores it autoloaded.');
+
+            // An upgrade from before the marker advances it, still autoloaded.
+            delete_option($prefix . '_schema');
+            (new Fixtures\MigrationLeaseFixture($prefix))->sync(false);
+            self::assertSame('1', get_option($prefix . '_schema'));
+            self::assertContains($autoload($prefix . '_schema'), $autoloaded, 'An advanced marker stays autoloaded.');
+
+            // The real markers of both plugins on this site.
+            foreach (['elemacy_schema_version', 'elemacy_pro_schema_version'] as $key) {
+                if (false !== get_option($key)) {
+                    self::assertContains($autoload($key), $autoloaded, $key . ' is autoloaded.');
+                }
+            }
         } finally {
-            $cursor->release_lock();
-            delete_option($key);
-            delete_option('elemacy_migration_cursor_' . $name);
+            foreach (['_schema', '_counter', '_schema_lock'] as $suffix) {
+                delete_option($prefix . $suffix);
+            }
         }
     }
 }

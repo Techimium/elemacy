@@ -12,7 +12,7 @@ use Elemacy\Loop\Support\LoopItemIdentity;
  * template, source namespace, item identity, occurrence (this item repeating
  * within one render), AJAX batch context, and the enclosing loop item's own
  * render key, so the same inner widget under two parent items never shares a
- * scope. See docs/ARCHITECTURE.md § Rationale digest.
+ * scope. See docs/features/loop-builder.md § Rationale.
  *
  * @internal
  */
@@ -26,7 +26,7 @@ final class LoopRenderIdentity
     private string $batch;
     private string $parent;
 
-    public function __construct(string $placement, string $template, string $source, string $item, int $occurrence = 0, string $batch = '', string $parent = '')
+    public function __construct(string $placement, string $template, string $source, string $item, int $occurrence = 0, string $batch = '', string $parent_key = '')
     {
         $this->placement = $placement;
         $this->template = $template;
@@ -34,7 +34,7 @@ final class LoopRenderIdentity
         $this->item = $item;
         $this->occurrence = $occurrence;
         $this->batch = $batch;
-        $this->parent = $parent;
+        $this->parent = $parent_key;
     }
 
     /**

@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
 /**
  * The boundary of one page render for every cache the rendering pipeline
  * keeps for a request: prepared fragments, style-emission markers, resolved
- * templates, render-once guards. See docs/ARCHITECTURE.md § Caches and schema.
+ * templates, render-once guards. See docs/features/caches-and-schema.md.
  *
  * A normal web request renders one page and ends, so these caches never
  * outlive it. A long-running process (a WP-CLI command, a batch job, a test

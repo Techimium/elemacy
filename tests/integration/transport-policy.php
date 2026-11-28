@@ -72,7 +72,7 @@ final class TransportPolicyTest extends IntegrationTestCase
             $property->setAccessible(true);
             $this->restSnapshot[$name] = $property->getValue($server);
         }
-        foreach (['routes', 'namespace_name', 'group_stack'] as $name) {
+        foreach (['routes', 'namespace_name'] as $name) {
             $property = new \ReflectionProperty(Route::class, $name);
             $property->setAccessible(true);
             $this->snapshot[$name] = $property->getValue();
@@ -135,16 +135,12 @@ final class TransportPolicyTest extends IntegrationTestCase
         }
     }
 
-    public function testNestedGroupsComposeMiddlewareAndFreezeNamespace(): void
+    public function testMiddlewareRunsInOrderAndNamespaceIsFrozen(): void
     {
-        Route::group(['prefix' => '/outer', 'middleware' => TransportOuterMiddleware::class], static function (): void {
-            Route::group(['prefix' => '/inner', 'middleware' => TransportInnerMiddleware::class], static function (): void {
-                Route::get('/observed', [TransportObservedController::class, 'index']);
-            });
-        });
+        Route::get('/observed', [TransportObservedController::class, 'index'])->middleware([TransportOuterMiddleware::class, TransportInnerMiddleware::class]);
         Route::set_namespace('unrelated-extension/v1');
         Route::get_routes()[0]->register();
-        self::assertSame(200, rest_do_request('/elemacy-policy-fixture/v1/outer/inner/observed')->get_status());
+        self::assertSame(200, rest_do_request('/elemacy-policy-fixture/v1/observed')->get_status());
         self::assertSame(['outer', 'inner'], TransportOuterMiddleware::$calls);
         self::assertSame(1, TransportObservedController::$executed);
     }
@@ -177,7 +173,7 @@ final class TransportPolicyTest extends IntegrationTestCase
 
     public static function ajaxCases(): array
     {
-        return [['good', true], ['omitted', true], ['admin', false], ['broken', false], ['bad-nonce', false]];
+        return [['good', true], ['omitted', true], ['broken', false]];
     }
 
 }

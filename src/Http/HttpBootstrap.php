@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
  * definitions and registers every defined route with WordPress once all
  * modules and add-ons have defined theirs.
  *
- * @api
+ * @internal
  */
 class HttpBootstrap
 {

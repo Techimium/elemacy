@@ -9,7 +9,7 @@ use Elemacy\Core\Migrations\DatabaseLease;
 
 /**
  * Runs ordered data migrations when the plugin is upgraded. See
- * docs/ARCHITECTURE.md § Caches and schema.
+ * docs/features/caches-and-schema.md.
  *
  * @api
  */
@@ -37,7 +37,7 @@ class Migrator
      * that describes stored data is populated (Core registers library types at
      * priority 20, modules at the default 10), so a migration can ask the
      * registry that owns an identifier what it means instead of re-deriving
-     * it. See docs/ARCHITECTURE.md § Caches and schema.
+     * it. See docs/features/caches-and-schema.md.
      */
     public const SYNC_PRIORITY = 30;
 
@@ -135,7 +135,7 @@ class Migrator
                 if ($this->lease) {
                     $this->lease->assert_owned();
                 }
-                update_option($this->option_key(), $version, false);
+                update_option($this->option_key(), $version, true);
             }
         }
     }
@@ -164,7 +164,8 @@ class Migrator
             // ever shipped for any past release to have already silently
             // applied. Never inferred from ELEMACY_VERSION.
             $schema_version = $is_fresh_install ? $this->latest_version() : self::BASELINE_VERSION;
-            add_option($this->option_key(), $schema_version, '', false);
+            // Autoloaded: sync() reads it on every request.
+            add_option($this->option_key(), $schema_version, '', true);
             $schema_version = get_option($this->option_key(), $schema_version);
         }
 

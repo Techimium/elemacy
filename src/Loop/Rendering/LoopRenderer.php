@@ -13,7 +13,7 @@ use Elemacy\Loop\Exceptions\TemplateRecursionException;
  * Owns rendering exactly one loop item's fragment — the per-item body
  * Grid/Carousel/AJAX each used to duplicate independently. Each caller keeps
  * its own outer layout (wrapper markup, pagination, navigation) and calls
- * render_item() once per item. See docs/ARCHITECTURE.md § Shared domains.
+ * render_item() once per item. See docs/features/loop-builder.md.
  *
  * @internal
  */

@@ -26,6 +26,33 @@ class ConditionRuleDTO extends DTO
     /** @var string */
     public $value = '';
 
+    /**
+     * Inputs a condition needs beyond `value`, by name. Kept exactly as
+     * stored, including names this release does not know, so re-saving a
+     * rule never drops what a newer release wrote.
+     *
+     * @var array<string, mixed>
+     */
+    public $params = [];
+
+    /**
+     * A parameter set is a name-keyed record. Anything else (a list, a scalar)
+     * is read as no parameters, as the admin's schema accepts only a record.
+     *
+     * @param array $data
+     * @return static
+     */
+    public static function from_array(array $data)
+    {
+        $rule = parent::from_array($data);
+
+        if (!is_array($rule->params) || [] !== array_filter(array_keys($rule->params), 'is_int')) {
+            $rule->params = [];
+        }
+
+        return $rule;
+    }
+
     public function is_exclude(): bool
     {
         return $this->operator === 'exclude';
@@ -54,16 +81,25 @@ class ConditionRuleDTO extends DTO
     }
 
     /**
-     * @return array{id: string, type: string, operator: string, value: string}
+     * `params` is written only when the rule has any, so a rule without them
+     * keeps the four-field shape it has always been stored in.
+     *
+     * @return array{id: string, type: string, operator: string, value: string, params?: array<string, mixed>}
      */
     public function to_array(): array
     {
-        return [
+        $rule = [
             'id'       => $this->id,
             'type'     => $this->type,
             'operator' => $this->operator,
             'value'    => $this->value,
         ];
+
+        if (is_array($this->params) && [] !== $this->params) {
+            $rule['params'] = $this->params;
+        }
+
+        return $rule;
     }
 
     /**
@@ -111,7 +147,7 @@ class ConditionRuleDTO extends DTO
      * Serialize a list of rules (DTOs and/or arrays) back to plain arrays.
      *
      * @param iterable $rules
-     * @return array<int, array{id: string, type: string, operator: string, value: string}>
+     * @return array<int, array{id: string, type: string, operator: string, value: string, params?: array<string, mixed>}>
      */
     public static function to_arrays(iterable $rules): array
     {

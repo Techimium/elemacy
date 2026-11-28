@@ -11,6 +11,7 @@ use Elementor\Repeater;
 use Elemacy\Core\Container;
 use Elemacy\Widgets\BaseWidget;
 use Elemacy\Modules\FormBuilder\Definition\FieldIdResolver;
+use Elemacy\Modules\FormBuilder\Definition\FormDefinition;
 use Elemacy\Modules\FormBuilder\Services\FieldTypeRegistry;
 use Elemacy\Modules\FormBuilder\Services\FormActionRegistry;
 use Elemacy\Modules\FormBuilder\Services\FormsBootstrap;
@@ -145,13 +146,23 @@ class Form extends BaseWidget
             ]));
         }
 
-        $repeater->add_control(
+        // Per device, at the site's own Elementor breakpoints. The desktop
+        // value also sets the field's column class; a device value overrides
+        // it through the rule Elementor writes for the row.
+        $repeater->add_responsive_control(
             'width',
             [
                 'label' => esc_html__('Column Width', 'elemacy'),
                 'type' => Controls_Manager::SELECT,
                 'default' => '100',
                 'options' => self::column_options(),
+                'selectors' => [
+                    '{{WRAPPER}} {{CURRENT_ITEM}}' => 'width: {{VALUE}}%;',
+                ],
+                'selectors_dictionary' => [
+                    '33' => '33.3333',
+                    '66' => '66.6666',
+                ],
             ]
         );
 
@@ -887,9 +898,31 @@ class Form extends BaseWidget
             'show_labels' => 'yes' === ($settings['labels_display'] ?? 'yes'),
             'button_text' => (string) ($settings['button_text'] ?? ''),
             'button_column' => (string) ($settings['button_width'] ?? '100'),
+            'field_classes' => self::repeater_item_classes($form),
         ]);
 
         echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- FormRenderer escapes every attribute and text it writes.
+    }
+
+    /**
+     * The class Elementor's per-row CSS targets ({{CURRENT_ITEM}}), by field
+     * ID, so a row's per-device width reaches its field.
+     *
+     * @return array<string, string>
+     */
+    private static function repeater_item_classes(FormDefinition $form): array
+    {
+        $classes = [];
+
+        foreach ($form->fields() as $field) {
+            $row_id = (string) $field->setting('_id', '');
+
+            if ('' !== $row_id) {
+                $classes[$field->id()] = 'elementor-repeater-item-' . $row_id;
+            }
+        }
+
+        return $classes;
     }
 
     /** Editor only: which field IDs could not be used as typed. */

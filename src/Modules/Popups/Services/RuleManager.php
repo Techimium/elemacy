@@ -30,14 +30,11 @@ class RuleManager implements RuleRegistrarInterface
 
     public function register(RuleInterface $rule): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Popup rule',
-            $rule->get_name(),
-            $this->rules[$rule->get_name()] ?? null,
-            $rule
-        );
+        $name = $rule->get_name();
 
-        $this->rules[$rule->get_name()] = $rule;
+        if (RegistryIdentifierGuard::accepts('Popup rule', $name, $this->rules[$name] ?? null, $rule)) {
+            $this->rules[$name] = $rule;
+        }
 
         return $this;
     }

@@ -35,14 +35,11 @@ class TypeRegistry implements LibraryTypeRegistrarInterface
 
     public function register(TypeDefinition $definition): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Library type',
-            $definition->name,
-            $this->types[$definition->name] ?? null,
-            $definition
-        );
+        $name = $definition->name;
 
-        $this->types[$definition->name] = $definition;
+        if (RegistryIdentifierGuard::accepts('Library type', $name, $this->types[$name] ?? null, $definition)) {
+            $this->types[$name] = $definition;
+        }
 
         return $this;
     }

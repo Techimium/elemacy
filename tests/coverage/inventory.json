@@ -759,7 +759,8 @@
         "elemacy:integration:loop-load-more",
         "elemacy:runner:run-loop-load-more",
         "elemacy:runner:run-loop-load-more-editor",
-        "elemacy:integration:loop-control-defaults"
+        "elemacy:integration:loop-control-defaults",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:loop-source:current_query",
@@ -787,7 +788,8 @@
       "prerequisites": [],
       "coverage": [
         "elemacy:integration:posts-manual-related-sources",
-        "elemacy:integration:loop-control-defaults"
+        "elemacy:integration:loop-control-defaults",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:loop-source:manual_posts",
@@ -820,7 +822,8 @@
         "elemacy:integration:loop-host-context",
         "elemacy:integration:loop-control-defaults",
         "elemacy:integration:loop-addresses",
-        "elemacy:integration:posts-source-filters"
+        "elemacy:integration:posts-source-filters",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:loop-source:posts",
@@ -849,7 +852,8 @@
       "coverage": [
         "elemacy:integration:posts-manual-related-sources",
         "elemacy:integration:loop-host-context",
-        "elemacy:integration:loop-control-defaults"
+        "elemacy:integration:loop-control-defaults",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:loop-source:related_posts",
@@ -882,7 +886,8 @@
         "elemacy:runner:run-loop-load-more-editor",
         "elemacy:integration:loop-host-context",
         "elemacy:integration:loop-control-defaults",
-        "elemacy:integration:loop-addresses"
+        "elemacy:integration:loop-addresses",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:loop-source:terms",
@@ -914,7 +919,8 @@
         "elemacy:runner:run-loop-load-more",
         "elemacy:runner:run-loop-load-more-editor",
         "elemacy:integration:loop-control-defaults",
-        "elemacy:integration:loop-addresses"
+        "elemacy:integration:loop-addresses",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:loop-source:users",
@@ -940,7 +946,9 @@
       "source": "src/Modules/CustomCss/CustomCss.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:registered-settings"
+      ],
       "journey": {
         "id": "elemacy:journey:module:custom-css",
         "status": "pending",
@@ -965,7 +973,9 @@
       "source": "src/Modules/DynamicTags/DynamicTags.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:registered-settings"
+      ],
       "journey": {
         "id": "elemacy:journey:module:dynamic-tags",
         "status": "pending",
@@ -991,7 +1001,9 @@
       "implementation": "real",
       "prerequisites": [],
       "coverage": [
-        "elemacy:integration:module-feature-availability"
+        "elemacy:integration:module-feature-availability",
+        "elemacy:runner:run",
+        "elemacy:integration:form-submissions"
       ],
       "journey": {
         "id": "elemacy:journey:module:form-builder",
@@ -1018,7 +1030,10 @@
       "implementation": "real",
       "prerequisites": [],
       "coverage": [
-        "elemacy:integration:module-feature-availability"
+        "elemacy:integration:module-feature-availability",
+        "elemacy:runner:run",
+        "elemacy:integration:loop-editor-only-lists",
+        "elemacy:integration:registered-settings"
       ],
       "journey": {
         "id": "elemacy:journey:module:loop-builder",
@@ -1049,7 +1064,8 @@
         "elemacy:integration:popup-rule-trigger-params-guard",
         "elemacy:integration:popup-server-rendering",
         "elemacy:integration:route-authorization",
-        "elemacy:runner:run-popups"
+        "elemacy:runner:run-popups",
+        "elemacy:runner:run"
       ],
       "journey": {
         "id": "elemacy:journey:module:popups",
@@ -1077,7 +1093,9 @@
       "prerequisites": [],
       "coverage": [
         "elemacy:integration:library-persistence",
-        "elemacy:integration:elementor-pro-coexistence"
+        "elemacy:integration:elementor-pro-coexistence",
+        "elemacy:runner:run",
+        "elemacy:integration:elementor-pro-mixed-chrome"
       ],
       "journey": {
         "id": "elemacy:journey:module:theme-builder",
@@ -2842,7 +2860,8 @@
         "elemacy:integration:real-theme-chrome",
         "elemacy:integration:theme-hook-cleaner",
         "elemacy:integration:chrome-documents",
-        "elemacy:integration:elementor-pro-coexistence"
+        "elemacy:integration:elementor-pro-coexistence",
+        "elemacy:integration:elementor-pro-mixed-chrome"
       ],
       "journey": {
         "id": "elemacy:journey:template:footer",
@@ -2875,7 +2894,8 @@
         "elemacy:integration:template-precedence",
         "elemacy:integration:chrome-documents",
         "elemacy:integration:location-layouts",
-        "elemacy:integration:elementor-pro-coexistence"
+        "elemacy:integration:elementor-pro-coexistence",
+        "elemacy:integration:elementor-pro-mixed-chrome"
       ],
       "journey": {
         "id": "elemacy:journey:template:header",
@@ -2948,31 +2968,6 @@
           "Verify applicable invalid, empty and unavailable dependency behavior."
         ],
         "reason": "Display Conditions authoring on a Search template (condition, type switch, blank row refused) passes in the free-only and free-pro profiles (tests/e2e/journeys/search-conditions.spec.mjs); the rest of Search authoring (content, layouts, results styling) is not yet automated.",
-        "follow_up": "automate-release-browser-testing"
-      }
-    },
-    {
-      "id": "elemacy:template:section",
-      "owner": "elemacy",
-      "kind": "template",
-      "identifier": "section",
-      "source": "src/TemplateLibrary/LibraryBootstrap.php",
-      "implementation": "real",
-      "prerequisites": [],
-      "coverage": [],
-      "journey": {
-        "id": "elemacy:journey:template:section",
-        "status": "pending",
-        "profiles": [
-          "free-only",
-          "free-pro"
-        ],
-        "expected": [
-          "Configure through supported UI, save, reopen and verify persisted choices.",
-          "Verify the authored output or interaction as a visitor.",
-          "Verify applicable invalid, empty and unavailable dependency behavior."
-        ],
-        "reason": "Native library management and Section content-copy journeys pass on production Free+Pro ZIPs, including saved content and signed-out draft/public behavior. Free-only and remaining applicable profiles/branches are pending.",
         "follow_up": "automate-release-browser-testing"
       }
     },
@@ -3215,7 +3210,10 @@
       "prerequisites": [
         "acf"
       ],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:widget-platform",
+        "elemacy:integration:elementor-compatibility"
+      ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-acf-gallery",
         "status": "pending",
@@ -3229,7 +3227,7 @@
           "Verify the authored output or interaction as a visitor.",
           "Verify applicable invalid, empty and unavailable dependency behavior."
         ],
-        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage.",
+        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage. The gallery_field setting is checked in tests/e2e/journeys/acf-gallery.spec.mjs (@acf-pro; skips without ACF Pro).",
         "follow_up": "automate-release-browser-testing"
       }
     },
@@ -3269,7 +3267,10 @@
       "source": "src/Modules/FormBuilder/Widgets/Form/Form.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:runner:run",
+        "elemacy:integration:form-submissions"
+      ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-form",
         "status": "pending",
@@ -3282,7 +3283,7 @@
           "Verify the authored output or interaction as a visitor.",
           "Verify applicable invalid, empty and unavailable dependency behavior."
         ],
-        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage.",
+        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage. Responsive Column Width is checked in tests/e2e/journeys/form-column-width.spec.mjs (@widgets).",
         "follow_up": "automate-release-browser-testing"
       }
     },
@@ -3295,7 +3296,9 @@
       "implementation": "real",
       "prerequisites": [],
       "coverage": [
-        "elemacy:integration:loop-control-defaults"
+        "elemacy:integration:loop-control-defaults",
+        "elemacy:integration:loop-editor-only-lists",
+        "elemacy:integration:widget-platform"
       ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-loop-carousel",
@@ -3309,7 +3312,7 @@
           "Verify the authored output or interaction as a visitor.",
           "Verify applicable invalid, empty and unavailable dependency behavior."
         ],
-        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage.",
+        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage. Carousel dots authoring passes in tests/e2e/journeys/carousel-dots.spec.mjs (with @widgets).",
         "follow_up": "automate-release-browser-testing"
       }
     },
@@ -3329,7 +3332,8 @@
         "elemacy:integration:loop-control-defaults",
         "elemacy:integration:loop-addresses",
         "elemacy:integration:nested-loops",
-        "elemacy:runner:run-nested-repeater-load-more"
+        "elemacy:runner:run-nested-repeater-load-more",
+        "elemacy:integration:loop-editor-only-lists"
       ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-loop-grid",
@@ -3405,7 +3409,7 @@
           "Verify the authored output or interaction as a visitor.",
           "Verify applicable invalid, empty and unavailable dependency behavior."
         ],
-        "reason": "A dedicated browser runner covers authoring, save and reopen and the visitor result, but the journey is not yet wired into the unified journey runner; coverage references are not a claim of release readiness.",
+        "reason": "A dedicated browser runner covers authoring, save and reopen and the visitor result, but the journey is not yet wired into the unified journey runner; coverage references are not a claim of release readiness. Carousel dots authoring and placement pass in tests/e2e/journeys/carousel-dots.spec.mjs (with @widgets).",
         "follow_up": "automate-release-browser-testing"
       }
     },
@@ -3451,7 +3455,10 @@
       "source": "src/Widgets/Search/Search.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:runner:run-search-overlay",
+        "elemacy:integration:widget-platform"
+      ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-search",
         "status": "pending",
@@ -3464,7 +3471,7 @@
           "Verify the authored output or interaction as a visitor.",
           "Verify applicable invalid, empty and unavailable dependency behavior."
         ],
-        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage.",
+        "reason": "Native authoring journey not implemented; existing runner presence is not evidence of coverage. Search overlay accessibility (dialog name, focus trap, Escape, single listener) is checked in a real browser by tests/e2e/run-search-overlay.mjs; the rest of Search authoring is not yet automated.",
         "follow_up": "automate-release-browser-testing"
       }
     },
@@ -3581,6 +3588,11 @@
       "path": "tests/e2e/run-post-widgets.mjs"
     },
     {
+      "id": "elemacy:runner:run-search-overlay",
+      "layer": "native-browser",
+      "path": "tests/e2e/run-search-overlay.mjs"
+    },
+    {
       "id": "elemacy:runner:run-topbar-prerender",
       "layer": "native-browser",
       "path": "tests/e2e/run-topbar-prerender.mjs"
@@ -3664,6 +3676,11 @@
       "id": "elemacy:integration:loop-load-more",
       "layer": "native-integration",
       "path": "tests/integration/loop-load-more.php"
+    },
+    {
+      "id": "elemacy:integration:loop-page-argument",
+      "layer": "native-integration",
+      "path": "tests/integration/loop-page-argument.php"
     },
     {
       "id": "elemacy:integration:search-template-conditions",
@@ -3804,6 +3821,11 @@
       "id": "elemacy:integration:elementor-pro-coexistence",
       "layer": "native-integration",
       "path": "tests/integration/elementor-pro-coexistence.php"
+    },
+    {
+      "id": "elemacy:integration:elementor-pro-mixed-chrome",
+      "layer": "native-integration",
+      "path": "tests/integration/elementor-pro-mixed-chrome.php"
     },
     {
       "id": "elemacy:integration:theme-hook-cleaner",
@@ -3974,6 +3996,21 @@
       "id": "elemacy:integration:post-widgets",
       "layer": "native-integration",
       "path": "tests/integration/post-widgets.php"
+    },
+    {
+      "id": "elemacy:integration:widget-platform",
+      "layer": "native-integration",
+      "path": "tests/integration/widget-platform.php"
+    },
+    {
+      "id": "elemacy:integration:registered-settings",
+      "layer": "native-integration",
+      "path": "tests/integration/registered-settings.php"
+    },
+    {
+      "id": "elemacy:integration:loop-editor-only-lists",
+      "layer": "native-integration",
+      "path": "tests/integration/loop-editor-only-lists.php"
     },
     {
       "id": "elemacy:lifecycle:uninstall-current-site",

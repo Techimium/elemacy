@@ -121,7 +121,6 @@ Taxonomy identifiers with `{taxonomy}` represent a family; native tests must exe
 | `template:header` | real | Elementor Free | pending |
 | `template:loop` | real | Elementor Free | pending |
 | `template:search` | real | Elementor Free | pending |
-| `template:section` | real | Elementor Free | pending |
 | `template:single` | real | Elementor Free | pending |
 | `trigger:click` | real | Elementor Free | implemented |
 | `trigger:exit_intent` | placeholder | Elementor Free | pending |
@@ -165,6 +164,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:runner:run-nested-repeater-load-more` | native-browser | `tests/e2e/run-nested-repeater-load-more.mjs` |
 | `elemacy:runner:run-popup-assets` | native-browser | `tests/e2e/run-popup-assets.mjs` |
 | `elemacy:runner:run-post-widgets` | native-browser | `tests/e2e/run-post-widgets.mjs` |
+| `elemacy:runner:run-search-overlay` | native-browser | `tests/e2e/run-search-overlay.mjs` |
 | `elemacy:runner:run-topbar-prerender` | native-browser | `tests/e2e/run-topbar-prerender.mjs` |
 | `elemacy:runner:run` | logic | `tests/php/run.php` |
 | `elemacy:runner:check` | architecture | `tests/architecture/check.php` |
@@ -182,6 +182,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:loop-initial-page-eligibility` | native-integration | `tests/integration/loop-initial-page-eligibility.php` |
 | `elemacy:integration:current-query-archives` | native-integration | `tests/integration/current-query-archives.php` |
 | `elemacy:integration:loop-load-more` | native-integration | `tests/integration/loop-load-more.php` |
+| `elemacy:integration:loop-page-argument` | native-integration | `tests/integration/loop-page-argument.php` |
 | `elemacy:integration:search-template-conditions` | native-integration | `tests/integration/search-template-conditions.php` |
 | `elemacy:integration:archive-conditions` | native-integration | `tests/integration/archive-conditions.php` |
 | `elemacy:integration:condition-search` | native-integration | `tests/integration/condition-search.php` |
@@ -210,6 +211,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:real-theme-chrome` | native-integration | `tests/integration/real-theme-chrome.php` |
 | `elemacy:integration:location-layouts` | native-integration | `tests/integration/location-layouts.php` |
 | `elemacy:integration:elementor-pro-coexistence` | native-integration | `tests/integration/elementor-pro-coexistence.php` |
+| `elemacy:integration:elementor-pro-mixed-chrome` | native-integration | `tests/integration/elementor-pro-mixed-chrome.php` |
 | `elemacy:integration:theme-hook-cleaner` | native-integration | `tests/integration/theme-hook-cleaner.php` |
 | `elemacy:integration:chrome-documents` | native-integration | `tests/integration/chrome-documents.php` |
 | `elemacy:integration:atomic-rendering` | native-integration | `tests/integration/atomic-rendering.php` |
@@ -244,5 +246,8 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:posts-manual-related-sources` | native-integration | `tests/integration/posts-manual-related-sources.php` |
 | `elemacy:integration:post-card` | native-integration | `tests/integration/post-card.php` |
 | `elemacy:integration:post-widgets` | native-integration | `tests/integration/post-widgets.php` |
+| `elemacy:integration:widget-platform` | native-integration | `tests/integration/widget-platform.php` |
+| `elemacy:integration:registered-settings` | native-integration | `tests/integration/registered-settings.php` |
+| `elemacy:integration:loop-editor-only-lists` | native-integration | `tests/integration/loop-editor-only-lists.php` |
 | `elemacy:lifecycle:uninstall-current-site` | native-integration | `tests/integration/fixtures/uninstall-current-site.php` |
 | `elemacy:lifecycle:uninstall-network` | native-integration | `tests/integration/fixtures/uninstall-network.php` |

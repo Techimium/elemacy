@@ -23,7 +23,7 @@ final class PostStepResolver implements AddressStepResolverInterface
         return 'post';
     }
 
-    public function resolve(AddressStep $step, ?LoopItemInterface $parent): ?LoopItemInterface
+    public function resolve(AddressStep $step, ?LoopItemInterface $parent_item): ?LoopItemInterface
     {
         $id = ctype_digit($step->locator()) ? (int) $step->locator() : 0;
         $post = $id > 0 ? get_post($id) : null;

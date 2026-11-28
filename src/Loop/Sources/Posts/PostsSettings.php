@@ -54,6 +54,9 @@ final class PostsSettings
     public const CURRENT_POST_ID = 'current_post_id';
     public const OFFSET_BASE = 'offset_override_base';
     public const PUBLIC_QUERY = '_elemacy_public_query';
+    // Set (never saved) for a list the widget shows without pagination, so
+    // the query skips counting every match.
+    public const UNPAGINATED = '_elemacy_unpaginated';
 
     /**
      * The page size every post source runs with, whatever was saved: a whole

@@ -10,8 +10,8 @@ defined('ABSPATH') || exit;
  * unbalanced: the opening tags it never closes and the closing tags it closes
  * without having opened them. A classic theme opens #page, #content and main
  * in header.php and closes them in footer.php, so replacing one side without
- * these would leave the page unbalanced. See docs/ARCHITECTURE.md § Native
- * chrome replacement.
+ * these would leave the page unbalanced. See
+ * docs/features/theme-builder.md.
  *
  * Only wrapper tags are returned, as written, attributes included. Text,
  * navigation, scripts, comments and the chrome element are never returned. Any

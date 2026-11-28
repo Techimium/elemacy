@@ -100,16 +100,10 @@ class Elemacy implements ProviderRegistrarInterface
         $this->register_providers();
         $this->boot_providers();
 
-        $this->load_textdomain();
         $this->site_installer()->sync_version();
         Container::instance()->make(ModuleLoader::class)->load();
 
         do_action(Hooks::LOADED_ACTION);
-    }
-
-    public function load_textdomain()
-    {
-        load_plugin_textdomain('elemacy', false, dirname(ELEMACY_PLUGIN_BASE) . '/languages');
     }
 
     /**

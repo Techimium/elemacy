@@ -8,7 +8,7 @@ defined('ABSPATH') || exit;
  * Site Response Class
  *
  * @since 1.0.0
- * @api
+ * @internal
  */
 class SiteResponse
 {
@@ -37,19 +37,6 @@ class SiteResponse
     public function json($data = [], $status_code = 200)
     {
         wp_send_json_success($data, $status_code);
-    }
-
-    /**
-     * Send a redirect response
-     *
-     * @param string $url Redirect URL.
-     * @param int    $status_code HTTP status code (301 or 302).
-     * @return void
-     */
-    public function redirect($url, $status_code = 302)
-    {
-        wp_redirect($url, $status_code); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect
-        exit;
     }
 
     /**

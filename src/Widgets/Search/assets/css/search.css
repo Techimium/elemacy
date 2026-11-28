@@ -212,12 +212,15 @@
     background-color: rgba(0, 0, 0, 0.8);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    /* Closing: fade out, then hide (visibility flips after the fade). */
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .elemacy-search-form--skin-full_screen.is-open .elemacy-search-form__container {
     opacity: 1;
     visibility: visible;
+    /* Opening: visible at once so the field can take focus immediately. */
+    transition: opacity 0.3s ease, visibility 0s;
 }
 
 .elemacy-search-form--skin-full_screen .elemacy-search-form__input {

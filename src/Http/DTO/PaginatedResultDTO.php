@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
  * list queries; the controller serializes `items` through its Resource and emits
  * `pagination()` alongside, so the paged envelope shape is defined in one place.
  *
- * @api
+ * @internal
  */
 class PaginatedResultDTO extends DTO
 {

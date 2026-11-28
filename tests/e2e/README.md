@@ -12,6 +12,14 @@ npm install
 ELEMACY_CHROMIUM=/path/to/chrome npm test   # or let playwright-core resolve it
 ```
 
+Runners that need the disposable WordPress site (set `ELEMACY_TEST_ENV`) include:
+
+- `npm run test:search-overlay` (`run-search-overlay.mjs`): the Search widget's
+  full-screen overlay as a dialog (focus trap, Escape, no listener build-up).
+- `npm run test:elementor-lifecycle` (`run-elementor-lifecycle.mjs`): the
+  lifecycle adapter on a static fixture, plus, with `ELEMACY_TEST_ENV`, a real
+  popup with a Nav Menu and a form after a late lifecycle script.
+
 Never shipped: `src-react/scripts/package-manifest.json` only stages `src/`, `assets/` and `languages/`, so `tests/` is never part of a built ZIP.
 
 The pro plugin's `tests/e2e` extends this with the pro triggers/rules/analytics

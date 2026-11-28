@@ -361,23 +361,23 @@ final class NestedLoopsTest extends IntegrationTestCase
         $section->enter();
 
         try {
-            $items = $query->query(new LoopQuery(['repeater_field' => 'items', 'source_type' => 'parent_row'], $frame));
+            $items = $query->query(new LoopQuery(['acf_repeater_field' => 'items', 'acf_repeater_source' => 'parent_row'], $frame));
             self::assertSame(2, $items->total_items);
             self::assertSame([[$this->keys['sections'], 0], [$this->keys['items'], 1]], $items->items[1]->get_path());
 
             foreach (["sections_{$this->suffix}", 'tags', 'title', 'nope'] as $not_a_sub_repeater) {
-                self::assertSame([], $query->query(new LoopQuery(['repeater_field' => $not_a_sub_repeater, 'source_type' => 'parent_row'], $frame))->items, "$not_a_sub_repeater is not a repeater directly under sections.");
+                self::assertSame([], $query->query(new LoopQuery(['acf_repeater_field' => $not_a_sub_repeater, 'acf_repeater_source' => 'parent_row'], $frame))->items, "$not_a_sub_repeater is not a repeater directly under sections.");
             }
         } finally {
             $section->exit();
             LoopContext::pop();
         }
 
-        $outside = $query->query(new LoopQuery(['repeater_field' => 'items', 'source_type' => 'parent_row']));
+        $outside = $query->query(new LoopQuery(['acf_repeater_field' => 'items', 'acf_repeater_source' => 'parent_row']));
         self::assertSame([], $outside->items);
         self::assertNotNull($outside->notice, 'Outside a row the editor is told why.');
 
-        $top_level = $query->get_items(['repeater_field' => 'items', 'source_type' => 'specific_post', 'specific_post_id' => $this->post]);
+        $top_level = $query->get_items(['acf_repeater_field' => 'items', 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post]);
         self::assertSame([], $top_level->items, 'A sub-repeater is still never read as a top-level field.');
     }
 
@@ -405,14 +405,14 @@ final class NestedLoopsTest extends IntegrationTestCase
             AcfRows::reset();
 
             $query = new AcfRepeaterQuery();
-            $outer = $query->get_items(['repeater_field' => "same_$s", 'source_type' => 'specific_post', 'specific_post_id' => $this->post]);
+            $outer = $query->get_items(['acf_repeater_field' => "same_$s", 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post]);
             $labels = [];
             foreach ($outer->items as $row) {
                 $frame = LoopContext::push($row);
                 $row->enter();
                 try {
                     $labels[] = get_sub_field('label');
-                    foreach ($query->query(new LoopQuery(['repeater_field' => "same_$s", 'source_type' => 'parent_row'], $frame))->items as $inner) {
+                    foreach ($query->query(new LoopQuery(['acf_repeater_field' => "same_$s", 'acf_repeater_source' => 'parent_row'], $frame))->items as $inner) {
                         $inner->enter();
                         $labels[] = get_sub_field('label');
                         $inner->exit();
@@ -438,8 +438,8 @@ final class NestedLoopsTest extends IntegrationTestCase
         $section_template = $this->templates['section'];
         $document = Plugin::$instance->documents->get($section_template, false);
         $document->save(['settings' => [
-            'preview_data_source' => 'acf_repeater', 'repeater_field' => "sections_{$this->suffix}",
-            'source_type' => 'specific_post', 'specific_post_id' => $this->post,
+            'preview_data_source' => 'acf_repeater', 'acf_repeater_field' => "sections_{$this->suffix}",
+            'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post,
         ]]);
 
         $editor = Plugin::$instance->editor;
@@ -449,8 +449,8 @@ final class NestedLoopsTest extends IntegrationTestCase
 
         try {
             $widget = Plugin::$instance->elements_manager->create_element_instance(self::grid('nlitems', [
-                'data_source' => 'acf_repeater', 'repeater_field' => 'items', 'source_type' => 'parent_row',
-                'template_id' => $this->templates['item'], 'rows_number' => 0,
+                'data_source' => 'acf_repeater', 'acf_repeater_field' => 'items', 'acf_repeater_source' => 'parent_row',
+                'template_id' => $this->templates['item'], 'acf_repeater_number' => 0,
             ]));
             ob_start();
             $widget->render_content();
@@ -470,7 +470,7 @@ final class NestedLoopsTest extends IntegrationTestCase
         $id = $this->documents->create('Nested preview ' . $this->suffix, 'loop');
         $document = Plugin::$instance->documents->get($id, false);
         $document->save(['settings' => [
-            'preview_data_source' => 'acf_repeater', 'source_type' => 'specific_post', 'specific_post_id' => $this->post,
+            'preview_data_source' => 'acf_repeater', 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $this->post,
             'acf_repeater_preview_path' => implode('>', [$this->keys['sections'], $this->keys['items'], $this->keys['tags']]),
         ]]);
         $document = Plugin::$instance->documents->get($id, false);
@@ -525,7 +525,7 @@ final class NestedLoopsTest extends IntegrationTestCase
     private function render_host(int $outer = 1, int $per_page = 1): string
     {
         if (!$this->templates) {
-            $pagination = ['pagination_type' => 'load_more', 'rows_number' => $per_page];
+            $pagination = ['pagination_type' => 'load_more', 'acf_repeater_number' => $per_page];
             $this->templates['tag'] = $this->documents->create('Tag card ' . $this->suffix, 'loop', 'publish', self::container([
                 self::heading('nlh1', self::tag('tag', 0, '[T=')),
                 self::heading('nlh2', self::tag('name', 1, '[TI=')),
@@ -535,19 +535,19 @@ final class NestedLoopsTest extends IntegrationTestCase
             $this->templates['item'] = $this->documents->create('Item card ' . $this->suffix, 'loop', 'publish', self::container([
                 self::heading('nlh5', self::tag('name', 0, '[I=')),
                 self::heading('nlh6', self::tag('title', 1, '[IS=')),
-                self::grid('nltags', ['data_source' => 'acf_repeater', 'repeater_field' => 'tags', 'source_type' => 'parent_row', 'template_id' => $this->templates['tag']] + $pagination),
+                self::grid('nltags', ['data_source' => 'acf_repeater', 'acf_repeater_field' => 'tags', 'acf_repeater_source' => 'parent_row', 'template_id' => $this->templates['tag']] + $pagination),
             ]));
             $this->templates['section'] = $this->documents->create('Section card ' . $this->suffix, 'loop', 'publish', self::container([
                 self::heading('nlh7', self::tag('title', 0, '[S=')),
-                self::grid('nlitems', ['data_source' => 'acf_repeater', 'repeater_field' => 'items', 'source_type' => 'parent_row', 'template_id' => $this->templates['item']] + $pagination),
+                self::grid('nlitems', ['data_source' => 'acf_repeater', 'acf_repeater_field' => 'items', 'acf_repeater_source' => 'parent_row', 'template_id' => $this->templates['item']] + $pagination),
             ]));
         }
 
         $grids = [];
         for ($i = 0; $i < $outer; $i++) {
             $grids[] = self::grid('nlouter' . $i, [
-                'data_source' => 'acf_repeater', 'repeater_field' => "sections_{$this->suffix}", 'source_type' => 'specific_post',
-                'specific_post_id' => $this->post, 'template_id' => $this->templates['section'], 'rows_number' => 0,
+                'data_source' => 'acf_repeater', 'acf_repeater_field' => "sections_{$this->suffix}", 'acf_repeater_source' => 'specific_post',
+                'acf_repeater_post_id' => $this->post, 'template_id' => $this->templates['section'], 'acf_repeater_number' => 0,
             ]);
         }
 

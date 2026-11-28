@@ -4,6 +4,7 @@ namespace Elemacy\Modules\LoopBuilder\Widgets;
 
 use Elemacy\Core\Container;
 use Elemacy\Elementor\Preview\PreviewManager;
+use Elemacy\Elementor\Support\EditorRequest;
 use Elemacy\Http\Exceptions\ValidationException;
 use Elemacy\Loop\DTO\LoopResultDTO;
 use Elemacy\Loop\LoopContext;
@@ -64,8 +65,18 @@ abstract class LoopWidget extends BaseWidget
 
     private $loop_templates;
 
+    /**
+     * Every Loop Item template, for the editor's template dropdown. The lookup
+     * is unbounded, and Elementor registers this widget's controls on visitor
+     * pages and pagination requests too, where nobody reads the list: there it
+     * is empty.
+     */
     protected function get_loop_templates()
     {
+        if (!EditorRequest::builds_panel_config()) {
+            return [];
+        }
+
         if ($this->loop_templates === null) {
             $this->loop_templates = Container::instance()->singleton(BlockTemplateService::class)->get_all_unbounded(
                 BlockTemplateListFilterDTO::from_array(['type' => 'loop'])
@@ -73,6 +84,15 @@ abstract class LoopWidget extends BaseWidget
         }
 
         return $this->loop_templates;
+    }
+
+    /**
+     * Whether the editor should say there is no Loop Item template to pick.
+     * Never on a request that did not look the templates up.
+     */
+    protected function has_no_loop_templates(): bool
+    {
+        return EditorRequest::builds_panel_config() && empty($this->get_loop_templates());
     }
 
     protected function get_elementor_templates()

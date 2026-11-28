@@ -56,7 +56,7 @@ class TemplateResolver
      * matched most specifically wins. Every candidate is evaluated rather
      * than stopping at the first match, because a broad template appearing
      * earlier in the index must not beat a narrow one appearing later. See
-     * docs/ARCHITECTURE.md § Template precedence.
+     * docs/features/conditions.md § Template precedence.
      */
     public function resolve(string $type): ?int
     {

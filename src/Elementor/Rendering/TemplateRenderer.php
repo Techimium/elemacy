@@ -10,7 +10,7 @@ use Elemacy\Elementor\Compatibility\Capabilities;
  * Renders an Elementor document's content by post ID, wherever on the page
  * it's needed. Independent of TemplateAssetsRegistrar: rendering never depends
  * on when (or whether) a document's assets were registered. See
- * docs/ARCHITECTURE.md § The Elementor boundary.
+ * docs/features/elementor-boundary.md.
  *
  * @internal
  */
@@ -24,6 +24,9 @@ class TemplateRenderer
      * @var array<string, string>
      */
     protected static array $prepared = [];
+
+    /** Elementor's per-document-type hook, fired after a post CSS file is enqueued. */
+    private const CSS_ENQUEUE_ACTION = 'elementor/css-file/post/enqueue';
 
     /** Drops every prepared fragment. */
     public static function reset(): void
@@ -99,6 +102,20 @@ class TemplateRenderer
         // not registered yet) belongs to the document: it is kept at the
         // front of the fragment and output wherever the fragment is, never at
         // the point in the request where preparation ran.
+        //
+        // On Elementor before 4.3.0 that inline print does not exist: with the
+        // 'internal' CSS print method Elementor adds the CSS to the (not yet
+        // registered) frontend stylesheet handle, which WordPress drops. The
+        // listener below prints it in the same place. Only the outermost
+        // prepare() adds and removes it, so a nested one never takes it away
+        // from the render still in progress.
+        $listener = [self::class, 'print_dropped_inline_css'];
+        $listening = false === has_action(self::CSS_ENQUEUE_ACTION, $listener);
+
+        if ($listening) {
+            add_action(self::CSS_ENQUEUE_ACTION, $listener);
+        }
+
         try {
             ob_start();
             $fragment = $this->render($id);
@@ -107,12 +124,56 @@ class TemplateRenderer
             $fragment = '';
             $this->log_failure($id, $context, $placement, $error);
         } finally {
+            if ($listening) {
+                remove_action(self::CSS_ENQUEUE_ACTION, $listener);
+            }
+
             $this->restore_state($state);
         }
 
         self::$prepared[$key] = $fragment;
 
         return $fragment;
+    }
+
+    /**
+     * Prints a document's inline CSS that Elementor before 4.3.0 silently
+     * dropped. Hooked on Elementor's `elementor/css-file/post/enqueue`, which
+     * fires after Elementor has either printed the `<style id="elementor-post-N">`
+     * tag itself (4.3.0+, so this does nothing) or handed the CSS to the
+     * `elementor-frontend` handle. That handle is only registered on
+     * wp_enqueue_scripts, and a block theme renders its header before it, so
+     * WordPress discards the CSS and the document is left unstyled.
+     *
+     * @internal Public only because WordPress calls it as a hook callback.
+     *
+     * @param mixed $file The CSS file Elementor just enqueued.
+     * @return void
+     */
+    public static function print_dropped_inline_css($file): void
+    {
+        if (!($file instanceof \Elementor\Core\Files\CSS\Post) || wp_style_is('elementor-frontend', 'registered')) {
+            return;
+        }
+
+        $meta = $file->get_meta();
+        $css = is_array($meta) && isset($meta['css']) ? (string) $meta['css'] : '';
+
+        if (!is_array($meta) || 'inline' !== ($meta['status'] ?? '') || '' === $css) {
+            return;
+        }
+
+        $id = 'elementor-post-' . (int) $file->get_post_id();
+        $buffer = ob_get_contents();
+
+        if (false === $buffer || false !== strpos($buffer, '<style id="' . $id . '">')) {
+            return;
+        }
+
+        // The same neutralising of a closing style tag Elementor 4.3 applies.
+        $css = (string) preg_replace('/<\/(style)/i', '<\\\\/$1', $css);
+
+        echo '<style id="' . esc_attr($id) . '">' . $css . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor's own generated CSS, tag-closing sequences neutralised above.
     }
 
     /**

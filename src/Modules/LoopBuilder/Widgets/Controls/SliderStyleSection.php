@@ -135,7 +135,7 @@ final class SliderStyleSection
     private static function register_dots_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(
-            'section_pagination_style',
+            'section_dots_style',
             [
                 'label' => esc_html__('Pagination', 'elemacy'),
                 'tab' => Controls_Manager::TAB_STYLE,
@@ -146,7 +146,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_size',
+            'dots_size',
             [
                 'label' => esc_html__('Size', 'elemacy'),
                 'type' => Controls_Manager::SLIDER,
@@ -163,7 +163,7 @@ final class SliderStyleSection
         );
 
         $widget->add_responsive_control(
-            'pagination_alignment',
+            'dots_alignment',
             [
                 'label' => esc_html__('Alignment', 'elemacy'),
                 'type' => Controls_Manager::CHOOSE,
@@ -189,7 +189,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_offset',
+            'dots_offset',
             [
                 'label' => esc_html__('Offset', 'elemacy'),
                 'type' => Controls_Manager::SLIDER,
@@ -206,7 +206,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_color',
+            'dots_color',
             [
                 'label' => esc_html__('Color', 'elemacy'),
                 'type' => Controls_Manager::COLOR,
@@ -217,7 +217,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_active_color',
+            'dots_active_color',
             [
                 'label' => esc_html__('Active Color', 'elemacy'),
                 'type' => Controls_Manager::COLOR,

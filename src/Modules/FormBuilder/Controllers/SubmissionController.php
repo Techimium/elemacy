@@ -76,7 +76,13 @@ final class SubmissionController
         }
 
         $meta = new SubmissionMeta((string) wp_get_referer(), get_current_user_id(), time());
-        $ip = (string) apply_filters(Hooks::FORM_CLIENT_IP_FILTER, sanitize_text_field(wp_unslash((string) ($_SERVER['REMOTE_ADDR'] ?? ''))));
+        $connecting = sanitize_text_field(wp_unslash((string) ($_SERVER['REMOTE_ADDR'] ?? '')));
+        $ip = apply_filters(Hooks::CLIENT_IP_FILTER, $connecting);
+
+        // A filter that returns something other than an address must not open a new rate-limit bucket.
+        if (!is_string($ip) || false === filter_var($ip, FILTER_VALIDATE_IP)) {
+            $ip = $connecting;
+        }
 
         return SiteResponse::instance()->json(
             $this->submissions->submit($source, (int) $owner, $form, $request->input(self::VALUES_FIELD, $raw, []), $meta, $ip)

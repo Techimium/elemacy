@@ -25,15 +25,16 @@
 (function (window, document) {
 	'use strict';
 
-	// Set once Elementor's own frontend has finished constructing
-	// elementorFrontend.elementsHandler and fired its readiness event. The
-	// listener below is attached the moment this script parses — always
-	// before that event can fire, since it only ever fires from inside a
-	// jQuery DOM-ready callback, and no synchronous script (this one
-	// included) can still be parsing once DOM-ready has occurred. That
-	// ordering guarantee is what lets `ready` be trusted later, however
-	// late a popup actually opens.
+	// Set once Elementor's own frontend has fired its readiness event while
+	// this script was listening. A page may delay or reorder this script until
+	// after Elementor started, when that event is already behind us, so
+	// isReady() also accepts a front-end whose elementsHandler already exists
+	// (Elementor builds it just before it fires the event).
 	var ready = false;
+
+	function isReady() {
+		return ready || !!(window.elementorFrontend && window.elementorFrontend.elementsHandler);
+	}
 
 	// Subtrees already initialized — never re-initialize the same one twice
 	// (Elementor's own frontend keeps no record of this for non-editor
@@ -90,7 +91,7 @@
 		}
 		markInitialized(root);
 
-		if (ready) {
+		if (isReady()) {
 			runReadyTriggers(root);
 			return;
 		}

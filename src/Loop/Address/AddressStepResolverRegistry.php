@@ -33,14 +33,11 @@ final class AddressStepResolverRegistry implements AddressStepResolverRegistrarI
 
     public function register(AddressStepResolverInterface $resolver): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Loop address step resolver',
-            $resolver->get_kind(),
-            $this->resolvers[$resolver->get_kind()] ?? null,
-            $resolver
-        );
+        $kind = $resolver->get_kind();
 
-        $this->resolvers[$resolver->get_kind()] = $resolver;
+        if (RegistryIdentifierGuard::accepts('Loop address step resolver', $kind, $this->resolvers[$kind] ?? null, $resolver)) {
+            $this->resolvers[$kind] = $resolver;
+        }
 
         return $this;
     }

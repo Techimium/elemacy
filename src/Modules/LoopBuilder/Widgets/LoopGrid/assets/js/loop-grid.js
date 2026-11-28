@@ -2,6 +2,56 @@
     'use strict';
 
     /**
+     * What both numbered-pagination transports do around a page change, so a
+     * keyboard or screen-reader visitor gets the same result from either: the
+     * loop is marked busy while the page loads, and once the new page is in,
+     * focus moves to its first item (never left on the body when the clicked
+     * link is replaced) and the view returns to the loop, instantly for a
+     * visitor who prefers reduced motion.
+     */
+    var PageSwap = {
+        busy: function (container, busy) {
+            if (busy) {
+                container.setAttribute('aria-busy', 'true');
+                container.classList.add('elemacy-is-loading');
+            } else {
+                container.removeAttribute('aria-busy');
+                container.classList.remove('elemacy-is-loading');
+            }
+        },
+
+        // The first item of the page just shown, or the list itself when the
+        // page has none.
+        firstItem: function (container) {
+            var grid = container.querySelector('.elemacy-loop-grid');
+            if (!grid) {
+                return null;
+            }
+            var children = grid.children;
+            for (var i = 0; i < children.length; i++) {
+                if (!/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(children[i].tagName)) {
+                    return children[i];
+                }
+            }
+            return grid;
+        },
+
+        after: function (container) {
+            var target = PageSwap.firstItem(container);
+            if (target) {
+                if (!target.hasAttribute('tabindex')) {
+                    target.setAttribute('tabindex', '-1');
+                }
+                target.focus({ preventScroll: true });
+            }
+
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var top = container.getBoundingClientRect().top + window.pageYOffset - 80; // Room for a sticky header.
+            window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+        }
+    };
+
+    /**
      * Page-URL pagination (Current Query).
      *
      * A Current Query loop's pages are the host page's own paginated URLs, so
@@ -48,13 +98,7 @@
 
         function setBusy(busy) {
             containers(document).forEach(function (node) {
-                if (busy) {
-                    node.setAttribute('aria-busy', 'true');
-                    node.classList.add('elemacy-is-loading');
-                } else {
-                    node.removeAttribute('aria-busy');
-                    node.classList.remove('elemacy-is-loading');
-                }
+                PageSwap.busy(node, busy);
             });
         }
 
@@ -143,18 +187,11 @@
                     document.title = doc.title;
                 }
 
-                if (options.focus && swapped.length) {
-                    var grid = swapped[0].querySelector('.elemacy-loop-grid');
-                    if (grid) {
-                        grid.setAttribute('tabindex', '-1');
-                        grid.focus({ preventScroll: true });
-                    }
-                    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    var top = swapped[0].getBoundingClientRect().top + window.pageYOffset - 80;
-                    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
-                }
-
                 setBusy(false);
+
+                if (options.focus && swapped.length) {
+                    PageSwap.after(swapped[0]);
+                }
             }).catch(function (error) {
                 if (error && error.name === 'AbortError') {
                     // Superseded by a newer request, which owns the busy state.
@@ -239,7 +276,7 @@
         var pageArg = $targetContainer.attr('data-elemacy-loop-page-arg') || '';
         var singular = $targetContainer.attr('data-elemacy-loop-singular') === '1';
 
-        if (!requestRaw || typeof window.elemacy === 'undefined') {
+        if (!requestRaw || !window.elemacyLoopConfig) {
             return;
         }
 
@@ -296,15 +333,12 @@
             // link with no argument at all.
             var paged = pageFromLink(href);
 
-            // Visual loading state
-            $targetContainer.addClass('elemacy-is-loading');
-            $loopGrid.css('opacity', '0.5');
-            $loopGrid.css('transition', 'opacity 0.3s ease');
+            PageSwap.busy($targetContainer[0], true);
 
             var requestPayload = $.extend({}, baseRequest, { page: paged });
 
             $.ajax({
-                url: window.elemacy.ajax_url,
+                url: window.elemacyLoopConfig.ajaxUrl,
                 type: 'POST',
                 data: {
                     action: 'elemacy_loop_builder_pagination',
@@ -344,10 +378,8 @@
                             window.elemacyElementorLifecycle.hydrate($loopGrid[0]);
                         }
 
-                        // Smooth scroll to top of the grid
-                        $('html, body').animate({
-                            scrollTop: $scope.offset().top - 80 // slight offset for header
-                        }, 500);
+                        PageSwap.busy($targetContainer[0], false);
+                        PageSwap.after($targetContainer[0]);
 
                     } else {
                         // Any unsuccessful answer (including a stale definition on
@@ -369,8 +401,7 @@
                     }
                 },
                 complete: function () {
-                    $targetContainer.removeClass('elemacy-is-loading');
-                    $loopGrid.css('opacity', '1');
+                    PageSwap.busy($targetContainer[0], false);
                 }
             });
         });

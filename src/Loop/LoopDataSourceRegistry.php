@@ -37,14 +37,11 @@ class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
 
     public function register(LoopDataSourceInterface $source): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Loop data source',
-            $source->get_key(),
-            $this->sources[$source->get_key()] ?? null,
-            $source
-        );
+        $key = $source->get_key();
 
-        $this->sources[$source->get_key()] = $source;
+        if (RegistryIdentifierGuard::accepts('Loop data source', $key, $this->sources[$key] ?? null, $source)) {
+            $this->sources[$key] = $source;
+        }
 
         return $this;
     }
@@ -55,9 +52,9 @@ class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
      */
     public function replace(LoopDataSourceInterface $source): self
     {
-        RegistryIdentifierGuard::assert_not_reserved('Loop data source', $source->get_key());
-
-        $this->sources[$source->get_key()] = $source;
+        if (RegistryIdentifierGuard::accepts_identifier('Loop data source', $source->get_key())) {
+            $this->sources[$source->get_key()] = $source;
+        }
 
         return $this;
     }

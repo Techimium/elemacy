@@ -52,11 +52,6 @@ class AcfAccordion extends Widget_Accordion
         return true;
     }
 
-    public function has_widget_inner_wrapper(): bool
-    {
-        return false;
-    }
-
     public function get_script_depends()
     {
         return ['elemacy-acf-accordion'];

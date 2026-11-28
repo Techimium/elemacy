@@ -76,6 +76,12 @@ final class ThemeLifecycleHarness
         // into every later switch_theme()'s baseline and keep firing.
         $this->restore_snapshot($this->construction_baseline);
 
+        // Switching to a theme that is not installed leaves the site on a
+        // missing theme: the next render then wp_die()s, which skips every
+        // finally block, so restore() never runs and later tests see a blank
+        // site. Refuse instead.
+        elemacy_test_assert(wp_get_theme($stylesheet)->exists(), "Fixture theme '$stylesheet' is not installed.");
+
         switch_theme($stylesheet);
         elemacy_test_assert(get_stylesheet() === $stylesheet, "Could not switch to fixture theme '$stylesheet'.");
 

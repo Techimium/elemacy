@@ -3,6 +3,7 @@
 namespace Elemacy\Tests\Integration;
 
 use Elemacy\Core\Container;
+use Elemacy\Core\Hooks;
 use Elemacy\Http\Route;
 use ElemacyPro\Extensions\Popups\Services\AnalyticsService;
 use ElemacyPro\Extensions\Popups\Services\TrackingRateLimiter;
@@ -31,7 +32,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
             $property->setAccessible(true);
             $this->rest_snapshot[$name] = $property->getValue($server);
         }
-        foreach (['routes', 'namespace_name', 'group_stack'] as $name) {
+        foreach (['routes', 'namespace_name'] as $name) {
             $property = new \ReflectionProperty(Route::class, $name);
             $property->setAccessible(true);
             $this->route_snapshot[$name] = $property->getValue();
@@ -56,7 +57,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
             $property->setAccessible(true);
             $property->setValue(rest_get_server(), $value);
         }
-        remove_all_filters(TrackingRateLimiter::CLIENT_IP_FILTER);
+        remove_all_filters(Hooks::CLIENT_IP_FILTER);
         unset($_SERVER['HTTP_X_FORWARDED_FOR']);
         if ($this->ip !== '') {
             global $wpdb;
@@ -187,7 +188,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
         $this->exhaust($this->ip);
         self::assertSame(429, $this->track($id, 'impression')->get_status(), 'Without the filter every visitor is the proxy.');
 
-        add_filter(TrackingRateLimiter::CLIENT_IP_FILTER, static fn () => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+        add_filter(Hooks::CLIENT_IP_FILTER, static fn () => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
 
         foreach (['203.0.113.10', '203.0.113.11'] as $visitor) {
             $_SERVER['HTTP_X_FORWARDED_FOR'] = $visitor;

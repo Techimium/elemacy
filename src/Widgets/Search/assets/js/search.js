@@ -1,101 +1,199 @@
 (function ($) {
-    "use strict";
+    'use strict';
 
-    /**
-     * Full-screen skin handler.
-     * The skin class (.elemacy-search-form--skin-full_screen) lives on the
-     * widget wrapper $scope itself (via Elementor's `prefix_class`), so this
-     * is also where the `is-open` toggle class belongs.
-     *
-     * The other skins (classic, minimal) submit natively — no JS needed.
-     */
-    const ElemacySearchHandler = function ($scope) {
-        if (!$scope.hasClass('elemacy-search-form--skin-full_screen')) {
-            return;
-        }
+    const SKIN_CLASS = 'elemacy-search-form--skin-full_screen';
+    const OPEN_CLASS = 'is-open';
+    const BODY_LOCK_CLASS = 'elemacy-search-form-is-open';
+    const FOCUSABLE = [
+        'a[href]',
+        'button:not([disabled])',
+        'input:not([disabled]):not([type="hidden"])',
+        'select:not([disabled])',
+        'textarea:not([disabled])',
+        '[tabindex]:not([tabindex="-1"])',
+    ].join(',');
 
-        const $toggle    = $scope.find('.elemacy-search-form__toggle');
-        const $container = $scope.find('.elemacy-search-form__container');
-        const $input     = $scope.find('.elemacy-search-form__input');
-        const $close     = $scope.find('.elemacy-search-form__close');
+    $(window).on('elementor/frontend/init', () => {
+        const Base = elementorModules.frontend.handlers.Base;
 
-        if (!$toggle.length || !$container.length) {
-            return;
-        }
+        /**
+         * The full-screen skin: the toggle opens an overlay that behaves as a
+         * modal dialog. The skin class lives on the widget wrapper (Elementor's
+         * `prefix_class`), so the open class goes there too. The classic and
+         * minimal skins submit natively and need no script.
+         */
+        const SearchHandler = Base.extend({
+            onInit(...args) {
+                Base.prototype.onInit.apply(this, args);
 
-        const BODY_LOCK_CLASS = 'elemacy-search-form-is-open';
-        const NAMESPACE       = '.elemacySearch-' + ($scope.data('id') || $scope.attr('data-id') || '');
+                const widget = this.$element[0];
 
-        let lastFocused = null;
+                this.toggle = widget.querySelector('.elemacy-search-form__toggle');
+                this.container = widget.querySelector('.elemacy-search-form__container');
+                this.input = widget.querySelector('.elemacy-search-form__input');
+                this.lastFocused = null;
 
-        function open(e) {
-            if (e) {
-                e.preventDefault();
-            }
+                if (!widget.classList.contains(SKIN_CLASS) || !this.toggle || !this.container) {
+                    return;
+                }
 
-            lastFocused = document.activeElement;
+                this.abort = new AbortController();
+                this.listen = this.listener(widget);
+                const listen = this.listen;
+                const closeButton = widget.querySelector('.elemacy-search-form__close');
 
-            $scope.addClass('is-open');
-            $toggle.attr('aria-expanded', 'true');
-            document.body.classList.add(BODY_LOCK_CLASS);
+                listen(this.toggle, 'click', (event) => this.open(event));
 
-            window.requestAnimationFrame(function () {
-                $input.trigger('focus');
-            });
-        }
+                if (closeButton) {
+                    listen(closeButton, 'click', (event) => this.close(event));
+                }
 
-        function close(e) {
-            if (e) {
-                e.preventDefault();
-            }
+                // A press on the dimmed backdrop itself, not on what it holds.
+                listen(this.container, 'mousedown', (event) => {
+                    if (event.target === this.container) {
+                        this.close(event);
+                    }
+                });
+            },
 
-            if (!$scope.hasClass('is-open')) {
-                return;
-            }
+            onDestroy(...args) {
+                this.teardown();
+                Base.prototype.onDestroy.apply(this, args);
+            },
 
-            $scope.removeClass('is-open');
-            $toggle.attr('aria-expanded', 'false');
-            document.body.classList.remove(BODY_LOCK_CLASS);
+            /**
+             * Adds listeners this instance owns. A listener that fires after the
+             * editor has replaced the widget's element tears the instance down
+             * instead, so re-renders never accumulate listeners.
+             */
+            listener(widget) {
+                return (target, type, callback, signal) => {
+                    target.addEventListener(type, (event) => {
+                        if (!widget.isConnected) {
+                            this.teardown();
 
-            if (lastFocused && typeof lastFocused.focus === 'function') {
-                lastFocused.focus();
-            }
-        }
+                            return;
+                        }
 
-        $toggle.on('click keydown', function (e) {
-            if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
-                return;
-            }
+                        callback(event);
+                    }, { signal: signal || this.abort.signal });
+                };
+            },
 
-            open(e);
+            teardown() {
+                this.stopKeys();
+
+                if (this.abort) {
+                    this.abort.abort();
+                    this.abort = null;
+                }
+
+                if (this.isOpen()) {
+                    document.body.classList.remove(BODY_LOCK_CLASS);
+                }
+            },
+
+            /** The page-level key listener exists only while the overlay is open. */
+            startKeys() {
+                this.stopKeys();
+                this.keys = new AbortController();
+                this.listen(document, 'keydown', (event) => this.onKeydown(event), this.keys.signal);
+            },
+
+            stopKeys() {
+                if (this.keys) {
+                    this.keys.abort();
+                    this.keys = null;
+                }
+            },
+
+            isOpen() {
+                return this.$element[0].classList.contains(OPEN_CLASS);
+            },
+
+            open(event) {
+                event.preventDefault();
+
+                if (this.isOpen()) {
+                    return;
+                }
+
+                this.lastFocused = document.activeElement;
+                this.$element[0].classList.add(OPEN_CLASS);
+                this.toggle.setAttribute('aria-expanded', 'true');
+                document.body.classList.add(BODY_LOCK_CLASS);
+                this.startKeys();
+
+                // CSS makes the overlay visible at once on open, so focus works synchronously.
+                if (this.input) {
+                    this.input.focus();
+                }
+
+                // Fallback for themes that delay visibility: retry on the next frame.
+                window.requestAnimationFrame(() => {
+                    if (this.input && this.isOpen() && document.activeElement !== this.input) {
+                        this.input.focus();
+                    }
+                });
+            },
+
+            close(event) {
+                if (!this.isOpen()) {
+                    return;
+                }
+
+                event.preventDefault();
+                this.$element[0].classList.remove(OPEN_CLASS);
+                this.toggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove(BODY_LOCK_CLASS);
+                this.stopKeys();
+
+                const returnTo = this.lastFocused && this.lastFocused.isConnected ? this.lastFocused : this.toggle;
+                returnTo.focus();
+            },
+
+            /** Escape closes the overlay; Tab stays inside it while it is open. */
+            onKeydown(event) {
+                if (!this.isOpen()) {
+                    return;
+                }
+
+                if ('Escape' === event.key) {
+                    this.close(event);
+
+                    return;
+                }
+
+                if ('Tab' !== event.key) {
+                    return;
+                }
+
+                const stops = Array.from(this.container.querySelectorAll(FOCUSABLE))
+                    .filter((element) => element.getClientRects().length > 0);
+
+                if (!stops.length) {
+                    event.preventDefault();
+
+                    return;
+                }
+
+                const first = stops[0];
+                const last = stops[stops.length - 1];
+                const active = document.activeElement;
+
+                if (!this.container.contains(active)) {
+                    event.preventDefault();
+                    first.focus();
+                } else if (event.shiftKey && active === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && active === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            },
         });
 
-        $close.on('click', close);
-
-        // Click on the dimmed backdrop (container itself, not its children).
-        $container.on('mousedown', function (e) {
-            if (e.target === this) {
-                close(e);
-            }
-        });
-
-        $(document).on('keydown' + NAMESPACE, function (e) {
-            if (e.key === 'Escape') {
-                close(e);
-            }
-        });
-
-        // Editor live-preview: tear listener down when the widget is destroyed.
-        $scope.on('remove', function () {
-            $(document).off('keydown' + NAMESPACE);
-            document.body.classList.remove(BODY_LOCK_CLASS);
-        });
-    };
-
-    $(window).on('elementor/frontend/init', function () {
-        elementorFrontend.hooks.addAction(
-            'frontend/element_ready/elemacy-search.default',
-            ElemacySearchHandler
-        );
+        elementorFrontend.elementsHandler.attachHandler('elemacy-search', SearchHandler);
     });
 })(jQuery);

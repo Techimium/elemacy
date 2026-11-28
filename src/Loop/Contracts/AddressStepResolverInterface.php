@@ -20,10 +20,10 @@ interface AddressStepResolverInterface
 
     /**
      * @param AddressStep            $step A step of this resolver's kind, from a signed address.
-     * @param LoopItemInterface|null $parent The rebuilt enclosing item; null at the root.
-     * @return LoopItemInterface|null Null when the item no longer exists, is no longer public, or does not belong under $parent.
+     * @param LoopItemInterface|null $parent_item The rebuilt enclosing item; null at the root.
+     * @return LoopItemInterface|null Null when the item no longer exists, is no longer public, or does not belong under $parent_item.
      */
-    public function resolve(AddressStep $step, ?LoopItemInterface $parent): ?LoopItemInterface;
+    public function resolve(AddressStep $step, ?LoopItemInterface $parent_item): ?LoopItemInterface;
 
     /**
      * A short value that changes whenever the item's content or position

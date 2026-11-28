@@ -184,8 +184,7 @@ test('elemacy:journey:template:loop @loop', async ({ page, author, checkpoint })
   await page.getByRole('button', { name: 'Create New Template', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'Title', exact: true }).fill(title);
-  await dialog.getByRole('combobox', { name: 'Type', exact: true }).click();
-  await page.getByRole('option', { name: 'Loop Item', exact: true }).click();
+  // Loop Item is the only library type in 1.0, so the dialog has no Type field.
   await dialog.getByRole('button', { name: 'Create & Edit with Elementor', exact: true }).click();
   await page.waitForURL(url => url.searchParams.get('action') === 'elementor', { waitUntil: 'commit' });
   await readyEditor(page);

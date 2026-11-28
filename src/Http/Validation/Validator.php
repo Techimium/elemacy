@@ -4,22 +4,39 @@ namespace Elemacy\Http\Validation;
 
 defined('ABSPATH') || exit;
 
-use Elemacy\Core\Constants\Validation;
 use Elemacy\Http\Contracts\RuleInterface;
 use Elemacy\Http\Exceptions\InvalidValidationRuleException;
 use Elemacy\Http\Exceptions\ValidationException;
+use Elemacy\Http\Validation\Rules\ArrayRule;
 use Elemacy\Http\Validation\Rules\BaseRule;
+use Elemacy\Http\Validation\Rules\InRule;
+use Elemacy\Http\Validation\Rules\IntegerRule;
+use Elemacy\Http\Validation\Rules\NullableRule;
+use Elemacy\Http\Validation\Rules\RequiredRule;
+use Elemacy\Http\Validation\Rules\StringRule;
 use Closure;
-use InvalidArgumentException;
 
 /**
  * Handles data validation against defined rules.
  *
  * @since 1.0.0
- * @api
+ * @internal
  */
 class Validator
 {
+    /**
+     * The rule names a rule string may use (`required|string|in:a,b`), each
+     * with the class that checks it. Only the rules Elemacy's own requests use.
+     */
+    public const RULE_MAP = [
+        'required' => RequiredRule::class,
+        'nullable' => NullableRule::class,
+        'string'   => StringRule::class,
+        'integer'  => IntegerRule::class,
+        'array'    => ArrayRule::class,
+        'in'       => InRule::class,
+    ];
+
     /**
      * The input data to validate.
      *
@@ -73,47 +90,6 @@ class Validator
     }
 
     /**
-     * Apply if we need to validate a field rules if the callback is resolved.
-     *
-     * @param string|array $field   The fields to validate.
-     * @param string       $rules         The validation rules to applied if $callback returns true.
-     * @param callable     $callback    The callback to check if the field should be validated.
-     *
-     * @return static
-     */
-    public function apply_if($field, string $rules, callable $callback)
-    {
-        if (empty($field) || empty($rules)) {
-            throw new InvalidArgumentException('Field and rules are required for sometimes validation.');
-        }
-
-        if (!is_array($field)) {
-            $field = [$field];
-        }
-
-        if (!$callback($this->data)) {
-            return $this;
-        }
-
-        foreach ($field as $item) {
-            $this->rules[$item] = $rules;
-        }
-
-        return $this;
-    }
-
-    /**
-     * Determine if the data passed validation.
-     *
-     * @return bool
-     */
-    public function is_valid()
-    {
-        $this->run_validation();
-        return empty($this->errors);
-    }
-
-    /**
      * Determine if the validation failed
      *
      * @return bool
@@ -155,16 +131,6 @@ class Validator
     public function validated()
     {
         return $this->validated_data;
-    }
-
-    /**
-     * Get validation errors, if any.
-     *
-     * @return array|null
-     */
-    public function get_errors()
-    {
-        return !empty($this->errors) ? $this->errors : null;
     }
 
     /**
@@ -378,8 +344,8 @@ class Validator
         $rule_name = $rule_name_value_array[0];
         $rule_value = isset($rule_name_value_array[1]) ? $rule_name_value_array[1] : null;
 
-        if (is_string($rule) && isset(Validation::RULE_MAP[$rule_name_value_array[0]])) {
-            $class_name = Validation::RULE_MAP[$rule_name];
+        if (is_string($rule) && isset(static::RULE_MAP[$rule_name_value_array[0]])) {
+            $class_name = static::RULE_MAP[$rule_name];
             return new $class_name($key, $value, $rule_value, $this->data, $all_applied_rules);
         }
 
@@ -392,18 +358,5 @@ class Validator
             __('The validation rule %s does not exist or is invalid', 'elemacy'),
             $rule_name
         )));
-    }
-
-    /**
-     * Set the error message for a given key in the errors array.
-     * The key can be a dot-notated string, e.g. `user.email`.
-     *
-     * @param string $key   The key to set the error.
-     * @param string $error_msg The error message.
-     * @return void
-     */
-    public function add_error($key, $error_msg)
-    {
-        $this->errors[$key] = $error_msg;
     }
 }
