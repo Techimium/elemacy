@@ -4354,6 +4354,65 @@ check('a migration returning false does not advance the schema marker, and inter
         && $after_third === [range(0, 24), '1'];
 });
 
+check('a migration step that throws is logged and never escapes the init callback, so the request that ran it still loads', static function () {
+    delete_option(OptionKeys::SCHEMA_VERSION);
+    $log = tempnam(sys_get_temp_dir(), 'elemacy-migration-log');
+    $previous_log = ini_set('error_log', $log);
+    $queued = $GLOBALS['__wp_actions']['init'] ?? [];
+    unset($GLOBALS['__wp_actions']['init']);
+
+    try {
+        (new FailingStepMigrator())->schedule(false);
+        do_action('init');
+        $written = (string) file_get_contents($log);
+
+        return get_option(OptionKeys::SCHEMA_VERSION) === '1.0.0'
+            && false !== strpos($written, OptionKeys::SCHEMA_VERSION)
+            && false !== strpos($written, 'simulated failure');
+    } finally {
+        $GLOBALS['__wp_actions']['init'] = $queued;
+        ini_set('error_log', (string) $previous_log);
+        unlink($log);
+    }
+});
+
+check('a failed step keeps the lease so the retry waits for it to expire, while a finished or paused run releases it', static function () {
+    $releases = static function (callable $step): int {
+        delete_option(OptionKeys::SCHEMA_VERSION);
+        $migrator = new class($step) extends SchemaFlowMigrator {
+            public int $releases = 0;
+            private $step;
+
+            public function __construct(callable $step)
+            {
+                $this->step = $step;
+            }
+
+            protected function migrations(): array
+            {
+                return ['1.0.0' => $this->step];
+            }
+
+            protected function release_lock(): void
+            {
+                $this->releases++;
+            }
+        };
+
+        try {
+            $migrator->sync(false);
+        } catch (\RuntimeException $e) {
+            // Expected from the throwing step.
+        }
+
+        return $migrator->releases;
+    };
+
+    return $releases(static function () { throw new \RuntimeException('simulated failure'); }) === 0
+        && $releases(static function () { return false; }) === 1
+        && $releases(static function () {}) === 1;
+});
+
 /* ── Task 11.7: SiteBatchIterator ──────────────────────────────────── */
 
 check('SiteBatchIterator::process_batch() pages through sites in bounded batches and reports has_more correctly', static function () {

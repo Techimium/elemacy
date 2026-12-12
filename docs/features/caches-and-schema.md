@@ -10,6 +10,8 @@ It flushes them as the first callback on `wp`, which `WP::main()` fires once per
 
 `RequestState` is the entry point for anything that renders outside `WP::main()`: a WP-CLI command or batch job that renders several pages, or a test harness, calls `RequestState::flush()` before each page. A new request-scoped cache calls `RequestState::register()` from the code that owns it; a cache that does not register outlives its page in every such process. `elemacy_db_version` records the release last seen; `elemacy_schema_version` records completed data migrations and only `Migrator::run()` advances it, one completed step at a time, resumable and never lowered on downgrade. Pro owns `elemacy_pro_schema_version` independently.
 
+A step that throws is written to the error log and the request carries on; the lock is kept, so the step is retried once it expires (`Migrator::LOCK_TTL`, five minutes). A fatal error PHP cannot catch, such as running out of time or memory, breaks the request that was running the step; while the step keeps failing that way, one request breaks each time the lock expires and the others load. Every step starts with a full lock. A step that outlives it can be started by another request while the first is still running it, so long work returns `false` and continues in batches.
+
 ## Rationale
 
 **Bounded network seeding.** Network activation seeds sites in batches of 100 and records a network-wide offset; ordinary requests resume the job and a site that is somehow still unseeded seeds itself on its first real visit. An unbounded loop over every site could exceed one request's execution time.

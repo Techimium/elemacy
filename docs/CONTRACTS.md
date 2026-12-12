@@ -335,6 +335,8 @@ An add-on never constructs a Free service, never calls `Core\Container::instance
 
 An add-on can extend `Core\Migrator` to keep its own schema stream, as Pro does (`P/src/Core/Migrator.php`). Its extension points are exactly two protected methods: `migrations()` (the map of schema version to callback) and `option_key()` (the option the add-on's own marker is stored in, autoloaded). An add-on calls `schedule($is_fresh_install)` from its bootstrap and may read `latest_version()`. Everything else in the class (the lock, the lease, how the stored marker is read, `run()` and `sync()` themselves) is internal and is never overridden.
 
+Every step is safe to run again, including after a half-finished attempt. A step returns `false` while it has work left, and is called again on a later request; long work is split that way so no call comes near `Migrator::LOCK_TTL`, after which a second request may run the same step alongside the first. A step that fails throws: the error is logged, the marker stays where it was and the step is retried after the lock expires.
+
 ### Naming
 
 Every interface lives in its area's `Contracts/` folder and its name ends in `Interface`. A service contract describes one role, holds only the methods add-ons call, and names only scalars, arrays, data objects and other contracts in its signatures. There are no alias paths: the 1.0 names are the only names.

@@ -3,6 +3,7 @@
 namespace Elemacy\Tests\Integration;
 
 use Elemacy\Core\Migrations\DatabaseLease;
+use Elemacy\Core\Migrator;
 
 require_once __DIR__ . '/IntegrationTestCase.php';
 require_once __DIR__ . '/fixtures/MigrationLeaseFixture.php';
@@ -77,6 +78,142 @@ final class MigrationLeasesTest extends IntegrationTestCase
         } finally {
             $new->release();
         }
+    }
+
+    /**
+     * A real 31 second step: longer than the lease lasted before, so it was
+     * never recorded and a second request could run it at the same time.
+     */
+    public function testSlowStepKeepsItsLeaseAndIsRecorded(): void
+    {
+        $prefix = 'elemacy_fixture_slow_' . wp_generate_uuid4();
+        $state = (object) ['second_claim' => null];
+        $migrator = new class($prefix, $state) extends Migrator {
+            private string $prefix;
+            private object $state;
+
+            public function __construct(string $prefix, object $state)
+            {
+                $this->prefix = $prefix;
+                $this->state = $state;
+            }
+
+            protected function option_key(): string
+            {
+                return $this->prefix . '_schema';
+            }
+
+            protected function migrations(): array
+            {
+                return ['1' => function (): void {
+                    sleep(31);
+                    $other = new DatabaseLease($this->lock_key());
+                    $this->state->second_claim = $other->acquire(30);
+                    $other->release();
+                }];
+            }
+        };
+
+        try {
+            $migrator->sync(false);
+            self::assertFalse($state->second_claim, 'Nobody else may claim the lease while the step still runs.');
+            self::assertSame('1', get_option($prefix . '_schema'));
+        } finally {
+            delete_option($prefix . '_schema');
+            delete_option($prefix . '_schema_lock');
+        }
+    }
+
+    /**
+     * The lease lasts LOCK_TTL for each step, not for the whole run, so
+     * several pending steps cannot add up to an expired lease.
+     */
+    public function testEveryStepStartsWithAFullLease(): void
+    {
+        $prefix = 'elemacy_fixture_renew_' . wp_generate_uuid4();
+        $state = (object) ['seconds_left' => null];
+        $migrator = $this->migrator($prefix, static function (string $lock_key) use ($state): array {
+            return [
+                '1' => static function (): void {
+                    sleep(2);
+                },
+                '2' => static function () use ($state, $lock_key): void {
+                    global $wpdb;
+                    $lease = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $lock_key));
+                    $state->seconds_left = (int) $lease - time();
+                },
+            ];
+        });
+
+        try {
+            $migrator->sync(false);
+            self::assertGreaterThanOrEqual(Migrator::LOCK_TTL - 1, $state->seconds_left);
+            self::assertSame('2', get_option($prefix . '_schema'));
+        } finally {
+            delete_option($prefix . '_schema');
+            delete_option($prefix . '_schema_lock');
+        }
+    }
+
+    public function testFailedStepWaitsForTheLeaseToExpireBeforeItRunsAgain(): void
+    {
+        global $wpdb;
+        $prefix = 'elemacy_fixture_failed_' . wp_generate_uuid4();
+        $state = (object) ['runs' => 0];
+        $migrator = $this->migrator($prefix, static function () use ($state): array {
+            return ['1' => static function () use ($state): void {
+                ++$state->runs;
+                throw new \RuntimeException('Fixture step failed.');
+            }];
+        });
+        $attempt = static function () use ($migrator): void {
+            try {
+                $migrator->sync(false);
+            } catch (\RuntimeException $error) {
+                self::assertSame('Fixture step failed.', $error->getMessage());
+            }
+        };
+
+        try {
+            $attempt();
+            $attempt();
+            self::assertSame(1, $state->runs, 'The kept lease holds the retry back.');
+
+            $wpdb->update($wpdb->options, ['option_value' => (time() - 1) . ':expired'], ['option_name' => $prefix . '_schema_lock']);
+            $attempt();
+            self::assertSame(2, $state->runs, 'An expired lease lets the step run again.');
+            self::assertSame(Migrator::BASELINE_VERSION, get_option($prefix . '_schema'));
+        } finally {
+            delete_option($prefix . '_schema');
+            delete_option($prefix . '_schema_lock');
+        }
+    }
+
+    /**
+     * A migrator with its own marker and lease, built from the given steps.
+     */
+    private function migrator(string $prefix, callable $steps): Migrator
+    {
+        return new class($prefix, $steps) extends Migrator {
+            private string $prefix;
+            private $steps;
+
+            public function __construct(string $prefix, callable $steps)
+            {
+                $this->prefix = $prefix;
+                $this->steps = $steps;
+            }
+
+            protected function option_key(): string
+            {
+                return $this->prefix . '_schema';
+            }
+
+            protected function migrations(): array
+            {
+                return ($this->steps)($this->lock_key());
+            }
+        };
     }
 
     public function testSchemaMarkerIsAutoloadedOnFreshInstallAndUpdate(): void

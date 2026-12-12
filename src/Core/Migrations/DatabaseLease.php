@@ -70,6 +70,22 @@ final class DatabaseLease
     }
 
     /**
+     * Extends the held lease to the given seconds from now, and throws if
+     * another request has taken it.
+     *
+     * @since 1.0.0
+     */
+    public function renew(int $ttl): void
+    {
+        global $wpdb;
+        $token = (time() + max(1, $ttl)) . ':' . wp_generate_uuid4();
+        if (1 !== $wpdb->query($wpdb->prepare("UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $token, $this->key, $this->token))) {
+            throw new \RuntimeException('Migration lease lost; the idempotent step must retry.');
+        }
+        $this->token = $token;
+    }
+
+    /**
      * Deletes the lease if this instance still holds it.
      *
      * @since 1.0.0

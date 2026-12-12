@@ -33,15 +33,15 @@ class Migrator
     public const BASELINE_VERSION = '0.0.0';
 
     /**
-     * Bounded expiring mutex so two concurrent requests can
-     * never both run a due migration and duplicate its mutation — the
-     * second simply skips this sync() call; the marker is unchanged, so its
-     * own later call (or the next real request) picks up wherever the first
-     * one left off, exactly like ResolverCache's own rebuild lock.
+     * Seconds the migration lock lasts from the start of each step. While it is held, a second request
+     * skips sync() and a later one picks up from the stored marker. A step
+     * that outlives it can be run again by another request, so long work must
+     * return false and continue in batches. It is also how long a failed step
+     * waits before it is retried.
      *
      * @since 1.0.0
      */
-    public const LOCK_TTL = 30;
+    public const LOCK_TTL = 300;
 
     /**
      * Priority on `init` at which a schema sync runs: after every registry
@@ -59,14 +59,21 @@ class Migrator
      * registry it may consult is populated, and returns without running
      * anything itself. Never call sync() inline from a plugin bootstrap: both
      * plugins bootstrap on `plugins_loaded`, where the library-type and
-     * document registries are still empty.
+     * document registries are still empty. A step that throws is logged and
+     * the request carries on.
      *
      * @since 1.0.0
      */
     public function schedule(bool $is_fresh_install): void
     {
         add_action('init', function () use ($is_fresh_install): void {
-            $this->sync($is_fresh_install);
+            try {
+                $this->sync($is_fresh_install);
+            } catch (\Throwable $error) {
+                error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- a failed migration must be traceable.
+                    sprintf('[Elemacy] Migration failed (%s): %s: %s', $this->option_key(), get_class($error), $error->getMessage())
+                );
+            }
         }, static::SYNC_PRIORITY);
     }
 
@@ -163,6 +170,10 @@ class Migrator
                     $this->lease->assert_owned();
                 }
                 update_option($this->option_key(), $version, true);
+                if ($this->lease) {
+                    // The next step gets the full lifetime, not what is left of it.
+                    $this->lease->renew(self::LOCK_TTL);
+                }
             }
         }
     }
@@ -211,17 +222,12 @@ class Migrator
             return;
         }
 
-        try {
-            $current = $this->current_schema_version();
-            $this->run((string) $current, $target);
-        } finally {
-            $this->release_lock();
-        }
+        // Not released when a step throws: the lock then expires on its own,
+        // so the step is not retried on every request.
+        $this->run($this->current_schema_version(), $target);
+        $this->release_lock();
     }
 
-    /**
-     * @see lock_key()
-     */
     /**
      * Read after claiming the lease without another process's stale option-cache entry.
      *
