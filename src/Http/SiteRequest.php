@@ -116,17 +116,13 @@ class SiteRequest implements RequestInterface
     }
 
     /**
-     * Returns a text-sanitized input value with the given rule applied on top.
+     * Returns an input value sanitized by the given rule, or the default.
      *
      * @since 1.0.0
      */
     public function get(string $key, string $type, $default_value = null)
     {
-        $value = $this->only($key) ?? $default_value;
-
-        $value = Sanitizer::apply_rule($value, $type);
-
-        return $value;
+        return $this->input($key, $type) ?? Sanitizer::apply_rule($default_value, $type);
     }
 
     /**

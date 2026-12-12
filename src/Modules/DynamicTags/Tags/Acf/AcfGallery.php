@@ -82,13 +82,36 @@ class AcfGallery extends Data_Tag
 
         if (is_array($value) && !empty($value)) {
             foreach ($value as $image) {
-                $images[] = [
-                    'id' => $image['ID'],
-                ];
+                $id = $this->attachment_id($image);
+
+                if ($id > 0) {
+                    $images[] = ['id' => $id];
+                }
             }
         }
 
         return $images;
+    }
+
+    /**
+     * Returns the attachment ID of one gallery item, whichever return format
+     * the field uses (image array, ID or URL), or 0 when there is none.
+     *
+     * @since 1.0.0
+     *
+     * @param mixed $image
+     */
+    private function attachment_id($image): int
+    {
+        if (is_array($image)) {
+            return (int) ($image['ID'] ?? 0);
+        }
+
+        if (is_numeric($image)) {
+            return (int) $image;
+        }
+
+        return is_string($image) ? (int) attachment_url_to_postid($image) : 0;
     }
 
     /**

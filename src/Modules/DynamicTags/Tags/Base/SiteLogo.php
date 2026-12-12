@@ -64,10 +64,12 @@ class SiteLogo extends Data_Tag
     {
         $custom_logo_id = get_theme_mod('custom_logo');
 
-        if ($custom_logo_id) {
-            $url = wp_get_attachment_image_src($custom_logo_id, 'full')[0];
+        $image = $custom_logo_id ? wp_get_attachment_image_src($custom_logo_id, 'full') : false;
+
+        if ($image) {
+            $url = $image[0];
         } else {
-            $url = ELEMACY_URL . '/assets/images/logo-placeholder.png';
+            $url = ELEMACY_URL . 'assets/frontend/images/logo-placeholder.png';
         }
 
         return [

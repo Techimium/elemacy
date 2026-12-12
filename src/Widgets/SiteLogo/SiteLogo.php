@@ -645,7 +645,7 @@ class SiteLogo extends BaseWidget
         <img src="{{ logoUrl }}" class="{{ imgClass }}" />
         <# if ( linkUrl ) { #></a><# } #>
         <# if ( hasCaption && caption ) { #>
-        <figcaption class="elemacy-site-logo__caption wp-caption-text">{{{ caption }}}</figcaption>
+        <figcaption class="elemacy-site-logo__caption wp-caption-text">{{{ elementor.helpers.sanitize( caption ) }}}</figcaption>
         <# } #>
         <# if ( hasCaption ) { #></figure><# } #>
         <?php

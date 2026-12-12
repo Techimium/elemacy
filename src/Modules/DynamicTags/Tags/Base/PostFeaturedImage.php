@@ -68,10 +68,12 @@ class PostFeaturedImage extends Data_Tag
     {
         $thumbnail_id = get_post_thumbnail_id();
 
-        if ($thumbnail_id) {
+        $src = $thumbnail_id ? wp_get_attachment_image_src($thumbnail_id, 'full') : false;
+
+        if ($src) {
             $image_data = [
                 'id' => $thumbnail_id,
-                'url' => wp_get_attachment_image_src($thumbnail_id, 'full')[0],
+                'url' => $src[0],
             ];
         } else {
             $image_data = $this->get_settings('fallback');

@@ -1795,11 +1795,14 @@ msgstr ""
 msgid "The field ID \"%s\" is used more than once; only the first field keeps it."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Config/widgets.php:11
 #: src/Modules/LoopBuilder/LoopBuilder.php:52
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:39
 #: assets/admin/js/admin.js:8314
 msgid "Loop Builder"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Config/widgets.php:11
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:39
+msgid "Loop Grid"
 msgstr ""
 
 #: src/Modules/LoopBuilder/Config/widgets.php:17
@@ -2187,11 +2190,11 @@ msgid "Active"
 msgstr ""
 
 #: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:494
-msgid "Please select a template for the Loop Builder."
+msgid "Please select a template for the Loop Grid."
 msgstr ""
 
 #: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:503
-msgid "The selected data source for this Loop Builder is not available."
+msgid "The selected data source for this Loop Grid is not available."
 msgstr ""
 
 #: src/Modules/LoopBuilder/Widgets/LoopWidget.php:66

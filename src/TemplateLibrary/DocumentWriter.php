@@ -112,7 +112,7 @@ class DocumentWriter
      */
     public function update(int $id, string $group, array $post_fields, ?string $type = null, ?string $document_type = null): WP_Post
     {
-        $post = $this->owned_or_fail($id, $group);
+        $this->owned_or_fail($id, $group);
 
         if ($type !== null) {
             $this->assert_valid_type($group, $type);
@@ -124,7 +124,7 @@ class DocumentWriter
             $this->sync_type($id, $type, $document_type);
         }
 
-        return $post;
+        return $this->owned_or_fail($id, $group);
     }
 
     /**

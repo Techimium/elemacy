@@ -10,7 +10,7 @@ use Elemacy\Modules\LoopBuilder\Widgets\PostGrid\PostGrid;
 return [
     [
         'name' => 'elemacy-loop-grid',
-        'title' => __('Loop Builder', 'elemacy'),
+        'title' => __('Loop Grid', 'elemacy'),
         'icon' => 'layout-panel-top',
         'description' => __('Show posts or ACF repeater items in a grid, styled by your own loop template.', 'elemacy'),
         'class' => LoopGrid::class,

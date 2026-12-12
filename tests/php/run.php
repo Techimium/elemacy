@@ -6622,4 +6622,62 @@ require __DIR__ . '/registry-conflicts.php';
 require __DIR__ . '/condition-rules.php';
 require __DIR__ . '/inline-css-fallback.php';
 
+check('DocumentWriter::update() returns the item as saved, not as it was before', static function () {
+    $repository = new class () extends \Elemacy\TemplateLibrary\LibraryRepository {
+        public string $title = 'Before';
+
+        public function __construct()
+        {
+        }
+
+        public function find(int $id): ?WP_Post
+        {
+            return new WP_Post($id, ['post_title' => $this->title]);
+        }
+
+        public function owns(?WP_Post $post, string $group): bool
+        {
+            return true;
+        }
+
+        public function update(int $id, array $post_fields): void
+        {
+            $this->title = $post_fields['post_title'];
+        }
+    };
+    $writer = new \Elemacy\TemplateLibrary\DocumentWriter($repository, TypeRegistry::instance());
+
+    return 'After' === $writer->update(1, 'popups', ['post_title' => 'After'])->post_title;
+});
+
+check('SiteRequest::get() applies the requested rule to the raw input, not to an already flattened one', static function () {
+    $_POST['elemacy_note'] = "one\ntwo";
+
+    try {
+        $request = new \Elemacy\Http\SiteRequest();
+
+        return "one\ntwo" === $request->get('elemacy_note', \Elemacy\Http\Sanitizer::TEXTAREA)
+            && 'one two' === $request->get_string('elemacy_note')
+            && 'none' === $request->get_string('elemacy_missing', 'none');
+    } finally {
+        unset($_POST['elemacy_note']);
+    }
+});
+
+if (!function_exists('get_term_meta')) {
+    function get_term_meta($term_id, $key = '', $single = false)
+    {
+        return 5 === $term_id && 'subtitle' === $key ? 'From the term' : '';
+    }
+}
+
+check('a term field is read from term meta when ACF is inactive', static fn() => !function_exists('get_field')
+    && 'From the term' === (new \Elemacy\Integrations\Acf\AcfFieldReader())->get_field_value('subtitle', 'term_5'));
+
+$tag_results = json_decode((string) shell_exec('php ' . escapeshellarg(__DIR__ . '/acf-logo-tags.php')), true);
+check('the ACF and Site Logo tag checks ran', static fn() => is_array($tag_results) && $tag_results);
+foreach ((array) $tag_results as $tag_check => $tag_passed) {
+    check((string) $tag_check, static fn() => true === $tag_passed);
+}
+
 conclude();

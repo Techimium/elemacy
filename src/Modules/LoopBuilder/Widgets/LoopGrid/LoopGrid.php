@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
 class LoopGrid extends LoopWidget
 {
     /**
-     * Returns the Loop Builder widget's name.
+     * Returns the Loop Grid widget's name.
      *
      * @since 1.0.0
      */
@@ -34,17 +34,17 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Returns the Loop Builder widget's title.
+     * Returns the Loop Grid widget's title.
      *
      * @since 1.0.0
      */
     public function get_title()
     {
-        return esc_html__('Loop Builder', 'elemacy');
+        return esc_html__('Loop Grid', 'elemacy');
     }
 
     /**
-     * Returns the Loop Builder widget's icon.
+     * Returns the Loop Grid widget's icon.
      *
      * @since 1.0.0
      */
@@ -54,7 +54,7 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Returns the Loop Builder widget's search keywords.
+     * Returns the Loop Grid widget's search keywords.
      *
      * @since 1.0.0
      */
@@ -64,7 +64,7 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Returns the Loop Builder widget's style handles.
+     * Returns the Loop Grid widget's style handles.
      *
      * @since 1.0.0
      */
@@ -74,7 +74,7 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Returns the Loop Builder widget's script handles.
+     * Returns the Loop Grid widget's script handles.
      *
      * @since 1.0.0
      */
@@ -84,7 +84,7 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Registers the Loop Builder widget's controls.
+     * Registers the Loop Grid widget's controls.
      *
      * @since 1.0.0
      */
@@ -97,7 +97,7 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Adds the Loop Builder template, column and gap controls.
+     * Adds the Loop Grid template, column and gap controls.
      *
      * @since 1.0.0
      */
@@ -207,7 +207,7 @@ class LoopGrid extends LoopWidget
     }
 
     /**
-     * Returns the presenter that renders each Loop Builder item from a template.
+     * Returns the presenter that renders each Loop Grid item from a template.
      *
      * @since 1.0.0
      */
@@ -227,7 +227,7 @@ class LoopGrid extends LoopWidget
 
         if (empty($settings['template_id'])) {
             if (Plugin::instance()->editor->is_edit_mode()) {
-                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('Please select a template for the Loop Builder.', 'elemacy') . '</div>';
+                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('Please select a template for the Loop Grid.', 'elemacy') . '</div>';
             }
             return;
         }
@@ -236,7 +236,7 @@ class LoopGrid extends LoopWidget
 
         if (!$source) {
             if (Plugin::instance()->editor->is_edit_mode()) {
-                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('The selected data source for this Loop Builder is not available.', 'elemacy') . '</div>';
+                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('The selected data source for this Loop Grid is not available.', 'elemacy') . '</div>';
             }
             return;
         }

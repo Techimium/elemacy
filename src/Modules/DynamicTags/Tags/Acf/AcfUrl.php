@@ -76,7 +76,7 @@ class AcfUrl extends Data_Tag
      */
     public function get_value(array $options = [])
     {
-        $value = $this->read_at_loop_level(fn() => (new AcfFieldReader())->get_field_value((string) $this->get_settings('key')));
+        $value = $this->read_at_loop_level(fn() => (new AcfFieldReader())->get_url((string) $this->get_settings('key')));
 
         if (empty($value) && $this->get_settings('fallback')) {
             $value = $this->get_settings('fallback');

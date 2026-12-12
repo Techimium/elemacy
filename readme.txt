@@ -193,7 +193,7 @@ Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them 
 
 = How do I build a post grid or carousel? =
 
-Create a Loop Item in the Template Library and design one card with dynamic tags. Add Loop Builder or Loop Carousel to a page, choose that template and select a data source. Posts, Current Query, Terms and Users are included free. ACF Repeater rows require Elemacy Pro and ACF repeater support.
+Create a Loop Item in the Template Library and design one card with dynamic tags. Add Loop Grid or Loop Carousel to a page, choose that template and select a data source. Posts, Current Query, Terms and Users are included free. ACF Repeater rows require Elemacy Pro and ACF repeater support.
 
 = How do display conditions work? =
 
@@ -261,7 +261,7 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 8. Popup Display Conditions — control where a popup appears. Advanced conditions are available with Elemacy Pro.
 9. Popup Triggers — configure when a popup appears. Page-load and click triggers are included free; advanced triggers require Elemacy Pro.
 10. Elemacy Nav Menu — style a WordPress menu with pointers, submenus, and responsive dropdown settings.
-11. Loop Builder — display WordPress posts in a responsive grid using your own loop item template.
+11. Loop Grid — display WordPress posts in a responsive grid using your own loop item template.
 12. Loop Carousel — present dynamic content in a carousel with arrows, pagination, and behavior controls.
 13. Dynamic Tags — connect Elementor designs to WordPress post, site, archive, author, and ACF data.
 14. Custom CSS — add per-element styling with the selector keyword directly in the Elementor Advanced panel.
@@ -287,7 +287,7 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 * Header and Footer templates edit on their own Elementor document types, showing only the settings that apply to site chrome
 * Display Conditions: Entire Site, Singular Post Type, Post Type Archive, and Search Results for Search templates (advanced conditions, including Search Results by post type, available in Elemacy Pro); when several templates match a page, the most specific one is used
 * Popups & Floating Elements: popups, top/bottom bars, banners, and floating elements designed in Elementor, with display conditions, Page Load/Click triggers, and Frequency Cap/Logged-in Users rules
-* Loop Builder Grid widget with AJAX pagination (up to 100 items per page), query builder, and responsive columns; a "Current Query" data source lists whatever the page itself queries (archives, search, shop, blog, single pages) and paginates through the page's own URLs, with AJAX updating the address bar and history; Loop Grid also offers Load More and Infinite Scroll pagination for every data source
+* Loop Grid widget with AJAX pagination (up to 100 items per page), query builder, and responsive columns; a "Current Query" data source lists whatever the page itself queries (archives, search, shop, blog, single pages) and paginates through the page's own URLs, with AJAX updating the address bar and history; it also offers Load More and Infinite Scroll pagination for every data source
 * The Archive Title dynamic tag shows "Search Results for: term" in a Search Results template; an Archive template can be previewed as a category, tag, taxonomy term, author or month, and the term, author and Loop Item preview pickers search as you type
 * Loop Grid and Loop Carousel data sources: Posts, Current Query, taxonomy Terms and Users; nested loops with context-aware dynamic tags
 * Loop Carousel widget
