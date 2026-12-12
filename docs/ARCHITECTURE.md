@@ -52,7 +52,7 @@ The rule has no exception list in practice: `$layout_exceptions` in the check is
 
 ## Dependency rules
 
-Shared layers never import a feature module. A feature module never imports another module's classes; modules cooperate through the shared layers' contracts and the hooks in `Core\Hooks`. Only `src/Elementor/`, `src/Widgets/` and the Elementor-instantiated classes inside modules (widgets, documents, dynamic tags, controls) reference Elementor's PHP API, and inside `Modules/FormBuilder/` only its `Widgets/` and `Elementor/` folders do; `Loop`, `Conditions` and `TemplateLibrary` obtain rendering, CSS, preview and capability probes from the Elementor layer. Production source never references planning documents.
+Shared layers never import a feature module. A feature module never imports another module's classes; modules cooperate through the shared layers' contracts and the hooks in `Core\Hooks`. Pro follows the same rule: an extension never imports another extension or any Free module but the one it is named after, and Pro's code outside `Extensions/` and `Config/` imports neither. Only `src/Elementor/`, `src/Widgets/` and the Elementor-instantiated classes inside modules (widgets, documents, dynamic tags, controls) reference Elementor's PHP API, and inside `Modules/FormBuilder/` only its `Widgets/` and `Elementor/` folders do; `Loop`, `Conditions` and `TemplateLibrary` obtain rendering, CSS, preview and capability probes from the Elementor layer. Production source never references planning documents.
 
 `php tests/architecture/check.php` enforces all of this on every push. It has no allowlist: an exception is a violation.
 
@@ -86,7 +86,7 @@ The rules:
 
 `php tests/architecture/check.php` runs these numbered rules on every push, with no allowlist. The numbers are cited from code, tests and docs, so they stay stable.
 
-1. Layering: shared layers never import a module, and a module never imports another module.
+1. Layering: shared layers never import a module, and a module never imports another module. A Pro extension likewise reaches only its own area.
 2. Only `src/Elementor/`, `src/Widgets/` and Elementor-instantiated module classes touch Elementor's PHP API (Form Builder: only `Widgets/` and `Elementor/`).
 3. Production source and shipped assets never reference planning artifacts.
 4. Every persisted identifier is still declared, or a migration names its rename.

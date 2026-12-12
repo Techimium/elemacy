@@ -6313,6 +6313,55 @@ check('tests/architecture/check.php actually detects a real layering violation (
     return 1 === $exit_code && false !== strpos(implode("\n", $output), 'ZZArchitectureCheckFixture.php');
 });
 
+check('tests/architecture/check.php holds Pro to the same isolation: an extension reaches only its own area, and Pro\'s shared code reaches none', static function () {
+    $script = dirname(__DIR__) . '/architecture/check.php';
+    // A planted Pro checkout, so this runs where the real one is absent.
+    $root = sys_get_temp_dir() . '/elemacy-pro-isolation-' . getmypid();
+    $files = [
+        'src/Extensions/Popups/Imports.php' => "use ElemacyPro\\Extensions\\LoopBuilder\\ProLoopBuilder;\nuse Elemacy\\Modules\\ThemeBuilder\\ThemeBuilder;\n",
+        'src/Extensions/Popups/Qualified.php' => "new \\Elemacy\\Modules\\FormBuilder\\FormBuilder();\nclass_exists('Elemacy\\\\Modules\\\\DynamicTags\\\\DynamicTags');\n",
+        'src/Extensions/Popups/Allowed.php' => "// See Elemacy\\Modules\\CustomCss\\CustomCss.\nuse Elemacy\\Modules\\Popups\\Popups;\nuse ElemacyPro\\Extensions\\Popups\\ProPopups;\n",
+        'src/Core/Shared.php' => "use ElemacyPro\\Extensions\\Conditions\\ProConditions;\n",
+    ];
+
+    foreach ($files as $path => $body) {
+        is_dir(dirname("$root/$path")) || mkdir(dirname("$root/$path"), 0777, true);
+        file_put_contents("$root/$path", "<?php\n" . $body);
+    }
+
+    $output = [];
+    $exit_code = 0;
+
+    try {
+        exec('ELEMACY_PRO_ROOT=' . escapeshellarg($root) . ' php ' . escapeshellarg($script) . ' 2>&1', $output, $exit_code);
+    } finally {
+        foreach (array_keys($files) as $path) {
+            unlink("$root/$path");
+        }
+
+        foreach (['src/Extensions/Popups', 'src/Extensions', 'src/Core', 'src', ''] as $directory) {
+            rmdir("$root/$directory");
+        }
+    }
+
+    $report = implode("\n", $output);
+    $expected = [
+        '[Pro Popups -> ElemacyPro\Extensions\LoopBuilder]',
+        '[Pro Popups -> Elemacy\Modules\ThemeBuilder]',
+        '[Pro Popups -> Elemacy\Modules\FormBuilder]',
+        '[Pro Popups -> Elemacy\Modules\DynamicTags]',
+        '[Pro Core -> ElemacyPro\Extensions\Conditions]',
+    ];
+
+    foreach ($expected as $violation) {
+        if (false === strpos($report, $violation)) {
+            return false;
+        }
+    }
+
+    return 1 === $exit_code && false === strpos($report, 'Allowed.php:');
+});
+
 // ── Current Query: its own data source, not a Posts post type ──────────
 
 $current_query_main = static function (array $vars, array $posts = [], int $found = 0, int $pages = 0): WP_Query {

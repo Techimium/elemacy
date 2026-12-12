@@ -8,7 +8,9 @@
  *    module never imports another module's classes; modules cooperate only
  *    through the shared layers' contracts and the hooks in Core\Hooks.
  *    Config/ is the composition root's declaration of which modules exist and
- *    may name them.
+ *    may name them. Pro is held to the same when its checkout is present: an
+ *    extension reaches no other extension and no Free module but the one it
+ *    is named after, and Pro's shared code reaches neither.
  * 2. Only src/Elementor/, src/Widgets/ and the Elementor-instantiated classes
  *    inside src/Modules/ reference Elementor's own PHP namespace. In
  *    Modules/FormBuilder only Widgets/ and Elementor/ may: the forms engine
@@ -105,6 +107,51 @@ foreach ($php_files as $file_info) {
 
         if (!$may_use_elementor && preg_match('/(?<![A-Za-z\\\\])\\\\?Elementor\\\\/', $line)) {
             $violations[] = sprintf('[Elementor API outside src/Elementor, src/Widgets and the Elementor-facing module folders] %s:%d: %s', $relative_path, $number + 1, $trimmed);
+        }
+    }
+}
+
+// 1, in Pro. An extension reaches its own area only; Pro's shared code reaches
+// no extension and no module. Config/ lists the extensions, so it may.
+if ($has_pro) {
+    $pro_files = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($pro_root . 'src', FilesystemIterator::SKIP_DOTS)
+    );
+
+    foreach ($pro_files as $file_info) {
+        if ('php' !== $file_info->getExtension()) {
+            continue;
+        }
+
+        $relative_path = ltrim(str_replace($pro_root, '', $file_info->getPathname()), '/');
+        $segments = explode('/', substr($relative_path, strlen('src/')));
+
+        if ('Config' === $segments[0]) {
+            continue;
+        }
+
+        $area = 'Extensions' === $segments[0] ? ($segments[1] ?? '') : null;
+        // Comments may name any class; only code counts. Line numbers are kept.
+        $code = '';
+
+        foreach (token_get_all((string) file_get_contents($file_info->getPathname())) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                $code .= str_repeat("\n", substr_count($token[1], "\n"));
+                continue;
+            }
+
+            $code .= is_array($token) ? $token[1] : $token;
+        }
+
+        // Imports, fully qualified names and class names in strings.
+        foreach (explode("\n", $code) as $number => $line) {
+            preg_match_all('/(ElemacyPro\\\\{1,2}Extensions|Elemacy\\\\{1,2}Modules)\\\\{1,2}([A-Za-z0-9_]+)/', $line, $references, PREG_SET_ORDER);
+
+            foreach ($references as $reference) {
+                if ($reference[2] !== $area) {
+                    $violations[] = sprintf('[Pro %s -> %s] elemacy-pro/%s:%d: %s', $area ?? $segments[0], str_replace('\\\\', '\\', $reference[0]), $relative_path, $number + 1, trim($line));
+                }
+            }
         }
     }
 }
