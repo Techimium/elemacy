@@ -244,19 +244,26 @@ require_once ABSPATH . 'wp-settings.php';
         manifest.write_text(json.dumps(environment, indent=2) + "\n")
     wp("option", "update", "elemacy_integration_environment", token)
     wp("theme", "activate", "elemacy-fixture")
-    wp("plugin", "activate", "elementor", "elemacy")
+    # One command for every plugin: Elementor's activation leaves a one-time
+    # redirect that WP-CLI 3 follows on the next command, which then exits
+    # successfully without doing its work.
+    plugins_to_activate = ["elementor", "elemacy"]
     if args.acf_plugin:
-        wp("plugin", "activate", args.acf_plugin.resolve().name)
+        plugins_to_activate.append(args.acf_plugin.resolve().name)
     if args.with_pro:
-        wp("plugin", "activate", "elemacy-pro")
+        plugins_to_activate.append("elemacy-pro")
     if args.elementor_pro_plugin:
-        wp("plugin", "activate", "elementor-pro")
+        plugins_to_activate.append("elementor-pro")
+    wp("plugin", "activate", *plugins_to_activate)
+    # Consume that redirect before the checks below, so none of them is the one lost.
+    wp("transient", "delete", "elementor_activation_redirect")
+    for plugin in plugins_to_activate:
+        wp("plugin", "is-active", plugin)
     # A fresh site shows Elementor's own first-visit screens once: activation
     # sends the next admin request (within a minute) to its onboarding wizard
-    # instead of the page asked for, and the editor auto-opens its Angie guide
+    # instead of the page asked for (deleted above), and the editor auto-opens its Angie guide
     # over the panel. Neither is Elemacy's; provision a site past both, so a
     # browser test opening the editor right after setup gets the editor.
-    wp("transient", "delete", "elementor_activation_redirect")
     wp("option", "update", "elementor_angie_guide_auto_shown", "yes")
     print("ELEMACY_TEST_ENV=" + str(manifest))
     print("Disposable schema: " + database)
