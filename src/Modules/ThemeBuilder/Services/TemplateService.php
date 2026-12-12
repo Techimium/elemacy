@@ -32,25 +32,72 @@ use WP_Query;
  * per-type page template and conditions — plus its own public DTO-shaped
  * responses.
  *
- * @internal
+ * @since 1.0.0
  */
 class TemplateService
 {
+    /**
+     * Library group of theme templates.
+     *
+     * @since 1.0.0
+     */
     public const GROUP = 'theme';
 
     /**
      * Default page size when the request omits (or under/over-shoots) per_page.
      *
+     * @since 1.0.0
+     *
      * @var int
      */
     public const DEFAULT_PER_PAGE = 20;
 
+    /**
+     * Repository that stores display conditions.
+     *
+     * @since 1.0.0
+     *
+     * @var ConditionRepository
+     */
     protected ConditionRepository $conditions;
+    /**
+     * Repository for library posts and their meta.
+     *
+     * @since 1.0.0
+     *
+     * @var LibraryRepository
+     */
     protected LibraryRepository $repository;
+    /**
+     * Writes library documents and keeps their type in step.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentWriter
+     */
     protected DocumentWriter $writer;
+    /**
+     * Copies library documents.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentDuplicator
+     */
     protected DocumentDuplicator $duplicator;
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
 
+    /**
+     * Sets up the repositories and services used for theme templates.
+     *
+     * @since 1.0.0
+     */
     public function __construct(
         ConditionRepository $conditions,
         LibraryRepository $repository,
@@ -67,6 +114,8 @@ class TemplateService
 
     /**
      * A page of theme templates (TemplateDTO items) matching the filter, plus pagination totals.
+     *
+     * @since 1.0.0
      */
     public function get_all(TemplateListFilterDTO $filter_dto): PaginatedResultDTO
     {
@@ -125,6 +174,11 @@ class TemplateService
         return new PaginatedResultDTO($templates, (int) $query->found_posts, (int) $query->max_num_pages, $page, $per_page);
     }
 
+    /**
+     * Returns the theme template with this ID, or null.
+     *
+     * @since 1.0.0
+     */
     public function get(int $id)
     {
         $post = $this->repository->find($id);
@@ -136,6 +190,11 @@ class TemplateService
         return $this->create_dto($post);
     }
 
+    /**
+     * Returns the theme template with this ID, or throws when it is not found.
+     *
+     * @since 1.0.0
+     */
     public function get_or_fail(int $id): TemplateDTO
     {
         $template = $this->get($id);
@@ -147,6 +206,11 @@ class TemplateService
         return $template;
     }
 
+    /**
+     * Creates a theme template, a draft by default, and saves its conditions.
+     *
+     * @since 1.0.0
+     */
     public function create(CreateTemplateDTO $dto)
     {
         if (isset($dto->conditions)) {
@@ -175,6 +239,11 @@ class TemplateService
         return $this->create_dto(get_post($post_id));
     }
 
+    /**
+     * Updates a template's title, status, type and conditions.
+     *
+     * @since 1.0.0
+     */
     public function update(int $id, UpdateTemplateDTO $dto)
     {
         if (isset($dto->conditions)) {
@@ -211,6 +280,11 @@ class TemplateService
         return $this->create_dto(get_post($id));
     }
 
+    /**
+     * Copies a template as a draft and returns the copy.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(int $id)
     {
         $new_id = $this->duplicator->duplicate($id, self::GROUP);
@@ -225,6 +299,11 @@ class TemplateService
         return $this->create_dto(get_post($new_id));
     }
 
+    /**
+     * Permanently deletes a theme template.
+     *
+     * @since 1.0.0
+     */
     public function delete(int $id)
     {
         $this->writer->owned_or_fail($id, self::GROUP);
@@ -235,6 +314,10 @@ class TemplateService
     }
 
     /**
+     * Announces that a theme template has changed.
+     *
+     * @since 1.0.0
+     *
      * @param int                                                                                                $id
      * @param LibraryChanged::CREATED|LibraryChanged::UPDATED|LibraryChanged::DUPLICATED|LibraryChanged::DELETED $action
      */
@@ -242,11 +325,14 @@ class TemplateService
     {
         $type = (string) $this->repository->get_meta($id, MetaKeys::TEMPLATE_TYPE);
 
+        /** This action is documented in elemacy/src/Modules/Popups/Services/PopupService.php */
         do_action(Hooks::LIBRARY_CHANGED_ACTION, new LibraryChanged($id, self::GROUP, $type, $action));
     }
 
     /**
      * The library item types this service is responsible for.
+     *
+     * @since 1.0.0
      *
      * @return string[]
      */
@@ -258,6 +344,8 @@ class TemplateService
     /**
      * Elementor page template the editor (and direct preview) renders the type
      * in.
+     *
+     * @since 1.0.0
      */
     protected function page_template_for_type(string $type): string
     {
@@ -266,6 +354,11 @@ class TemplateService
             : 'elementor_header_footer';
     }
 
+    /**
+     * Builds the template data object from a post.
+     *
+     * @since 1.0.0
+     */
     protected function create_dto($post): TemplateDTO
     {
         $dto = new TemplateDTO();

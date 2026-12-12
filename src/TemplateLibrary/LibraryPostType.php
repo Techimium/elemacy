@@ -8,22 +8,42 @@ defined('ABSPATH') || exit;
  * The single CPT that backs every template-like item — theme templates,
  * popups, and anything modules add later.
  *
- * @api
+ * @since 1.0.0
  */
 class LibraryPostType
 {
+    /**
+     * Post type slug of all library items.
+     *
+     * @since 1.0.0
+     */
     public const POST_TYPE = 'elemacy_library';
 
+    /**
+     * Hooks the library post type registration into init.
+     *
+     * @since 1.0.0
+     */
     public static function register(): void
     {
         add_action('init', [static::class, 'register_post_type']);
     }
 
+    /**
+     * Registers the library post type with WordPress.
+     *
+     * @since 1.0.0
+     */
     public static function register_post_type(): void
     {
         register_post_type(static::POST_TYPE, static::get_args());
     }
 
+    /**
+     * Returns the post type arguments, with writes limited to administrators.
+     *
+     * @since 1.0.0
+     */
     protected static function get_args(): array
     {
         $labels = [

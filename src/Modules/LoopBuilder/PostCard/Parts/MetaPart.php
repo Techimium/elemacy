@@ -14,20 +14,35 @@ use WP_Post;
  * One fact about the post. Meta rows next to each other in a zone form one
  * line, so dragging rows is what orders the items.
  *
- * @internal
+ * @since 1.0.0
  */
 final class MetaPart extends AbstractPostCardPart
 {
+    /**
+     * Returns the Meta part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'meta';
     }
 
+    /**
+     * Returns the Meta part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Meta', 'elemacy');
     }
 
+    /**
+     * Returns the Meta part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -37,6 +52,11 @@ final class MetaPart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Meta part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -83,11 +103,21 @@ final class MetaPart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Returns true so adjacent meta rows share one line.
+     *
+     * @since 1.0.0
+     */
     public function groups_adjacent_rows(): bool
     {
         return true;
     }
 
+    /**
+     * Returns the separator markup placed between adjacent meta items.
+     *
+     * @since 1.0.0
+     */
     public function join(array $row): string
     {
         $separator = (string) $row['meta_separator'];
@@ -95,6 +125,11 @@ final class MetaPart extends AbstractPostCardPart
         return '' === $separator ? ' ' : '<span class="elemacy-post-card__separator" aria-hidden="true">' . esc_html($separator) . '</span>';
     }
 
+    /**
+     * Returns the row's chosen detail, such as the author, date or comment count.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         $format = (string) $row['meta_date_format'];
@@ -119,11 +154,21 @@ final class MetaPart extends AbstractPostCardPart
         }
     }
 
+    /**
+     * Returns a time element for the value, or nothing when the display text is empty.
+     *
+     * @since 1.0.0
+     */
     private function time_tag(string $machine, string $display): string
     {
         return '' === $display ? '' : '<time datetime="' . esc_attr($machine) . '">' . esc_html($display) . '</time>';
     }
 
+    /**
+     * Returns the comment count text, or nothing if the post type has no comments.
+     *
+     * @since 1.0.0
+     */
     private function comments(WP_Post $post): string
     {
         if (!post_type_supports($post->post_type, 'comments')) {
@@ -136,6 +181,11 @@ final class MetaPart extends AbstractPostCardPart
         return esc_html(sprintf(_n('%s comment', '%s comments', $count, 'elemacy'), number_format_i18n($count)));
     }
 
+    /**
+     * Returns the reading time text, or nothing for empty or password-locked posts.
+     *
+     * @since 1.0.0
+     */
     private function reading_time(WP_Post $post): string
     {
         $minutes = post_password_required($post) ? 0 : PostCardText::reading_minutes($post);

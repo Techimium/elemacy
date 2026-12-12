@@ -10,20 +10,37 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that supplies the post's featured image.
+ *
+ * @since 1.0.0
  */
 class PostFeaturedImage extends Data_Tag
 {
+    /**
+     * Returns the Featured Image tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-post-featured-image';
     }
 
+    /**
+     * Returns the panel group of the Featured Image tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the Featured Image tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [
@@ -32,11 +49,21 @@ class PostFeaturedImage extends Data_Tag
         ];
     }
 
+    /**
+     * Returns the Featured Image tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Featured Image', 'elemacy');
     }
 
+    /**
+     * Returns the featured image ID and URL, or the fallback image.
+     *
+     * @since 1.0.0
+     */
     public function get_value(array $options = [])
     {
         $thumbnail_id = get_post_thumbnail_id();
@@ -53,6 +80,11 @@ class PostFeaturedImage extends Data_Tag
         return $image_data;
     }
 
+    /**
+     * Registers the Featured Image tag's fallback image control.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(

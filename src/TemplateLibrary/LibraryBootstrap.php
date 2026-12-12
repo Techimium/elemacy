@@ -15,15 +15,24 @@ use Elemacy\TemplateLibrary\Constants\MetaKeys;
  * items' own URLs private, and keeping the library CPT out of
  * display-condition target lists.
  *
- * @internal
+ * @since 1.0.0
  */
 class LibraryBootstrap
 {
+    /**
+     * Whether the hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $hooked = false;
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -50,10 +59,17 @@ class LibraryBootstrap
      * translations too early. With every module off no type exists and the
      * library screen says so. Items of a type that is no longer registered
      * stay in the database and are simply not listed.
+     *
+     * @since 1.0.0
      */
     protected function register_types(): void
     {
         add_action('init', static function (): void {
+            /**
+             * Fires on init so that add-ons can register library item types.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::LIBRARY_TYPES_REGISTER_ACTION, TypeRegistry::instance());
         }, 20);
     }
@@ -64,6 +80,8 @@ class LibraryBootstrap
      * invalidates both, but a bare site switch only needs to reset both back
      * to empty, not delete/rebuild the persisted index of a site that never
      * actually changed.
+     *
+     * @since 1.0.0
      */
     protected function register_cache_invalidation(): void
     {
@@ -131,6 +149,8 @@ class LibraryBootstrap
      * page (status, template and all) and no theme loop can print the item.
      * No one's view of it is indexed. Rendering items inside pages, which
      * never goes through the main query, is unaffected.
+     *
+     * @since 1.0.0
      */
     protected function keep_items_private(): void
     {
@@ -156,6 +176,8 @@ class LibraryBootstrap
 
     /**
      * Library items are condition consumers, never condition targets.
+     *
+     * @since 1.0.0
      */
     protected function exclude_from_conditions(): void
     {

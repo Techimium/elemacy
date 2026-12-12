@@ -14,44 +14,96 @@ use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 use Elemacy\Widgets\BaseWidget;
 
 /**
- * @internal
+ * Search form widget with classic, minimal and full screen skins.
+ *
+ * @since 1.0.0
  */
 class Search extends BaseWidget
 {
+    /**
+     * Skin with an input and a submit button.
+     *
+     * @since 1.0.0
+     */
     private const SKIN_CLASSIC     = 'classic';
+    /**
+     * Skin with an icon beside the input and no button.
+     *
+     * @since 1.0.0
+     */
     private const SKIN_MINIMAL     = 'minimal';
+    /**
+     * Skin with a toggle that opens a full screen search overlay.
+     *
+     * @since 1.0.0
+     */
     private const SKIN_FULL_SCREEN = 'full_screen';
 
+    /**
+     * Returns the Search widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'elemacy-search';
     }
 
+    /**
+     * Returns the Search widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title(): string
     {
         return esc_html__('Search', 'elemacy');
     }
 
+    /**
+     * Returns the Search widget's icon class.
+     *
+     * @since 1.0.0
+     */
     public function get_icon(): string
     {
         return 'eicon-site-search';
     }
 
+    /**
+     * Returns the Search widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords(): array
     {
         return ['search', 'form', 'find', 'magnifier', 'lookup'];
     }
 
+    /**
+     * Returns the style handles the Search widget needs.
+     *
+     * @since 1.0.0
+     */
     public function get_style_depends(): array
     {
         return ['elemacy-search'];
     }
 
+    /**
+     * Returns the script handles the Search widget needs.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends(): array
     {
         return ['elemacy-search'];
     }
 
+    /**
+     * Registers the Search widget's content and style sections.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls(): void
     {
         $this->register_search_form_section();
@@ -63,6 +115,11 @@ class Search extends BaseWidget
         $this->register_lightbox_style_section();
     }
 
+    /**
+     * Adds the content controls of the search form.
+     *
+     * @since 1.0.0
+     */
     private function register_search_form_section(): void
     {
         $this->start_controls_section('section_search_form', [
@@ -192,6 +249,11 @@ class Search extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the search input.
+     *
+     * @since 1.0.0
+     */
     private function register_input_style_section(): void
     {
         $this->start_controls_section('section_style_input', [
@@ -298,6 +360,11 @@ class Search extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the submit button.
+     *
+     * @since 1.0.0
+     */
     private function register_button_style_section(): void
     {
         $this->start_controls_section('section_style_button', [
@@ -427,6 +494,11 @@ class Search extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the search icon.
+     *
+     * @since 1.0.0
+     */
     private function register_icon_style_section(): void
     {
         $this->start_controls_section('section_style_icon', [
@@ -509,6 +581,11 @@ class Search extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the full screen toggle.
+     *
+     * @since 1.0.0
+     */
     private function register_toggle_style_section(): void
     {
         $this->start_controls_section('section_style_toggle', [
@@ -615,6 +692,11 @@ class Search extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the full screen overlay.
+     *
+     * @since 1.0.0
+     */
     private function register_lightbox_style_section(): void
     {
         $this->start_controls_section('section_style_lightbox', [
@@ -682,6 +764,11 @@ class Search extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Renders the search form for the chosen skin.
+     *
+     * @since 1.0.0
+     */
     protected function render(): void
     {
         $settings = $this->get_settings_for_display();
@@ -767,6 +854,11 @@ class Search extends BaseWidget
         <?php
     }
 
+    /**
+     * Prints the submit button with an icon or text.
+     *
+     * @since 1.0.0
+     */
     private function render_submit_button(array $settings): void
     {
         $button_type = $settings['button_type'] ?? 'icon';
@@ -785,6 +877,11 @@ class Search extends BaseWidget
         <?php
     }
 
+    /**
+     * Prints the button that opens the full screen search.
+     *
+     * @since 1.0.0
+     */
     private function render_toggle(array $settings): void
     {
         ?>
@@ -796,6 +893,11 @@ class Search extends BaseWidget
         <?php
     }
 
+    /**
+     * Prints the chosen search icon, or Elementor's search icon by default.
+     *
+     * @since 1.0.0
+     */
     private function render_icon(array $settings): void
     {
         $icon = $settings['icon'] ?? [];
@@ -810,6 +912,11 @@ class Search extends BaseWidget
         Icons_Manager::render_icon($icon, ['aria-hidden' => 'true']);
     }
 
+    /**
+     * Prints hidden inputs that limit the search to the chosen post types.
+     *
+     * @since 1.0.0
+     */
     private function render_post_type_inputs(array $settings): void
     {
         $post_types = $settings['post_type'] ?? [];
@@ -829,6 +936,11 @@ class Search extends BaseWidget
         }
     }
 
+    /**
+     * Returns the chosen skin, falling back to classic.
+     *
+     * @since 1.0.0
+     */
     private function resolve_skin(array $settings): string
     {
         $skin = $settings['skin'] ?? self::SKIN_CLASSIC;
@@ -838,6 +950,11 @@ class Search extends BaseWidget
             : self::SKIN_CLASSIC;
     }
 
+    /**
+     * Returns the input placeholder that fits the skin.
+     *
+     * @since 1.0.0
+     */
     private function resolve_placeholder(array $settings, string $skin): string
     {
         if (self::SKIN_FULL_SCREEN === $skin) {
@@ -848,6 +965,10 @@ class Search extends BaseWidget
     }
 
     /**
+     * Returns the public post types, except attachments, as control options.
+     *
+     * @since 1.0.0
+     *
      * @return array<string, string> slug => label
      */
     private function get_public_post_type_options(): array

@@ -12,9 +12,14 @@ use Elemacy\Loop\Address\AddressStep;
  * item's address. An item without it still renders, but a loop nested inside
  * it cannot be rebuilt for a later page.
  *
- * @api
+ * @since 1.0.0
  */
 interface AddressableItemInterface
 {
+    /**
+     * Returns the step that identifies this item within its parent.
+     *
+     * @since 1.0.0
+     */
     public function get_address_step(): AddressStep;
 }

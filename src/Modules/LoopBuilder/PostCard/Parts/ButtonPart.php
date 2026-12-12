@@ -17,22 +17,42 @@ use WP_Post;
 /**
  * A link to the post, named for screen readers after the post it opens.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ButtonPart extends AbstractPostCardPart
 {
+    /**
+     * CSS selector of the card button.
+     *
+     * @since 1.0.0
+     */
     private const SELECTOR = '{{WRAPPER}} .elemacy-post-card__button';
 
+    /**
+     * Returns the Button part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'button';
     }
 
+    /**
+     * Returns the Button part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Button', 'elemacy');
     }
 
+    /**
+     * Returns the Button part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -45,6 +65,11 @@ final class ButtonPart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Button part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -84,6 +109,11 @@ final class ButtonPart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Adds the card button's style section to the widget.
+     *
+     * @since 1.0.0
+     */
     public function register_style_section(BaseWidget $widget): void
     {
         $this->open_style_section($widget);
@@ -168,6 +198,11 @@ final class ButtonPart extends AbstractPostCardPart
         $widget->end_controls_section();
     }
 
+    /**
+     * Returns the button linking to the post, or nothing when it has no text.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         $label = trim((string) $row['button_text']);
@@ -186,6 +221,11 @@ final class ButtonPart extends AbstractPostCardPart
             . '</a>';
     }
 
+    /**
+     * Returns the button icon markup, or an empty string when no icon is set.
+     *
+     * @since 1.0.0
+     */
     private function icon(array $row): string
     {
         if (!is_array($row['button_icon']) || empty($row['button_icon']['value'])) {

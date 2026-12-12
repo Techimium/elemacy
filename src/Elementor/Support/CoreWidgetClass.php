@@ -17,13 +17,21 @@ defined('ABSPATH') || exit;
  * declares the class can never lead to a fatal error.
  *
  * @since 1.0.0
- * @internal
  */
 final class CoreWidgetClass
 {
+    /**
+     * Class name prefix of Elementor's built-in widgets.
+     *
+     * @since 1.0.0
+     */
     private const PREFIX = 'Elementor\\Widget_';
 
     /**
+     * Checks whether the installed Elementor ships the widget class.
+     *
+     * @since 1.0.0
+     *
      * @param string      $class_name     A fully qualified class name, e.g. `Elementor\Widget_Accordion`.
      * @param string|null $elementor_path Elementor's directory; ELEMENTOR_PATH when null.
      */

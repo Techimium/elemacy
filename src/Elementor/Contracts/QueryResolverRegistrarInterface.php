@@ -9,13 +9,14 @@ defined('ABSPATH') || exit;
  * listeners. Adds a live-search picker kind.
  *
  * @since 1.0.0
- * @api
  */
 interface QueryResolverRegistrarInterface
 {
     /**
      * The first resolver registered for a key keeps it; a second one is
      * refused with a developer notice, never an exception.
+     *
+     * @since 1.0.0
      */
     public function register(QueryResolverInterface $resolver): void;
 }

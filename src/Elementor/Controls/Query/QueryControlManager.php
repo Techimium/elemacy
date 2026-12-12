@@ -14,19 +14,58 @@ use Elementor\Controls_Manager;
  * and the editor script that turns the base select2 view into an autocomplete
  * one.
  *
- * @internal
+ * @since 1.0.0
  */
 class QueryControlManager
 {
+    /**
+     * Name of the editor AJAX action that searches for options.
+     *
+     * @since 1.0.0
+     */
     public const AUTOCOMPLETE_ACTION = 'elemacy_query_autocomplete';
+    /**
+     * Name of the editor AJAX action that returns labels of saved values.
+     *
+     * @since 1.0.0
+     */
     public const TITLES_ACTION       = 'elemacy_query_titles';
 
+    /**
+     * Script handle of the live search control's editor script.
+     *
+     * @since 1.0.0
+     */
     public const SCRIPT_HANDLE = 'elemacy-query-control';
+    /**
+     * Plugin path of the live search control's editor script.
+     *
+     * @since 1.0.0
+     */
     public const RELATIVE_PATH = 'assets/editor/js/query-control.js';
 
+    /**
+     * Service that answers the search and label requests.
+     *
+     * @since 1.0.0
+     *
+     * @var QueryService
+     */
     protected QueryService $service;
+    /**
+     * Stores whether the control hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $registered = false;
 
+    /**
+     * Sets up the manager with the query service.
+     *
+     * @since 1.0.0
+     */
     public function __construct(QueryService $service)
     {
         $this->service = $service;
@@ -35,6 +74,8 @@ class QueryControlManager
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -49,12 +90,21 @@ class QueryControlManager
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'enqueue']);
     }
 
+    /**
+     * Registers the live search control with Elementor.
+     *
+     * @since 1.0.0
+     */
     public function register_control(Controls_Manager $controls_manager): void
     {
         $controls_manager->register(new QueryControl());
     }
 
     /**
+     * Registers the search and label actions on Elementor's editor AJAX.
+     *
+     * @since 1.0.0
+     *
      * @param \Elementor\Core\Common\Modules\Ajax\Module $ajax_manager
      */
     public function register_ajax_actions($ajax_manager): void
@@ -64,6 +114,10 @@ class QueryControlManager
     }
 
     /**
+     * Returns search results for the typed term if the user may search.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $data
      *
      * @return array{results: array<int, array{id: int|string, text: string}>}
@@ -82,6 +136,10 @@ class QueryControlManager
     }
 
     /**
+     * Returns the labels of the selected IDs if the user may use the picker.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $data
      *
      * @return array<int, string>
@@ -99,6 +157,11 @@ class QueryControlManager
         return $this->service->titles($get_titles, $ids);
     }
 
+    /**
+     * Enqueues the editor script of the live search control.
+     *
+     * @since 1.0.0
+     */
     public function enqueue(): void
     {
         $file    = Utils::get_plugin_path(self::RELATIVE_PATH);

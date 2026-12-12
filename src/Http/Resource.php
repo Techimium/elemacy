@@ -5,12 +5,26 @@ namespace Elemacy\Http;
 defined('ABSPATH') || exit;
 
 /**
- * @internal
+ * Base class that shapes a piece of data for an API response.
+ *
+ * @since 1.0.0
  */
 abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNamesAsDeclared.resourceFound -- soft-reserved only; never hard-reserved through PHP 8.x.
 {
+    /**
+     * Data being shaped by this resource.
+     *
+     * @since 1.0.0
+     *
+     * @var mixed
+     */
     protected $resource;
 
+    /**
+     * Wraps the data, turning an array into an object first.
+     *
+     * @since 1.0.0
+     */
     public function __construct($resource_data)
     {
         if (is_array($resource_data)) {
@@ -20,10 +34,17 @@ abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames
         }
     }
 
+    /**
+     * Returns the data as the array to send in the response.
+     *
+     * @since 1.0.0
+     */
     abstract public function to_array();
 
     /**
      * Create a new resource instance, or return null if the resource is null.
+     *
+     * @since 1.0.0
      *
      * @param mixed $resource_data The resource to create a new instance of.
      *
@@ -41,6 +62,8 @@ abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames
     /**
      * Converts an iterable of resources into an array of resource
      * representations.
+     *
+     * @since 1.0.0
      *
      * @param iterable $resources The iterable of resources to convert.
      *
@@ -64,6 +87,8 @@ abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames
     /**
      * Check if a property exists on the underlying resource.
      *
+     * @since 1.0.0
+     *
      * @param string $name The name of the property to check.
      *
      * @return bool True if the property exists, false otherwise.
@@ -76,6 +101,8 @@ abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames
     /**
      * Dynamically pass properties of the underlying resource to the caller.
      *
+     * @since 1.0.0
+     *
      * @param string $name The name of the property to access.
      *
      * @return mixed The value of the accessed property.
@@ -87,6 +114,8 @@ abstract class Resource // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames
 
     /**
      * Dynamically pass method calls of the underlying resource to the caller.
+     *
+     * @since 1.0.0
      *
      * @param string $method The name of the method to access.
      * @param array  $args The arguments to pass to the method.

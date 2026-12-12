@@ -7,15 +7,29 @@ defined('ABSPATH') || exit;
 use Elemacy\Core\Hooks;
 
 /**
- * @internal
+ * Supplies the default display settings of each popup type.
+ *
+ * @since 1.0.0
  */
 class DisplayDefaults
 {
+    /**
+     * Default blur of the popup overlay.
+     *
+     * @since 1.0.0
+     */
     public const DEFAULT_OVERLAY_BLUR = 0;
+    /**
+     * Largest blur the popup overlay allows.
+     *
+     * @since 1.0.0
+     */
     public const MAX_OVERLAY_BLUR     = 40;
 
     /**
      * Default DisplaySettings for a given popup type.
+     *
+     * @since 1.0.0
      *
      * @param string $type
      * @return array
@@ -143,6 +157,11 @@ class DisplayDefaults
                 break;
         }
 
+        /**
+         * Filters the default display settings of a popup type.
+         *
+         * @since 1.0.0
+         */
         return apply_filters(Hooks::POPUP_DISPLAY_SETTINGS_FILTER, $defaults, $type);
     }
 }

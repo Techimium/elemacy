@@ -15,10 +15,15 @@ use WP_Query;
  * reads one, its settings otherwise. The enclosing frame is whatever loop
  * frame is current when the query runs.
  *
- * @internal
+ * @since 1.0.0
  */
 final class LoopQueryDispatcher
 {
+    /**
+     * Asks a source for one page of items and preloads their featured images.
+     *
+     * @since 1.0.0
+     */
     public static function items(LoopDataSourceInterface $source, array $settings, int $page = 1, bool $is_preview = false): LoopResultDTO
     {
         $result = $source instanceof ContextualLoopSourceInterface
@@ -34,6 +39,8 @@ final class LoopQueryDispatcher
      * Loads the featured images of a page of posts together, so a card or
      * template that shows them costs two queries per page, not two per item.
      * WordPress does this itself only for its main loop.
+     *
+     * @since 1.0.0
      *
      * @param array $items
      */

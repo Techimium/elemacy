@@ -10,8 +10,9 @@
 6. Replace the generated listing images in `wp-assets/` if the designed ones are ready.
 7. Tag Free's merge commit `v1.0.0` and push the tag. The deploy workflow re-runs CI on it and publishes only if CI passes.
 8. Check the WordPress.org listing, install the listed plugin on a clean site and open one page of each builder.
-9. Ship the Pro archive from Pro's CI `package` artifact through Pro's updater.
-10. Archive the OpenSpec change (`/opsx:archive make-1-0-release-ready`).
+9. Tag Pro's merge commit `v1.0.0` and push the tag. Every Pro release is tagged, so that older releases can be searched before Free changes something they use (`docs/CONTRACTS.md` § Deprecation policy).
+10. Ship the Pro archive from Pro's CI `package` artifact through Pro's updater.
+11. Archive the OpenSpec change (`/opsx:archive make-1-0-release-ready`).
 
 Every step is a command. The gate is the same on a developer machine and in CI; a release that has not passed it is not a release.
 

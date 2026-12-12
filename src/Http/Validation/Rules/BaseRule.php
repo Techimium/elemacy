@@ -10,12 +10,13 @@ use Elemacy\Http\Contracts\RuleInterface;
  * Abstract base class for validation rules.
  *
  * @since 1.0.0
- * @internal
  */
 abstract class BaseRule implements RuleInterface
 {
     /**
      * Check for strict data type
+     *
+     * @since 1.0.0
      *
      * @var bool
      */
@@ -24,12 +25,16 @@ abstract class BaseRule implements RuleInterface
     /**
      * The field key being validated.
      *
+     * @since 1.0.0
+     *
      * @var string|null
      */
     protected $key;
 
     /**
      * The value to validate.
+     *
+     * @since 1.0.0
      *
      * @var mixed
      */
@@ -38,12 +43,16 @@ abstract class BaseRule implements RuleInterface
     /**
      * The value/values for specific rule.
      *
+     * @since 1.0.0
+     *
      * @var mixed
      */
     protected $rule_value;
 
     /**
      * All applied rules for validation.
+     *
+     * @since 1.0.0
      *
      * @var mixed
      */
@@ -52,12 +61,16 @@ abstract class BaseRule implements RuleInterface
     /**
      * The input data.
      *
+     * @since 1.0.0
+     *
      * @var array
      */
     protected $data;
 
     /**
      * Create a new rule instance.
+     *
+     * @since 1.0.0
      *
      * @param string|null $key   The field name.
      * @param mixed       $value The value to validate.
@@ -77,6 +90,8 @@ abstract class BaseRule implements RuleInterface
     /**
      * Set the field key.
      *
+     * @since 1.0.0
+     *
      * @param string $key
      * @return void
      */
@@ -87,6 +102,8 @@ abstract class BaseRule implements RuleInterface
 
     /**
      * Set the value to validate.
+     *
+     * @since 1.0.0
      *
      * @param mixed $value
      * @return void
@@ -99,6 +116,8 @@ abstract class BaseRule implements RuleInterface
     /**
      * Get the value.
      *
+     * @since 1.0.0
+     *
      * @return string
      */
     public function get_value()
@@ -109,6 +128,8 @@ abstract class BaseRule implements RuleInterface
     /**
      * Check if the rule is for a specific data type.
      *
+     * @since 1.0.0
+     *
      * @return bool
      */
     public function is_check_strict_data_type()
@@ -118,6 +139,8 @@ abstract class BaseRule implements RuleInterface
 
     /**
      * Determine if the value is valid.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -133,6 +156,8 @@ abstract class BaseRule implements RuleInterface
     /**
      * Ignore rule check if value is empty
      *
+     * @since 1.0.0
+     *
      * @return bool
      */
     protected function ignore_rule_check()
@@ -143,12 +168,16 @@ abstract class BaseRule implements RuleInterface
     /**
      * Validate the rule with desired value.
      *
+     * @since 1.0.0
+     *
      * @return bool
      */
     abstract public function validate_rule();
 
     /**
      * Get the error message for this rule.
+     *
+     * @since 1.0.0
      *
      * @return string
      */

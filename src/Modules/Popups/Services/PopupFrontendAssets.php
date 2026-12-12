@@ -9,15 +9,25 @@ use Elemacy\Support\Utils;
 /**
  * Registers (but does not enqueue) the popup frontend engine script/style.
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupFrontendAssets
 {
+    /**
+     * Hooks popup asset registration into front-end script loading.
+     *
+     * @since 1.0.0
+     */
     public function __construct()
     {
         add_action('wp_enqueue_scripts', [$this, 'register_assets']);
     }
 
+    /**
+     * Registers the popup engine script and popup stylesheet.
+     *
+     * @since 1.0.0
+     */
     public function register_assets(): void
     {
         wp_register_script(

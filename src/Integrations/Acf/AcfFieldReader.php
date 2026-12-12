@@ -11,10 +11,15 @@ use Elemacy\Integrations\Acf\Contracts\FieldReaderInterface;
  * ACF service, converted to an instance so callers (loop items, chiefly) can
  * receive it through their own constructor instead of a static import.
  *
- * @internal
+ * @since 1.0.0
  */
 class AcfFieldReader implements FieldReaderInterface
 {
+    /**
+     * Returns a field's value formatted by type, falling back to post meta.
+     *
+     * @since 1.0.0
+     */
     public function get_field_value(string $key, $post_id = false)
     {
         if (function_exists('get_field')) {
@@ -72,6 +77,11 @@ class AcfFieldReader implements FieldReaderInterface
         return $value;
     }
 
+    /**
+     * Returns post meta on singular pages, or term meta on term archives.
+     *
+     * @since 1.0.0
+     */
     protected function get_queried_object_meta($key, $post_id = false)
     {
         $value = '';
@@ -85,6 +95,11 @@ class AcfFieldReader implements FieldReaderInterface
         return $value;
     }
 
+    /**
+     * Returns the image field's value according to its return format.
+     *
+     * @since 1.0.0
+     */
     protected function get_image_value($field)
     {
         $value = '';
@@ -115,6 +130,11 @@ class AcfFieldReader implements FieldReaderInterface
         return $value;
     }
 
+    /**
+     * Returns the date field reformatted to its display format.
+     *
+     * @since 1.0.0
+     */
     protected function get_date_time_value($field)
     {
         $date_time = \DateTime::createFromFormat($field['return_format'], $field['value']);
@@ -128,6 +148,11 @@ class AcfFieldReader implements FieldReaderInterface
         return $value;
     }
 
+    /**
+     * Returns a link URL built from the field according to its type.
+     *
+     * @since 1.0.0
+     */
     protected function get_url_value($field)
     {
         if (empty($field)) {

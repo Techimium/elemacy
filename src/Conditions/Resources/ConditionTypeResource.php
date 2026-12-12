@@ -11,10 +11,15 @@ use Elemacy\Http\Resource;
 /**
  * Serializes a single condition (ConditionInterface) for the admin app.
  *
- * @internal
+ * @since 1.0.0
  */
 class ConditionTypeResource extends Resource
 {
+    /**
+     * Returns the condition's label, value picker settings and availability.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [

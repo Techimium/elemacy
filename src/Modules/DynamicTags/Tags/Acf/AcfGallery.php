@@ -11,37 +11,69 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that supplies the images of an ACF gallery field.
+ *
+ * @since 1.0.0
  */
 class AcfGallery extends Data_Tag
 {
     use LoopLevelControl;
 
+    /**
+     * Returns the ACF Gallery tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-acf-gallery';
     }
 
+    /**
+     * Returns the ACF Gallery tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('ACF Gallery Field', 'elemacy');
     }
 
+    /**
+     * Returns the value categories of the ACF Gallery tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::GALLERY_CATEGORY];
     }
 
+    /**
+     * Returns the panel group of the ACF Gallery tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the setting shown in the ACF Gallery tag's panel preview.
+     *
+     * @since 1.0.0
+     */
     public function get_panel_template_setting_key()
     {
         return 'key';
     }
 
+    /**
+     * Returns the image IDs of the chosen ACF gallery field.
+     *
+     * @since 1.0.0
+     */
     public function get_value(array $options = [])
     {
         $images = [];
@@ -59,6 +91,11 @@ class AcfGallery extends Data_Tag
         return $images;
     }
 
+    /**
+     * Registers the ACF Gallery tag's field name and loop level controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -76,6 +113,11 @@ class AcfGallery extends Data_Tag
         $this->register_loop_level_control();
     }
 
+    /**
+     * Returns the ACF field types listed for the ACF Gallery tag.
+     *
+     * @since 1.0.0
+     */
     public function get_supported_fields()
     {
         return [

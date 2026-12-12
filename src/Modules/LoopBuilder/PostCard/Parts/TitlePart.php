@@ -13,22 +13,42 @@ use WP_Post;
 /**
  * The post's title.
  *
- * @internal
+ * @since 1.0.0
  */
 final class TitlePart extends AbstractPostCardPart
 {
+    /**
+     * HTML tags allowed for the card title.
+     *
+     * @since 1.0.0
+     */
     private const TAGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'p', 'span'];
 
+    /**
+     * Returns the Title part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'title';
     }
 
+    /**
+     * Returns the Title part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Title', 'elemacy');
     }
 
+    /**
+     * Returns the Title part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -37,6 +57,11 @@ final class TitlePart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Title part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -64,6 +89,11 @@ final class TitlePart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Adds the title's style section, including a line limit control.
+     *
+     * @since 1.0.0
+     */
     public function register_style_section(BaseWidget $widget): void
     {
         $this->open_style_section($widget);
@@ -72,6 +102,11 @@ final class TitlePart extends AbstractPostCardPart
         $widget->end_controls_section();
     }
 
+    /**
+     * Returns the post title in the chosen tag, linked to the post if the row asks.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         $title = get_the_title($post);

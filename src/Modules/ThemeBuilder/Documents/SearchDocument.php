@@ -12,32 +12,62 @@ use Elementor\Controls_Manager;
  * the preview runs a sample search and resolves the results title and post loop
  * against it.
  *
- * @internal
+ * @since 1.0.0
  */
 class SearchDocument extends PreviewablePageBase
 {
+    /**
+     * Document setting that holds the sample search term.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_TERM = 'elemacy_preview_search_term';
 
+    /**
+     * Returns the Elementor document type of Search Results templates.
+     *
+     * @since 1.0.0
+     */
     public static function get_type()
     {
         return 'elemacy_search';
     }
 
+    /**
+     * Returns the Search Results document's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy_search';
     }
 
+    /**
+     * Returns the Search Results document's title.
+     *
+     * @since 1.0.0
+     */
     public static function get_title()
     {
         return esc_html__('Search Results', 'elemacy');
     }
 
+    /**
+     * Returns the Search Results document's plural title.
+     *
+     * @since 1.0.0
+     */
     public static function get_plural_title()
     {
         return esc_html__('Search Results', 'elemacy');
     }
 
+    /**
+     * Returns the Search Results document's properties, kept out of Elementor's library.
+     *
+     * @since 1.0.0
+     */
     public static function get_properties()
     {
         $properties = parent::get_properties();
@@ -49,6 +79,11 @@ class SearchDocument extends PreviewablePageBase
         return $properties;
     }
 
+    /**
+     * Adds the control for the sample search term.
+     *
+     * @since 1.0.0
+     */
     protected function register_preview_controls(): void
     {
         $this->add_control(
@@ -63,6 +98,11 @@ class SearchDocument extends PreviewablePageBase
         );
     }
 
+    /**
+     * Returns the query arguments for the sample search preview.
+     *
+     * @since 1.0.0
+     */
     protected function preview_query_args(): array
     {
         $term = trim((string) $this->get_settings(self::PREVIEW_TERM));

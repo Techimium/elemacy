@@ -14,10 +14,15 @@ use WP_Term;
  * to the term the current page's own query is for (a normal taxonomy archive
  * page) when there is no active loop item.
  *
- * @internal
+ * @since 1.0.0
  */
 class Taxonomy
 {
+    /**
+     * Returns the term of the current loop item, else the queried term, or null.
+     *
+     * @since 1.0.0
+     */
     public static function get_current_term(): ?WP_Term
     {
         $item = LoopContext::current();

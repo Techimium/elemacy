@@ -11,9 +11,13 @@ defined('ABSPATH') || exit;
  * already registered stays.
  *
  * @since 1.0.0
- * @api
  */
 interface RuleRegistrarInterface
 {
+    /**
+     * Adds a popup display rule to the registry and returns the registrar.
+     *
+     * @since 1.0.0
+     */
     public function register(RuleInterface $rule): self;
 }

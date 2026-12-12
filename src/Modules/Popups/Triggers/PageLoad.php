@@ -7,20 +7,37 @@ defined('ABSPATH') || exit;
 use Elemacy\Modules\Popups\DTO\TriggerDTO;
 
 /**
- * @internal
+ * Trigger that opens a popup when the page loads, after an optional delay.
+ *
+ * @since 1.0.0
  */
 class PageLoad extends BaseTrigger
 {
+    /**
+     * Returns the page load trigger's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'page_load';
     }
 
+    /**
+     * Returns the page load trigger's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return __('On Page Load', 'elemacy');
     }
 
+    /**
+     * Returns the page load trigger's settings schema.
+     *
+     * @since 1.0.0
+     */
     public function get_config_schema(): array
     {
         return [
@@ -34,6 +51,11 @@ class PageLoad extends BaseTrigger
         ];
     }
 
+    /**
+     * Returns the page load trigger's browser config with its delay.
+     *
+     * @since 1.0.0
+     */
     public function to_js_config(TriggerDTO $dto): array
     {
         $params = is_array($dto->params) ? $dto->params : [];

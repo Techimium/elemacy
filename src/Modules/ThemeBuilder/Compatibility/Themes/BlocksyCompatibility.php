@@ -9,10 +9,15 @@ use Elemacy\Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility;
  * Blocksy switches its header and footer builders off through its own
  * filters, and the template renders where they would have started.
  *
- * @internal
+ * @since 1.0.0
  */
 class BlocksyCompatibility extends HookedThemeCompatibility
 {
+    /**
+     * Returns the Blocksy hooks where the header and footer templates render.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_locations(): array
     {
         return [
@@ -27,6 +32,11 @@ class BlocksyCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Returns the Blocksy filters that turn off its header and footer builders.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_switches(): array
     {
         return [

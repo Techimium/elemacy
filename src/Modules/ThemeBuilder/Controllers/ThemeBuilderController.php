@@ -17,17 +17,36 @@ use Elemacy\Modules\ThemeBuilder\Services\TemplateService;
 use Elemacy\Modules\ThemeBuilder\Services\ThemeBuilderManager;
 
 /**
- * @internal
+ * REST controller for listing and managing Theme Builder templates.
+ *
+ * @since 1.0.0
  */
 class ThemeBuilderController
 {
+    /**
+     * Service that reads and writes theme templates.
+     *
+     * @since 1.0.0
+     *
+     * @var mixed
+     */
     protected $service;
 
+    /**
+     * Stores the template service.
+     *
+     * @since 1.0.0
+     */
     public function __construct(TemplateService $service)
     {
         $this->service = $service;
     }
 
+    /**
+     * Responds with the template types an author can create.
+     *
+     * @since 1.0.0
+     */
     public function types()
     {
         return Response::create()->json([
@@ -35,6 +54,11 @@ class ThemeBuilderController
         ]);
     }
 
+    /**
+     * Responds with a filtered, paginated list of templates.
+     *
+     * @since 1.0.0
+     */
     public function index(Request $request)
     {
         $filter_dto = TemplateListFilterDTO::from_array($request->all());
@@ -49,6 +73,11 @@ class ThemeBuilderController
         ]);
     }
 
+    /**
+     * Responds with a single template.
+     *
+     * @since 1.0.0
+     */
     public function show(Request $request, $id)
     {
         $template = $this->service->get_or_fail((int) $id);
@@ -59,6 +88,11 @@ class ThemeBuilderController
         ]);
     }
 
+    /**
+     * Creates a template from the validated request.
+     *
+     * @since 1.0.0
+     */
     public function store(CreateTemplateRequest $request)
     {
         $template = $this->service->create(CreateTemplateDTO::from_array($request->clean()));
@@ -69,6 +103,11 @@ class ThemeBuilderController
         ], Response::CREATED);
     }
 
+    /**
+     * Updates a template from the validated request.
+     *
+     * @since 1.0.0
+     */
     public function update(UpdateTemplateRequest $request, $id)
     {
         $template = $this->service->update((int) $id, UpdateTemplateDTO::from_array($request->clean()));
@@ -79,6 +118,11 @@ class ThemeBuilderController
         ]);
     }
 
+    /**
+     * Duplicates a template and responds with the copy.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(Request $request, $id)
     {
         $template = $this->service->duplicate((int) $id);
@@ -89,6 +133,11 @@ class ThemeBuilderController
         ], Response::CREATED);
     }
 
+    /**
+     * Permanently deletes a template.
+     *
+     * @since 1.0.0
+     */
     public function destroy(Request $request, $id)
     {
         $this->service->delete((int) $id);

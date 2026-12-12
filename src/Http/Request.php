@@ -14,7 +14,6 @@ use WP_REST_Request;
  * Handles REST API request data abstraction for elemacy operations.
  *
  * @since 1.0.0
- * @api
  */
 class Request implements RequestInterface
 {

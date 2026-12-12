@@ -44,13 +44,15 @@ if (!defined('ABSPATH')) {
  * endpoint applies, and the outer markup of a paginated list or a slider. Each
  * widget keeps its own panel and decides what renders its items.
  *
- * @internal
+ * @since 1.0.0
  */
 abstract class LoopWidget extends BaseWidget
 {
     /**
      * Why visitors cannot see this loop, computed only for a user who can
      * edit the owning document; null when the loop is eligible.
+     *
+     * @since 1.0.0
      *
      * @var string|null
      */
@@ -59,10 +61,19 @@ abstract class LoopWidget extends BaseWidget
     /**
      * The source's own explanation for an empty editor render, if it gave one.
      *
+     * @since 1.0.0
+     *
      * @var string|null
      */
     private ?string $editor_notice = null;
 
+    /**
+     * Cached loop templates offered in the editor panel.
+     *
+     * @since 1.0.0
+     *
+     * @var mixed
+     */
     private $loop_templates;
 
     /**
@@ -70,6 +81,8 @@ abstract class LoopWidget extends BaseWidget
      * is unbounded, and Elementor registers this widget's controls on visitor
      * pages and pagination requests too, where nobody reads the list: there it
      * is empty.
+     *
+     * @since 1.0.0
      */
     protected function get_loop_templates()
     {
@@ -89,12 +102,19 @@ abstract class LoopWidget extends BaseWidget
     /**
      * Whether the editor should say there is no Loop Item template to pick.
      * Never on a request that did not look the templates up.
+     *
+     * @since 1.0.0
      */
     protected function has_no_loop_templates(): bool
     {
         return EditorRequest::builds_panel_config() && empty($this->get_loop_templates());
     }
 
+    /**
+     * Returns the loop template titles keyed by ID for the template select.
+     *
+     * @since 1.0.0
+     */
     protected function get_elementor_templates()
     {
         $options = [
@@ -112,6 +132,8 @@ abstract class LoopWidget extends BaseWidget
      * The sources this widget offers, keyed by source key: every registered
      * one unless a widget narrows it.
      *
+     * @since 1.0.0
+     *
      * @return array<string, LoopDataSourceInterface>
      */
     protected function available_sources(): array
@@ -119,7 +141,11 @@ abstract class LoopWidget extends BaseWidget
         return LoopDataSourceRegistry::instance()->all();
     }
 
-    /** The label of the page size control on this widget. */
+    /**
+     * The label of the page size control on this widget.
+     *
+     * @since 1.0.0
+     */
     public function items_count_label(): string
     {
         return esc_html__('Posts Per Page', 'elemacy');
@@ -129,6 +155,8 @@ abstract class LoopWidget extends BaseWidget
      * The one page size control, shown for every offered source that reads
      * the shared page size. Called once per widget: Elementor drops a second
      * control of the same name.
+     *
+     * @since 1.0.0
      */
     protected function register_page_size_control(): void
     {
@@ -160,18 +188,31 @@ abstract class LoopWidget extends BaseWidget
         $this->add_control(PostsSettings::PER_PAGE, $control);
     }
 
-    /** A line under the page size control; none by default. */
+    /**
+     * A line under the page size control; none by default.
+     *
+     * @since 1.0.0
+     */
     protected function page_size_description(): string
     {
         return '';
     }
 
-    /** Where the Query section holds the page size control; a widget that places it elsewhere registers nothing here. */
+    /**
+     * Where the Query section holds the page size control; a widget that places it elsewhere registers nothing here.
+     *
+     * @since 1.0.0
+     */
     protected function register_query_page_size(): void
     {
         $this->register_page_size_control();
     }
 
+    /**
+     * Adds the query section with the data source picker and each source's controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_query_section()
     {
         $this->start_controls_section(
@@ -216,6 +257,8 @@ abstract class LoopWidget extends BaseWidget
      * Builder header/footer, popup, or loop template document Elementor has
      * switched to, not the viewed page (get_the_ID()), when this widget
      * lives in one of those.
+     *
+     * @since 1.0.0
      */
     protected function current_owner_id(): int
     {
@@ -228,6 +271,8 @@ abstract class LoopWidget extends BaseWidget
      * Applies the same public eligibility policy the AJAX endpoint enforces to
      * this widget's own classic output, so an authored template/source that
      * has since become inaccessible cannot appear there either.
+     *
+     * @since 1.0.0
      *
      * @param array                   $settings
      * @param LoopDataSourceInterface $source
@@ -265,6 +310,8 @@ abstract class LoopWidget extends BaseWidget
      * In the editor, a loop inside a Loop Item template renders inside that
      * template's preview item, as it will render nested inside real items on
      * the page — on the editor's first render and when re-rendered alone.
+     *
+     * @since 1.0.0
      */
     protected function render()
     {
@@ -295,6 +342,8 @@ abstract class LoopWidget extends BaseWidget
 
     /**
      * Prints a paginated list: its items, then its pagination.
+     *
+     * @since 1.0.0
      *
      * @param array                   $settings
      * @param LoopDataSourceInterface $source
@@ -336,7 +385,11 @@ abstract class LoopWidget extends BaseWidget
         echo '</div>'; // End elemacy-loop-builder-grid.
     }
 
-    /** Prints a slider of the items, with its arrows and dots. */
+    /**
+     * Prints a slider of the items, with its arrows and dots.
+     *
+     * @since 1.0.0
+     */
     protected function render_slider(array $settings, LoopResultDTO $result): void
     {
         echo '<div class="elemacy-loop-carousel-container">';
@@ -361,6 +414,11 @@ abstract class LoopWidget extends BaseWidget
         echo '</div>'; // End elemacy-loop-carousel-container.
     }
 
+    /**
+     * Renders each result item through the presenter, with optional wrapper markup.
+     *
+     * @since 1.0.0
+     */
     private function render_items(array $settings, LoopResultDTO $result, int $page, string $before_item = '', string $after_item = ''): void
     {
         $presenter = $this->item_presenter();
@@ -378,6 +436,8 @@ abstract class LoopWidget extends BaseWidget
      * How the frontend script presents the loop's later pages: `load_more`,
      * `infinite_scroll`, or `numbers` for any link type. Also the page this
      * render shows, which an incremental loop continues from.
+     *
+     * @since 1.0.0
      *
      * @param array $settings
      * @return string
@@ -397,6 +457,8 @@ abstract class LoopWidget extends BaseWidget
      * visitor opened (`/page/N/` on an archive, `/slug/N/` on a singular
      * page), or, for a widget that pages through its own argument, the
      * widget's `elemacy-page-<id>`, which no other widget shares.
+     *
+     * @since 1.0.0
      *
      * @param array                   $settings
      * @param LoopDataSourceInterface $source
@@ -430,6 +492,8 @@ abstract class LoopWidget extends BaseWidget
      * site's `/page/N/` URLs (an archive, blog home or search, and a
      * page-URL source everywhere).
      *
+     * @since 1.0.0
+     *
      * @param array                   $settings
      * @param LoopDataSourceInterface $source
      * @return array|null
@@ -452,6 +516,8 @@ abstract class LoopWidget extends BaseWidget
      * it fetches the clicked pagination link's own URL and swaps this loop,
      * found again in the response by this identity. Nothing here is a
      * request the server replays, so there is no signed payload.
+     *
+     * @since 1.0.0
      */
     protected function page_url_attrs(): string
     {
@@ -469,6 +535,8 @@ abstract class LoopWidget extends BaseWidget
      * placement resolver recognizes the current request. A loop with no next
      * page never makes a request, so it carries no signed context (inside a
      * repeater row that token would otherwise repeat once per row).
+     *
+     * @since 1.0.0
      *
      * @param bool $has_next_page
      */
@@ -516,6 +584,8 @@ abstract class LoopWidget extends BaseWidget
      * URL, the viewed post's own paged URL on a singular page, and the site's
      * `/page/N/` otherwise. Cosmetic (the endpoint takes it only as a URL of
      * this site), so the links it returns equal the classic render's.
+     *
+     * @since 1.0.0
      */
     private function page_base_template(): string
     {
@@ -534,7 +604,11 @@ abstract class LoopWidget extends BaseWidget
         return str_replace('999999999', '%#%', get_pagenum_link(999999999, false));
     }
 
-    /** What the script needs to read a page number out of this widget's links. */
+    /**
+     * What the script needs to read a page number out of this widget's links.
+     *
+     * @since 1.0.0
+     */
     private function page_mode_attrs(): string
     {
         if (PaginatedWidgets::uses_own_argument($this->current_owner_id(), $this->get_settings_for_display())) {
@@ -544,13 +618,25 @@ abstract class LoopWidget extends BaseWidget
         return is_singular() ? ' data-elemacy-loop-singular="1"' : '';
     }
 
-    /** What this widget renders each of its items with. */
+    /**
+     * What this widget renders each of its items with.
+     *
+     * @since 1.0.0
+     */
     abstract protected function item_presenter(): ItemPresenterInterface;
 
-    /** The widget's own markup: layout, items and pagination. */
+    /**
+     * The widget's own markup: layout, items and pagination.
+     *
+     * @since 1.0.0
+     */
     abstract protected function render_loop(): void;
 
-    /** What a render with no items shows: an editor hint, or why visitors see nothing. */
+    /**
+     * What a render with no items shows: an editor hint, or why visitors see nothing.
+     *
+     * @since 1.0.0
+     */
     protected function print_empty_notice(): void
     {
         if (Plugin::instance()->editor->is_edit_mode()) {

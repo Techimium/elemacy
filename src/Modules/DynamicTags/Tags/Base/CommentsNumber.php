@@ -10,30 +10,57 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that outputs the post's comment count as text.
+ *
+ * @since 1.0.0
  */
 class CommentsNumber extends Tag
 {
+    /**
+     * Returns the Comments Number tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-comments-number';
     }
 
+    /**
+     * Returns the Comments Number tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Comments Number', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the Comments Number tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the Comments Number tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::TEXT_CATEGORY];
     }
 
+    /**
+     * Registers the text controls for zero, one and many comments.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -76,6 +103,11 @@ class CommentsNumber extends Tag
         );
     }
 
+    /**
+     * Prints the text matching the current post's comment count.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $count = (int) get_comments_number();

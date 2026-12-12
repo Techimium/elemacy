@@ -34,13 +34,11 @@
  *    words joined by hyphens: no underscore, so one naming rule holds for
  *    every widget saved in `_elementor_data`.
  * 8. The PHP extension contract (docs/CONTRACTS.md § PHP extension
- *    contract): every Free class, interface and trait carries exactly one of
- *    `@api` and `@internal`; every interface lives in a Contracts/ folder and
- *    ends in `Interface`; no `@api` interface's signature names an
- *    `@internal` Free class; and every PHP file Pro ships (src/, its main file
- *    and uninstall.php) references only `@api` Free symbols, including a
- *    class named in a class_exists()-style string (checked when Pro's
- *    checkout sits beside this one; ELEMACY_PRO_ROOT points at another copy).
+ *    contract): every interface lives in a Contracts/ folder and ends in
+ *    `Interface`, and every Free class, interface or trait that Pro's shipped
+ *    PHP (src/, its main file and uninstall.php) names exists, including one
+ *    named in a class_exists()-style string (checked when Pro's checkout sits
+ *    beside this one; ELEMACY_PRO_ROOT points at another copy).
  * 9. One layout for Free and Pro (docs/ARCHITECTURE.md § Where files go):
  *    canonical role folders and no synonyms (Mock, Locked, views, Helpers,
  *    Utils, scripts, styles...); PascalCase folders of PHP and fixed asset
@@ -57,6 +55,10 @@
  *    builds against (src-react/contract/package.json).
  * 11. The shared loop engine names no concrete widget type: src/Loop/ reaches
  *    a widget only through what the widget's owner registers.
+ * 12. Every class, interface, trait, function, method, property, constant and
+ *    Elemacy hook in the PHP Free and Pro ship (src/, the main file and
+ *    uninstall.php) has a docblock with a summary line and `@since`
+ *    (docs/CONTRACTS.md § PHP extension contract).
  *
  * There is no allowlist; an exception is a violation.
  *
@@ -299,10 +301,11 @@ if (0 === $widget_names_seen) {
 }
 
 /**
- * Every class, interface and trait Free ships, keyed by FQN: its file, kind,
- * tier tag(s), imports, and its code with comments removed.
+ * The class, interface or trait each PHP file under $src_root declares.
  *
- * @return array<string, array{path: string, kind: string, tiers: string[], uses: array<string, string>, namespace: string, code: string}>
+ * @since 1.0.0
+ *
+ * @return array<string, array{path: string, kind: string}>
  */
 $declared_symbols = static function (string $src_root): array {
     $symbols = [];
@@ -312,102 +315,35 @@ $declared_symbols = static function (string $src_root): array {
             continue;
         }
 
-        $source = (string) file_get_contents($file_info->getPathname());
-        $doc = '';
         $code = '';
-        $declaration = null;
-
-        foreach (token_get_all($source) as $token) {
-            $id = is_array($token) ? $token[0] : null;
-            $text = is_array($token) ? $token[1] : $token;
-
-            if (T_DOC_COMMENT === $id) {
-                $doc = $text;
-                continue;
+        foreach (token_get_all((string) file_get_contents($file_info->getPathname())) as $token) {
+            if (!is_array($token) || !in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                $code .= is_array($token) ? $token[1] : $token;
             }
-            if (T_COMMENT === $id) {
-                continue;
-            }
-            if (null === $declaration && in_array($id, [T_CLASS, T_INTERFACE, T_TRAIT], true) && !preg_match('/::\s*$/', $code)) {
-                $declaration = ['kind' => strtolower($text), 'doc' => $doc];
-            } elseif (null === $declaration && !in_array($id, [T_WHITESPACE, T_FINAL, T_ABSTRACT], true)) {
-                $doc = '';
-            }
-            $code .= $text;
         }
 
-        if (null === $declaration || !preg_match('/^namespace\s+([^;]+);/m', $code, $namespace)
-            || !preg_match('/^(?:final\s+|abstract\s+)?(?:class|interface|trait)\s+(\w+)/m', $code, $name)) {
-            continue;
+        if (preg_match('/^namespace\s+([^;]+);/m', $code, $namespace)
+            && preg_match('/^(?:final\s+|abstract\s+)?(class|interface|trait)\s+(\w+)/m', $code, $name)) {
+            $symbols[$namespace[1] . '\\' . $name[2]] = ['path' => $file_info->getPathname(), 'kind' => $name[1]];
         }
-
-        $uses = [];
-        preg_match_all('/^use\s+\\\\?([\w\\\\]+)(?:\s+as\s+(\w+))?\s*;/m', $code, $imports, PREG_SET_ORDER);
-        foreach ($imports as $import) {
-            $parts = explode('\\', $import[1]);
-            $uses[$import[2] ?? end($parts)] = $import[1];
-        }
-
-        preg_match_all('/^\s*\*\s*@(api|internal)\b/m', $declaration['doc'], $tags);
-        $symbols[$namespace[1] . '\\' . $name[1]] = [
-            'path' => $file_info->getPathname(),
-            'kind' => $declaration['kind'],
-            'tiers' => $tags[1],
-            'uses' => $uses,
-            'namespace' => $namespace[1],
-            'code' => $code,
-        ];
     }
 
     return $symbols;
 };
 
-// 8. PHP extension contract (docs/CONTRACTS.md § PHP extension contract).
 $free_symbols = $declared_symbols($plugin_root . 'src');
-$is_api = static function (string $fqn) use ($free_symbols): bool {
-    return ($free_symbols[$fqn]['tiers'] ?? []) === ['api'];
-};
 
+// 8a. Interfaces live in a Contracts/ folder and end in Interface.
 foreach ($free_symbols as $fqn => $symbol) {
     $relative_path = ltrim(str_replace($plugin_root, '', $symbol['path']), '/');
-
-    // 8a. Exactly one stability tier.
-    if (1 !== count($symbol['tiers'])) {
-        $violations[] = sprintf('[stability tier] %s (%s) must carry exactly one of @api or @internal in its %s docblock', $fqn, $relative_path, $symbol['kind']);
-    }
-
-    if ('interface' !== $symbol['kind']) {
-        continue;
-    }
-
-    // 8b. Interfaces live in a Contracts/ folder and end in Interface.
-    if (false === strpos($relative_path, '/Contracts/') || !preg_match('/Interface$/', $fqn)) {
+    if ('interface' === $symbol['kind'] && (false === strpos($relative_path, '/Contracts/') || !preg_match('/Interface$/', $fqn))) {
         $violations[] = sprintf('[interface convention] %s must live in a Contracts/ folder and its name must end in Interface', $relative_path);
-    }
-
-    // 8d. A stable interface's signatures name only stable Free types.
-    if (!$is_api($fqn)) {
-        continue;
-    }
-    preg_match_all('/function\s+\w+\s*\(([^)]*)\)\s*(?::\s*\??([\w\\\\]+))?/', $symbol['code'], $signatures, PREG_SET_ORDER);
-    foreach ($signatures as $signature) {
-        $types = isset($signature[2]) ? [$signature[2]] : [];
-        preg_match_all('/(?:^|,)\s*\??([\w\\\\]+)\s+&?(?:\.\.\.)?\$/', $signature[1], $parameter_types);
-        foreach (array_merge($types, $parameter_types[1]) as $type) {
-            $head = explode('\\', ltrim($type, '\\'))[0];
-            $resolved = '\\' === $type[0]
-                ? ltrim($type, '\\')
-                : (isset($symbol['uses'][$head]) ? $symbol['uses'][$head] . substr($type, strlen($head)) : $symbol['namespace'] . '\\' . $type);
-            if (isset($free_symbols[$resolved]) && !$is_api($resolved)) {
-                $violations[] = sprintf('[contract signature] @api %s names @internal %s', $fqn, $resolved);
-            }
-        }
     }
 }
 
-// 8c. Pro references only stable Free symbols: in every PHP file it ships
-// (src/, its main file and uninstall.php), as code and as a class name inside
-// an existence check such as class_exists('Elemacy\\...').
+// 8b. Every Free symbol Pro names exists: in every PHP file it ships (src/,
+// its main file and uninstall.php), as code and as a class name inside an
+// existence check such as class_exists('Elemacy\\...').
 if ($has_pro) {
     $pro_php = array_filter([$pro_root . 'elemacy-pro.php', $pro_root . 'uninstall.php'], 'is_file');
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pro_root . 'src', FilesystemIterator::SKIP_DOTS)) as $file_info) {
@@ -431,9 +367,7 @@ if ($has_pro) {
         $unescape = static fn(string $name): string => str_replace('\\\\', '\\', $name);
 
         foreach (array_unique(array_map($unescape, array_merge($references[1], $named[2]))) as $reference) {
-            if (isset($free_symbols[$reference]) && !$is_api($reference)) {
-                $violations[] = sprintf('[Pro uses internal] elemacy-pro/%s references @internal %s', $relative_path, $reference);
-            } elseif (!isset($free_symbols[$reference])) {
+            if (!isset($free_symbols[$reference])) {
                 $violations[] = sprintf('[Pro uses unknown] elemacy-pro/%s references %s, which Free does not declare', $relative_path, $reference);
             }
         }
@@ -615,6 +549,21 @@ foreach ($loop_files as $loop_file) {
     }
 }
 
+// 12. Every declaration and Elemacy hook in shipped PHP says when it was added.
+require_once __DIR__ . '/docblocks.php';
+foreach (array_filter(['' => $plugin_root, 'elemacy-pro/' => $has_pro ? $pro_root : null]) as $label => $root) {
+    foreach (elemacy_shipped_php($root) as $shipped_file) {
+        $source = (string) file_get_contents($shipped_file);
+        $tokens = token_get_all($source);
+        foreach (elemacy_declarations($source) as $item) {
+            $problem = elemacy_docblock_problem($item['kind'], null === $item['doc'] ? null : $tokens[$item['doc']][1]);
+            if (null !== $problem) {
+                $violations[] = sprintf('[docblock] %s%s:%d %s %s %s', $label, ltrim(str_replace(rtrim($root, '/'), '', $shipped_file), '/'), $item['line'], $item['kind'], $item['name'], $problem);
+            }
+        }
+    }
+}
+
 if ($violations) {
     fwrite(STDERR, "Architecture check failed:\n\n");
 
@@ -622,9 +571,9 @@ if ($violations) {
         fwrite(STDERR, '  - ' . $violation . "\n");
     }
 
-    fwrite(STDERR, "\nMove shared code into a shared layer, reach another module through a contract or hook, go through src/Elementor for Elementor APIs, keep planning references in docs/, migrate stored values you rename, use the final public popup names, version every REST route, tag every Free symbol @api or @internal with Pro using only @api ones, put each file where docs/ARCHITECTURE.md § Where files go says, and change the admin contract version in AdminScripts.php and src-react/contract/package.json together. There is no allowlist.\n");
+    fwrite(STDERR, "\nMove shared code into a shared layer, reach another module through a contract or hook, go through src/Elementor for Elementor APIs, keep planning references in docs/, migrate stored values you rename, use the final public popup names, version every REST route, keep every Free class Pro names, put each file where docs/ARCHITECTURE.md § Where files go says, change the admin contract version in AdminScripts.php and src-react/contract/package.json together, and give every declaration and hook a docblock with a summary and @since. There is no allowlist.\n");
 
     exit(1);
 }
 
-echo "Architecture check: layering, Elementor boundary, planning-reference, persisted-identifier, retired-public-name, versioned-REST, dynamic-tag-name, widget-type-naming, PHP 7.4 syntax-floor, PHP-extension-contract, layout, admin-contract-version and loop-engine-widget rules all pass.\n";
+echo "Architecture check: layering, Elementor boundary, planning-reference, persisted-identifier, retired-public-name, versioned-REST, dynamic-tag-name, widget-type-naming, PHP 7.4 syntax-floor, PHP-extension-contract, layout, admin-contract-version, loop-engine-widget and docblock rules all pass.\n";

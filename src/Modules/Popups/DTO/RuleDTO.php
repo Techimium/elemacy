@@ -12,20 +12,42 @@ use Elemacy\Modules\Popups\Support\RuleTriggerParams;
  * A single advanced display rule attached to a popup
  * (frequency, device, schedule, etc.).
  *
- * @api
+ * @since 1.0.0
  */
 class RuleDTO extends DTO
 {
-    /** @var string */
+    /**
+     * Unique ID of this saved rule.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $id = '';
 
-    /** @var string */
+    /**
+     * Name of the rule type.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $type = '';
 
-    /** @var array */
+    /**
+     * Settings saved for the rule.
+     *
+     * @since 1.0.0
+     *
+     * @var array
+     */
     public $params = [];
 
     /**
+     * Returns the rule as an array of ID, type and params.
+     *
+     * @since 1.0.0
+     *
      * @return array{id: string, type: string, params: array}
      */
     public function to_array(): array
@@ -39,6 +61,8 @@ class RuleDTO extends DTO
 
     /**
      * Hydrate a list of rules from their stored array form.
+     *
+     * @since 1.0.0
      *
      * @param array $rules
      * @return self[]
@@ -58,6 +82,8 @@ class RuleDTO extends DTO
      * neither a RuleDTO instance nor a plain array is unsupported input and
      * must be rejected outright, not silently substituted with a blank/
      * default rule the caller never actually asked for.
+     *
+     * @since 1.0.0
      *
      * @param array $rules
      * @return self[]
@@ -84,6 +110,8 @@ class RuleDTO extends DTO
 
     /**
      * Serialize a list of rules (DTOs and/or arrays) back to plain arrays.
+     *
+     * @since 1.0.0
      *
      * @param iterable $rules
      * @return array<int, array{id: string, type: string, params: array}>

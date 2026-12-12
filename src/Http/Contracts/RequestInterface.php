@@ -8,7 +8,6 @@ defined('ABSPATH') || exit;
  * Contract for interacting with an HTTP request in a normalized way.
  *
  * @since 1.0.0
- * @api
  */
 interface RequestInterface
 {

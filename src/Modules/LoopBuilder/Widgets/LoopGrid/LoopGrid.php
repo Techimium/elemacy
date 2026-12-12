@@ -17,40 +17,77 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Elementor widget that shows loop items built from a template in a grid.
+ *
+ * @since 1.0.0
  */
 class LoopGrid extends LoopWidget
 {
+    /**
+     * Returns the Loop Builder widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-loop-grid';
     }
 
+    /**
+     * Returns the Loop Builder widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Loop Builder', 'elemacy');
     }
 
+    /**
+     * Returns the Loop Builder widget's icon.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-loop-builder';
     }
 
+    /**
+     * Returns the Loop Builder widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['loop', 'builder', 'grid', 'post', 'custom post type', 'dynamic'];
     }
 
+    /**
+     * Returns the Loop Builder widget's style handles.
+     *
+     * @since 1.0.0
+     */
     public function get_style_depends()
     {
         return ['elemacy-loop-grid'];
     }
 
+    /**
+     * Returns the Loop Builder widget's script handles.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends()
     {
         return ['elemacy-loop-grid', 'elemacy-loop-incremental'];
     }
 
+    /**
+     * Registers the Loop Builder widget's controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->register_layout_section();
@@ -59,6 +96,11 @@ class LoopGrid extends LoopWidget
         PaginationStyleSection::register($this);
     }
 
+    /**
+     * Adds the Loop Builder template, column and gap controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_layout_section()
     {
         $this->start_controls_section(
@@ -164,11 +206,21 @@ class LoopGrid extends LoopWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Returns the presenter that renders each Loop Builder item from a template.
+     *
+     * @since 1.0.0
+     */
     protected function item_presenter(): ItemPresenterInterface
     {
         return Container::instance()->singleton(TemplateItemPresenter::class);
     }
 
+    /**
+     * Renders the paginated grid, or an editor warning if template or source is missing.
+     *
+     * @since 1.0.0
+     */
     protected function render_loop(): void
     {
         $settings = $this->get_settings_for_display();

@@ -14,12 +14,14 @@ use Elementor\Core\DynamicTags\Base_Tag;
  * src/Modules/DynamicTags/Config/tags.php, then fires
  * Hooks::DYNAMIC_TAGS_REGISTER_ACTION so add-ons can register their own.
  *
- * @internal
+ * @since 1.0.0
  */
 class TagManager
 {
     /**
      * Attaches this class's WordPress hooks.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -27,6 +29,10 @@ class TagManager
     }
 
     /**
+     * Registers the tag groups and tags, skipping groups whose requirement is missing.
+     *
+     * @since 1.0.0
+     *
      * @param \Elementor\Core\DynamicTags\Manager $tags_manager
      */
     public function register_tags($tags_manager): void
@@ -43,6 +49,11 @@ class TagManager
             }
         }
 
+        /**
+         * Fires after the built-in dynamic tags are registered, so add-ons can add theirs.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::DYNAMIC_TAGS_REGISTER_ACTION, $tags_manager);
     }
 }

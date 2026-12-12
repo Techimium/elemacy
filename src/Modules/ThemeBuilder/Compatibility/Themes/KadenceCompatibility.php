@@ -9,10 +9,15 @@ use Elemacy\Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility;
  * Kadence prints its whole header (desktop and mobile rows) from
  * `kadence_header` and its whole footer from `kadence_footer`.
  *
- * @internal
+ * @since 1.0.0
  */
 class KadenceCompatibility extends HookedThemeCompatibility
 {
+    /**
+     * Returns the Kadence hooks where the header and footer templates render.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_locations(): array
     {
         return [
@@ -21,6 +26,11 @@ class KadenceCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Returns the Kadence hooks whose theme callbacks make up the header and footer.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_hooks(): array
     {
         return [

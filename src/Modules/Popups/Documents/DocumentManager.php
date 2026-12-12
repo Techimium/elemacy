@@ -7,12 +7,14 @@ defined('ABSPATH') || exit;
 /**
  * Registers the popup Elementor document type.
  *
- * @internal
+ * @since 1.0.0
  */
 class DocumentManager
 {
     /**
      * Hook the document registration into Elementor.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -20,6 +22,10 @@ class DocumentManager
     }
 
     /**
+     * Registers the popup document type with Elementor.
+     *
+     * @since 1.0.0
+     *
      * @param \Elementor\Core\Documents_Manager $documents_manager
      */
     public function register_document_type($documents_manager): void

@@ -11,9 +11,13 @@ use Elemacy\Core\Module;
  * they can add a feature module, keyed by its slug.
  *
  * @since 1.0.0
- * @api
  */
 interface ModuleRegistrarInterface
 {
+    /**
+     * Adds the module so it can be loaded if it is active.
+     *
+     * @since 1.0.0
+     */
     public function register(Module $module): void;
 }

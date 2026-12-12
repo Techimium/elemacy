@@ -12,9 +12,13 @@ use Elemacy\TemplateLibrary\TypeDefinition;
  * developer notice, never an exception: the type already registered stays.
  *
  * @since 1.0.0
- * @api
  */
 interface LibraryTypeRegistrarInterface
 {
+    /**
+     * Adds a library item type, ignoring a name that is already taken.
+     *
+     * @since 1.0.0
+     */
     public function register(TypeDefinition $definition): self;
 }

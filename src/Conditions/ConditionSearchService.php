@@ -9,13 +9,22 @@ use Elemacy\Core\Constants\PostStatus;
 /**
  * Runs the lookups behind a condition's `search` value input.
  *
- * @internal
+ * @since 1.0.0
  */
 class ConditionSearchService
 {
+    /**
+     * Maximum number of results a lookup returns.
+     *
+     * @since 1.0.0
+     */
     protected const LIMIT = 20;
 
     /**
+     * Returns the posts, terms or users that match the search or the saved IDs.
+     *
+     * @since 1.0.0
+     *
      * @param array  $config   The condition's search config (entity + scope).
      * @param string $query    Free-text query typed in the combobox.
      * @param int[]  $includes Specific IDs to resolve (used to hydrate saved values).
@@ -47,6 +56,8 @@ class ConditionSearchService
      * exists is still returned, marked unavailable, so the editor shows it
      * for repair instead of waiting on a label that never comes.
      *
+     * @since 1.0.0
+     *
      * @param array<int, array{value: string, label: string}> $found
      * @param int[]                                           $includes
      * @return array<int, array{value: string, label: string, unavailable?: bool}>
@@ -70,6 +81,10 @@ class ConditionSearchService
     }
 
     /**
+     * Returns post options that match the search text or the given IDs.
+     *
+     * @since 1.0.0
+     *
      * @return array<int, array{value: string, label: string}>
      */
     protected function search_posts(array $config, string $query, array $includes): array
@@ -105,6 +120,10 @@ class ConditionSearchService
     }
 
     /**
+     * Returns term options of one taxonomy that match the search or the given IDs.
+     *
+     * @since 1.0.0
+     *
      * @return array<int, array{value: string, label: string}>
      */
     protected function search_terms(array $config, string $query, array $includes): array
@@ -146,6 +165,10 @@ class ConditionSearchService
     }
 
     /**
+     * Returns user options that match the search text or the given IDs.
+     *
+     * @since 1.0.0
+     *
      * @return array<int, array{value: string, label: string}>
      */
     protected function search_users(string $query, array $includes): array

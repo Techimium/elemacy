@@ -11,13 +11,22 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeChromeInterface;
  * Storefront prints its header on `storefront_header` and its footer on
  * `storefront_footer`; the template renders just outside each.
  *
- * @internal
+ * @since 1.0.0
  */
 class StorefrontCompatibility extends HookedThemeCompatibility
 {
-    /** Storefront's chrome sits below this; its handheld footer bar (priority 999) is a separate mobile control and is kept. */
+    /**
+     * Storefront's chrome sits below this; its handheld footer bar (priority 999) is a separate mobile control and is kept.
+     *
+     * @since 1.0.0
+     */
     private const CHROME_MAX_PRIORITY = 199;
 
+    /**
+     * Returns the Storefront hooks where the header and footer templates render.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_locations(): array
     {
         return [
@@ -32,6 +41,11 @@ class StorefrontCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Returns the Storefront hooks to clean, with the highest priority to remove.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_hooks(): array
     {
         return [
@@ -40,6 +54,11 @@ class StorefrontCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Registers the adapter and hides Storefront's empty header and footer shells.
+     *
+     * @since 1.0.0
+     */
     public function register(ThemeChromeInterface $manager): void
     {
         parent::register($manager);

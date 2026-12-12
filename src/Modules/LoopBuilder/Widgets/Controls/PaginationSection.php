@@ -12,10 +12,15 @@ use Elementor\Controls_Manager;
  * Content > Pagination: the setting names PaginationRenderer and the public
  * policy read, shared by every paginated list widget.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PaginationSection
 {
+    /**
+     * Adds the pagination content controls to the widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(BaseWidget $widget): void
     {
         $widget->start_controls_section(

@@ -224,7 +224,7 @@ Authors, themes and extensions use these on the page. They are permanent: from 1
 - **`window.elemacyPopups`** (the API): `open(id)`, `close(id)`, `closeAll()`, `destroy(id)`, `registerTrigger(type, handler)` and `registerRule(type, handler)`. Every function taking an id accepts a number or its string form. A trigger handler is `fn(id, params, api)`: `api.open()` opens the popup automatically (once per page view) and `api.onCleanup(fn)` registers what to release once the trigger can no longer fire. A rule handler is `fn(rule, config, store)` and returns `false` to block.
 - **`window.elemacyPopupsExtensions`**: an array to `push` a function onto, before or after the popup runtime loads; each is called once with `window.elemacyPopups`. This is how Pro registers, so it works under any script order. A popup's automatic and click triggers start only once every trigger and rule type it uses has a handler.
 - **Config**: `window.elemacyPopupsConfig` (`popups`, `storage_prefix`, `i18n`, and `debug` when `WP_DEBUG` is on, which makes the runtime name in the console a popup waiting for a missing handler). Pro adds `window.elemacyPopupsAnalyticsConfig` (`rest_url`) and `window.elemacyPopupsVisitCounts` (`pageViews`, `sessions`). Every global starts with `elemacy` in lower camel case, a global that only carries server data ends in `Config`, and no two differ only by letter case. The Elementor subtree helper is `window.elemacyElementorLifecycle`.
-- **Browser storage**: every key starts with the site prefix `elemacy_{blog}_` (`{blog}` is the site id, so sites of one network sharing a browser origin never share counts; Free passes it to the browser as `storage_prefix`). `localStorage[elemacy_{blog}_popup_{id}]` (`shown_count`, `last_shown_at`) and `sessionStorage[elemacy_{blog}_popup_{id}]` hold frequency; Pro's `elemacy_{blog}_pageviews`, `elemacy_{blog}_sessions` and `sessionStorage[elemacy_{blog}_session_counted]` hold visit counts. `StorageKeys` is `@api` for Pro.
+- **Browser storage**: every key starts with the site prefix `elemacy_{blog}_` (`{blog}` is the site id, so sites of one network sharing a browser origin never share counts; Free passes it to the browser as `storage_prefix`). `localStorage[elemacy_{blog}_popup_{id}]` (`shown_count`, `last_shown_at`) and `sessionStorage[elemacy_{blog}_popup_{id}]` hold frequency; Pro's `elemacy_{blog}_pageviews`, `elemacy_{blog}_sessions` and `sessionStorage[elemacy_{blog}_session_counted]` hold visit counts. Pro uses `StorageKeys`.
 - **Root markup**: `[data-elemacy-popup-id]` roots with the classes `elemacy-popup`, `elemacy-popup--{type}`, `is-open`, and the box and scroll elements `elemacy-popup__box`, `elemacy-popup__scroll`, plus `elemacy-popup__close`. A top bar that shows as soon as the page loads is printed already open (`data-elemacy-prerendered`); one printed late because the theme never calls `wp_body_open` carries `data-elemacy-relocate="top"`.
 
 Condition identifiers come from `src/Conditions/*/get_name()` and Pro's matching implementations: `general/entire_site`, `general/front_page`, `general/not_found`, `general/blog`, `singular/post_type`, `singular/by_author`, `singular/specific_post`, `singular/child_of`, `archive/post_type`, `archive/date`, `archive/author`, `search/all`, `search/post_type`, plus `singular/in_tax/{taxonomy}` and `archive/tax/{taxonomy}` for registered taxonomies. `tests/architecture/persisted-identifiers.php` guards each one. Each display check has exactly one identifier: every archive is `archive/post_type` with no value, every search results page is `search/all`, and `singular/specific_post` always names a post (`BaseCondition::requires_value()`). Preserve the full path when a predicate moves or is unavailable; do not replace an unknown condition with an empty list.
@@ -265,7 +265,7 @@ Rendered markup holds nothing that expires or differs per visitor: no nonce, no 
 
 ### PHP extension points
 
-Register field types, actions and form sources on the three `FORM_*_REGISTER_ACTION` hooks (§ Public hook inventory); each receives its registrar interface (§ PHP extension contract), and a key that is already registered is refused with a `_doing_it_wrong` notice. The `@api` interfaces are `Modules\FormBuilder\Contracts\FieldTypeInterface`, `FormActionInterface` and `FormSourceInterface`. Extend `Modules\FormBuilder\Fields\AbstractFieldType` or `AbstractChoiceFieldType` rather than implementing the field interface directly, so later optional methods arrive with defaults. Settings are described with `Modules\FormBuilder\Settings\Setting` (kinds `text`, `textarea`, `number`, `switcher`, `select`), which the widget turns into Elementor controls. An action receives a `Submission` (the `FormDefinition`, values by field ID, and `SubmissionMeta`: page URL, verified user ID or 0, time) and returns an `ActionResult`. It never reads the request and never uses `get_current_user_id()`.
+Register field types, actions and form sources on the three `FORM_*_REGISTER_ACTION` hooks (§ Public hook inventory); each receives its registrar interface (§ PHP extension contract), and a key that is already registered is refused with a `_doing_it_wrong` notice. The interfaces are `Modules\FormBuilder\Contracts\FieldTypeInterface`, `FormActionInterface` and `FormSourceInterface`. Extend `Modules\FormBuilder\Fields\AbstractFieldType` or `AbstractChoiceFieldType` rather than implementing the field interface directly, so later optional methods arrive with defaults. Settings are described with `Modules\FormBuilder\Settings\Setting` (kinds `text`, `textarea`, `number`, `switcher`, `select`), which the widget turns into Elementor controls. An action receives a `Submission` (the `FormDefinition`, values by field ID, and `SubmissionMeta`: page URL, verified user ID or 0, time) and returns an `ActionResult`. It never reads the request and never uses `get_current_user_id()`.
 
 ### Browser runtime
 
@@ -300,23 +300,9 @@ Both actions serve guests and authenticated users, and each handler applies its 
 
 ## PHP extension contract
 
-What Pro and third-party add-ons may build on. Every class, interface and trait in Free's `src/` carries exactly one tier in its docblock: **`@api`** (stable: changed only through the evolution policy below) or **`@internal`** (may change in any release, including a patch). An add-on uses `@api` symbols only. `tests/architecture/check.php` (rule 8) fails when a symbol has no tier or two, when an interface breaks the naming convention, when an `@api` interface's signature names an `@internal` class, and when Pro's source references an `@internal` Free symbol.
+What Pro and third-party add-ons may build on: the hooks in § Public hook inventory, the registration and service contracts below, and the admin and browser entry points. These, and any other Free class, method or function that a released Pro uses, follow the deprecation policy. Everything else may change in any release.
 
-### Stable surface
-
-Everything not listed here is `@internal`. Paths are relative to `Elemacy\`.
-
-- **Core:** `Core\Admin\DTO\SubMenuDTO`, `Core\Constants\PostStatus`, `Core\Contracts\AdminMenuRegistrarInterface`, `Core\Contracts\ContainerInterface`, `Core\Contracts\ModuleRegistrarInterface`, `Core\Contracts\ModuleStatusInterface`, `Core\Contracts\ProviderRegistrarInterface`, `Core\Contracts\ServiceProviderInterface`, `Core\Hooks`, `Core\Migrator`, `Core\Module`
-- **Conditions:** `Conditions\BaseCondition`, `Conditions\Contracts\ConditionInterface`, `Conditions\Contracts\ConditionRegistrarInterface`, `Conditions\DTO\ConditionRuleDTO`, `Conditions\Specificity`, `Conditions\Support\Taxonomies`
-- **Loop:** `Loop\Access\PublicLoopLimits`, `Loop\Address\AddressStep`, `Loop\Contracts\AddressStepResolverInterface`, `Loop\Contracts\AddressStepResolverRegistrarInterface`, `Loop\Contracts\AddressableItemInterface`, `Loop\Contracts\ContextualLoopSourceInterface`, `Loop\Contracts\LoopDataSourceInterface`, `Loop\Contracts\LoopDataSourceRegistrarInterface`, `Loop\Contracts\LoopItemInterface`, `Loop\Contracts\NativePostItemInterface`, `Loop\Contracts\NativeTermItemInterface`, `Loop\Contracts\NativeUserItemInterface`, `Loop\Contracts\NestedItemInterface`, `Loop\Contracts\PageUrlPaginatedSourceInterface`, `Loop\Contracts\PlacementResolverInterface`, `Loop\Contracts\PlacementResolverRegistrarInterface`, `Loop\Contracts\PublicLoopSourcePolicyInterface`, `Loop\DTO\LoopResultDTO`, `Loop\LoopContext`, `Loop\LoopQuery`, `Loop\Placement\HostFacts`, `Loop\Support\LoopItemIdentity`, `Loop\Support\LoopLimits`
-- **Integrations:** `Integrations\Acf\AcfRepeaterResolver`, `Integrations\Acf\Contracts\AcfRowCursorInterface`, `Integrations\Acf\Contracts\FieldReaderInterface`
-- **Modules\Popups:** `Modules\Popups\Contracts\PopupEligibilityInterface`, `Modules\Popups\Contracts\PopupRepositoryInterface`, `Modules\Popups\Contracts\RuleInterface`, `Modules\Popups\Contracts\RuleRegistrarInterface`, `Modules\Popups\Contracts\TriggerInterface`, `Modules\Popups\Contracts\TriggerRegistrarInterface`, `Modules\Popups\DTO\PopupDTO`, `Modules\Popups\DTO\RuleDTO`, `Modules\Popups\DTO\TriggerDTO`, `Modules\Popups\Rules\BaseRule`, `Modules\Popups\Support\PopupChoices`, `Modules\Popups\Support\StorageKeys`, `Modules\Popups\Triggers\BaseTrigger`
-- **Modules\ThemeBuilder:** `Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility`, `Modules\ThemeBuilder\Contracts\ThemeChromeInterface`, `Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface`, `Modules\ThemeBuilder\Contracts\ThemeCompatibilityRegistrarInterface`, `Modules\ThemeBuilder\Contracts\ThemeLocationRegistrarInterface`
-- **TemplateLibrary:** `TemplateLibrary\Contracts\LibraryTypeRegistrarInterface`, `TemplateLibrary\LibraryPostType`, `TemplateLibrary\TypeDefinition`
-- **Elementor:** `Elementor\Contracts\PreviewContextProviderInterface`, `Elementor\Contracts\QueryResolverInterface`, `Elementor\Contracts\QueryResolverRegistrarInterface`, `Elementor\Contracts\TemplateAssetsRegistrarInterface`, `Elementor\Documents\PreviewablePageBase`, `Elementor\Support\EditorRequest` (whether Elementor is building editor configuration, used to build editor-only choice lists), `Widgets\BaseWidget`
-- **Forms:** `Modules\FormBuilder\Contracts\FieldTypeInterface`, `Modules\FormBuilder\Contracts\FieldTypeRegistrarInterface`, `Modules\FormBuilder\Contracts\FormActionInterface`, `Modules\FormBuilder\Contracts\FormActionRegistrarInterface`, `Modules\FormBuilder\Contracts\FormSourceInterface`, `Modules\FormBuilder\Contracts\FormSourceRegistrarInterface`, `Modules\FormBuilder\Definition\Field`, `Modules\FormBuilder\Definition\FormDefinition`, `Modules\FormBuilder\Fields\AbstractChoiceFieldType`, `Modules\FormBuilder\Fields\AbstractFieldType`, `Modules\FormBuilder\Rendering\RenderContext`, `Modules\FormBuilder\Settings\Setting`, `Modules\FormBuilder\Submission\ActionResult`, `Modules\FormBuilder\Submission\FieldResult`, `Modules\FormBuilder\Submission\Submission`, `Modules\FormBuilder\Submission\SubmissionMeta`
-- **Support:** `Support\ConfigList`, `Support\PostTypes`
-- **Http:** `Http\Route`, `Http\Request`, `Http\Response`, `Http\Contracts\MiddlewareInterface`, `Http\Contracts\RequestInterface`, `Http\Contracts\ResponseInterface`, `Http\Middlewares\AdminMiddleware`, `Http\Middlewares\AuthMiddleware`, `Http\Exceptions\HttpException`, `Http\Exceptions\NotFoundException`, `Http\Exceptions\ValidationException`, `Http\DTO\DTO` (the base of the stable DTOs above), `Http\DTO\QueryResultDTO` (named by `QueryResolverInterface`). This is what Pro's shipped source uses plus what those symbols' public signatures expose. The rest of `Http` (the AJAX router, the site request and response, resources, the sanitizer, the validator and its rules, the other exceptions and DTOs, the exception handler) is `@internal`: Free's own controllers use it and it may change in any release. A request subclass's rule strings are Free's own; an add-on validates in its controller and throws `ValidationException`.
+`tests/architecture/check.php` (rule 8) fails when an interface breaks the naming convention, and when Pro's source names a Free class, interface or trait that Free does not declare. It reads only the Pro checkout beside Free, so before changing anything older Pro releases may use, search them too (§ Deprecation policy).
 
 ### Reaching Free's services
 
@@ -347,15 +333,52 @@ An add-on never constructs a Free service, never calls `Core\Container::instance
 
 ### Data migrations
 
-`Core\Migrator` is `@api` so an add-on can keep its own schema stream, as Pro does (`P/src/Core/Migrator.php`). Its extension points are exactly two protected methods: `migrations()` (the map of schema version to callback) and `option_key()` (the option the add-on's own marker is stored in, autoloaded). An add-on calls `schedule($is_fresh_install)` from its bootstrap and may read `latest_version()`. Everything else in the class (the lock, the lease, how the stored marker is read, `run()` and `sync()` themselves) is internal and is never overridden.
+An add-on can extend `Core\Migrator` to keep its own schema stream, as Pro does (`P/src/Core/Migrator.php`). Its extension points are exactly two protected methods: `migrations()` (the map of schema version to callback) and `option_key()` (the option the add-on's own marker is stored in, autoloaded). An add-on calls `schedule($is_fresh_install)` from its bootstrap and may read `latest_version()`. Everything else in the class (the lock, the lease, how the stored marker is read, `run()` and `sync()` themselves) is internal and is never overridden.
 
 ### Naming
 
-Every interface lives in its area's `Contracts/` folder and its name ends in `Interface`. A service contract describes one role, holds only the methods add-ons call, and names only scalars, arrays and `@api` types in its signatures. There are no alias paths: the 1.0 names are the only names.
+Every interface lives in its area's `Contracts/` folder and its name ends in `Interface`. A service contract describes one role, holds only the methods add-ons call, and names only scalars, arrays, data objects and other contracts in its signatures. There are no alias paths: the 1.0 names are the only names.
 
-### Evolution policy
+### Deprecation policy
 
-A released `@api` interface is never edited. A changed contract ships as a new interface (`PopupRepositoryV2Interface`, say) while the old one stays bound, through an adapter over the new implementation if needed, for at least two later major versions, with its deprecation noted here. An `@api` class or method is removed only after the same window. An add-on detects a newer contract with `interface_exists()` and turns off only the feature that needs it when it is missing. Pro also declares the oldest Free it runs on (`ELEMACY_PRO_REQUIRES_FREE` in `P/elemacy-pro.php`).
+After a release, a documented hook, a registration or service contract, or anything a released Pro uses is never removed, renamed or incompatibly changed in place. To retire one:
+
+1. Add the replacement next to it.
+2. Mark the old one `@deprecated X.Y.Z Use Y instead.` and report its use with WordPress's own function: `_deprecated_function()`, `_deprecated_argument()`, `apply_filters_deprecated()` or `do_action_deprecated()`. The old form keeps working, usually by calling the new one.
+3. Keep it for at least 12 months after the deprecating release, then remove it.
+
+A removal never causes a fatal error on a site running an older Pro. Users with an expired licence keep their old Pro while Free keeps updating, so if a released Pro still calls the item, either keep it or, in the same release, stop loading that Pro version and tell the administrator.
+
+No method is ever added to an interface an add-on implements: existing implementations would fatal. A changed contract ships as a new interface (`PopupRepositoryV2Interface`, say) while the old one stays bound and is deprecated as above.
+
+A Pro feature that needs something newer in Free checks `ELEMACY_VERSION`, not `class_exists()`, because the class may already exist with a different shape, and turns off only that feature. Pro also declares the oldest Free it runs on (`ELEMACY_PRO_REQUIRES_FREE` in `P/elemacy-pro.php`).
+
+**Before changing a class or method,** search every released Pro, once per class name and once per method name (every Pro release is tagged):
+
+```bash
+# in elemacy-pro
+git grep -n "NameToChange" $(git tag) -- src elemacy-pro.php
+```
+
+### Docblocks
+
+Every class, interface, trait, function, method, property, constant and hook in shipped PHP, private ones included, has a docblock (`tests/architecture/check.php` rule 12):
+
+```php
+/**
+ * Returns the popups that match this request.
+ *
+ * @since 1.0.0
+ * @deprecated 1.4.0 Use resolve_matching() instead.
+ *
+ * @return PopupDTO[]
+ */
+```
+
+- `@since` is the version that added it. A later change of signature or behaviour adds another `@since` line that says what changed.
+- `@deprecated` is added only when the item is retired.
+- `@param`, `@return` and `@var` are written where they say more than the declared types; every property has `@var`.
+- A hook is documented where it is fired. A second place that fires it says `/** This filter is documented in <file> */` (or `action`).
 
 ### Admin and browser entry points
 

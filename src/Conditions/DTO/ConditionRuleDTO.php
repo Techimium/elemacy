@@ -10,26 +10,52 @@ use Elemacy\Http\Exceptions\ValidationException;
 /**
  * A single display-condition rule attached to a template.
  *
- * @api
+ * @since 1.0.0
  */
 class ConditionRuleDTO extends DTO
 {
-    /** @var string */
+    /**
+     * Stores the unique ID of the rule.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $id = '';
 
-    /** @var string */
+    /**
+     * Stores the identifier of the condition the rule uses.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $type = '';
 
-    /** @var string include|exclude */
+    /**
+     * Stores whether the rule includes or excludes the matched requests.
+     *
+     * @since 1.0.0
+     *
+     * @var string include|exclude
+     */
     public $operator = 'include';
 
-    /** @var string */
+    /**
+     * Stores the value that narrows the condition, or an empty string.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $value = '';
 
     /**
      * Inputs a condition needs beyond `value`, by name. Kept exactly as
      * stored, including names this release does not know, so re-saving a
      * rule never drops what a newer release wrote.
+     *
+     * @since 1.0.0
      *
      * @var array<string, mixed>
      */
@@ -38,6 +64,8 @@ class ConditionRuleDTO extends DTO
     /**
      * A parameter set is a name-keyed record. Anything else (a list, a scalar)
      * is read as no parameters, as the admin's schema accepts only a record.
+     *
+     * @since 1.0.0
      *
      * @param array $data
      * @return static
@@ -53,11 +81,21 @@ class ConditionRuleDTO extends DTO
         return $rule;
     }
 
+    /**
+     * Checks whether the rule excludes the requests it matches.
+     *
+     * @since 1.0.0
+     */
     public function is_exclude(): bool
     {
         return $this->operator === 'exclude';
     }
 
+    /**
+     * Checks whether the rule includes the requests it matches.
+     *
+     * @since 1.0.0
+     */
     public function is_include(): bool
     {
         return $this->operator === 'include';
@@ -66,6 +104,8 @@ class ConditionRuleDTO extends DTO
     /**
      * Whether $rules name at least one place to display, as opposed to only
      * places not to.
+     *
+     * @since 1.0.0
      *
      * @param self[] $rules
      */
@@ -83,6 +123,8 @@ class ConditionRuleDTO extends DTO
     /**
      * `params` is written only when the rule has any, so a rule without them
      * keeps the four-field shape it has always been stored in.
+     *
+     * @since 1.0.0
      *
      * @return array{id: string, type: string, operator: string, value: string, params?: array<string, mixed>}
      */
@@ -105,6 +147,8 @@ class ConditionRuleDTO extends DTO
     /**
      * Hydrate a list of rules from their stored array form.
      *
+     * @since 1.0.0
+     *
      * @param array $rules
      * @return self[]
      */
@@ -121,6 +165,8 @@ class ConditionRuleDTO extends DTO
      * neither a ConditionRuleDTO instance nor a plain array is unsupported
      * input and must be rejected outright, not silently substituted with a
      * blank/default rule the caller never actually asked for.
+     *
+     * @since 1.0.0
      *
      * @param array $rules
      * @return self[]
@@ -145,6 +191,8 @@ class ConditionRuleDTO extends DTO
 
     /**
      * Serialize a list of rules (DTOs and/or arrays) back to plain arrays.
+     *
+     * @since 1.0.0
      *
      * @param iterable $rules
      * @return array<int, array{id: string, type: string, operator: string, value: string, params?: array<string, mixed>}>

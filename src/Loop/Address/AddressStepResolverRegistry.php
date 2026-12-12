@@ -13,15 +13,33 @@ use Elemacy\Loop\Contracts\AddressStepResolverRegistrarInterface;
  * Populated during the Widgets module's init and via
  * Hooks::LOOP_ADDRESS_STEP_RESOLVERS_REGISTER_ACTION; never persisted.
  *
- * @internal
+ * @since 1.0.0
  */
 final class AddressStepResolverRegistry implements AddressStepResolverRegistrarInterface
 {
+    /**
+     * Stores the single shared registry.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     private static ?self $instance = null;
 
-    /** @var array<string, AddressStepResolverInterface> */
+    /**
+     * Registered resolvers, keyed by step kind.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, AddressStepResolverInterface>
+     */
     private array $resolvers = [];
 
+    /**
+     * Returns the shared address resolver registry.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (null === self::$instance) {
@@ -31,6 +49,11 @@ final class AddressStepResolverRegistry implements AddressStepResolverRegistrarI
         return self::$instance;
     }
 
+    /**
+     * Adds a resolver for its step kind unless the kind is refused.
+     *
+     * @since 1.0.0
+     */
     public function register(AddressStepResolverInterface $resolver): self
     {
         $kind = $resolver->get_kind();
@@ -42,12 +65,23 @@ final class AddressStepResolverRegistry implements AddressStepResolverRegistrarI
         return $this;
     }
 
+    /**
+     * Returns the resolver for the kind, or null if there is none.
+     *
+     * @since 1.0.0
+     */
     public function get(string $kind): ?AddressStepResolverInterface
     {
         return AddressStep::OPAQUE === $kind ? null : ($this->resolvers[$kind] ?? null);
     }
 
-    /** @return array<string, AddressStepResolverInterface> */
+    /**
+     * Returns all resolvers, keyed by step kind.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, AddressStepResolverInterface>
+     */
     public function all(): array
     {
         return $this->resolvers;

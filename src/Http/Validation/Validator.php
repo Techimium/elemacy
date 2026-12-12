@@ -20,13 +20,14 @@ use Closure;
  * Handles data validation against defined rules.
  *
  * @since 1.0.0
- * @internal
  */
 class Validator
 {
     /**
      * The rule names a rule string may use (`required|string|in:a,b`), each
      * with the class that checks it. Only the rules Elemacy's own requests use.
+     *
+     * @since 1.0.0
      */
     public const RULE_MAP = [
         'required' => RequiredRule::class,
@@ -40,12 +41,16 @@ class Validator
     /**
      * The input data to validate.
      *
+     * @since 1.0.0
+     *
      * @var array
      */
     protected $data = [];
 
     /**
      * The validated data after passing all rules.
+     *
+     * @since 1.0.0
      *
      * @var array
      */
@@ -54,6 +59,8 @@ class Validator
     /**
      * The validation rules for the data.
      *
+     * @since 1.0.0
+     *
      * @var array
      */
     protected $rules = [];
@@ -61,12 +68,16 @@ class Validator
     /**
      * The errors encountered during validation.
      *
+     * @since 1.0.0
+     *
      * @var array
      */
     protected $errors = [];
 
     /**
      * Create a new Validator instance.
+     *
+     * @since 1.0.0
      *
      * @param array $data  The input data.
      * @param array $rules The validation rules.
@@ -80,6 +91,8 @@ class Validator
     /**
      * Static factory method for creating a Validator instance.
      *
+     * @since 1.0.0
+     *
      * @param array $data
      * @param array $rules
      * @return static
@@ -92,6 +105,8 @@ class Validator
     /**
      * Determine if the validation failed
      *
+     * @since 1.0.0
+     *
      * @return bool
      */
     public function is_failed()
@@ -102,6 +117,8 @@ class Validator
 
     /**
      * Validate the data against the defined rules.
+     *
+     * @since 1.0.0
      *
      * @return bool
      * @throws ValidationException When any field fails its rules, carrying every error.
@@ -126,6 +143,8 @@ class Validator
     /**
      * Get the validated data.
      *
+     * @since 1.0.0
+     *
      * @return array
      */
     public function validated()
@@ -135,6 +154,8 @@ class Validator
 
     /**
      * Run validation on the data using defined rules.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -153,6 +174,8 @@ class Validator
     /**
      * Recursively traverses the input data structure according to a dot-notated rule key,
      * handling wildcard segments (e.g., *) to apply validation rules at dynamic levels.
+     *
+     * @since 1.0.0
      *
      * @param mixed $current_data               The current level of data being inspected. This is a portion
      *                                          of the original data array.
@@ -222,6 +245,8 @@ class Validator
     /**
      * Applies a set of rules to a given value.
      *
+     * @since 1.0.0
+     *
      * @param array      $rules      An array of validation rules to apply.
      * @param string     $traversed_key   The dot-notated key of the value being validated.
      * @param mixed|null $value      The value being validated.
@@ -289,6 +314,8 @@ class Validator
      * Validate strict rules.
      * check is there any rule is true then return true otherwise false and set errors
      *
+     * @since 1.0.0
+     *
      * @param array $strict_validations
      * @return bool
      */
@@ -310,6 +337,8 @@ class Validator
     /**
      * Set the validated data using a series of keys to traverse the nested array structure.
      *
+     * @since 1.0.0
+     *
      * @param array $keys An array of keys representing the path in the nested array structure.
      * @param mixed $value The value to set at the specified path in the validated data array.
      *
@@ -329,6 +358,8 @@ class Validator
 
     /**
      * Get the rule class instance.
+     *
+     * @since 1.0.0
      *
      * @param string|RuleInterface $rule
      * @param string               $key

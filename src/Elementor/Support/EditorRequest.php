@@ -14,10 +14,14 @@ defined('ABSPATH') || exit;
  * page of posts) is therefore built only when this says so.
  *
  * @since 1.0.0
- * @api
  */
 final class EditorRequest
 {
+    /**
+     * AJAX action name of Elementor's editor requests.
+     *
+     * @since 1.0.0
+     */
     private const ELEMENTOR_AJAX_ACTION = 'elementor_ajax';
 
     /**
@@ -25,6 +29,8 @@ final class EditorRequest
      * panel: the editor screen, Elementor's own AJAX channel and REST. False
      * on a visitor's page view and on other admin-ajax calls, which is where
      * the public endpoints live.
+     *
+     * @since 1.0.0
      */
     public static function builds_panel_config(): bool
     {

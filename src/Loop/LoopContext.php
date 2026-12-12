@@ -16,13 +16,24 @@ use Throwable;
  * pushed item gets its address here: the enclosing frame's address plus the
  * item's own step.
  *
- * @api
+ * @since 1.0.0
  */
 final class LoopContext
 {
-    /** @var LoopFrame[] */
+    /**
+     * Loop frames being rendered, innermost last.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopFrame[]
+     */
     protected static array $stack = [];
 
+    /**
+     * Pushes a frame for an item, addressed under the current frame, and returns it.
+     *
+     * @since 1.0.0
+     */
     public static function push(LoopItemInterface $item, string $source_key = '', int $template_id = 0, int $index = 0, string $render_key = ''): LoopFrame
     {
         $frame = new LoopFrame($item, self::address_under(self::current_frame(), $item), $source_key, $template_id, $index, $render_key);
@@ -31,11 +42,21 @@ final class LoopContext
         return $frame;
     }
 
+    /**
+     * Removes the innermost loop frame.
+     *
+     * @since 1.0.0
+     */
     public static function pop(): void
     {
         array_pop(self::$stack);
     }
 
+    /**
+     * Returns the innermost loop item, or null outside a loop.
+     *
+     * @since 1.0.0
+     */
     public static function current(): ?LoopItemInterface
     {
         $frame = self::current_frame();
@@ -43,12 +64,21 @@ final class LoopContext
         return $frame ? $frame->item() : null;
     }
 
+    /**
+     * Returns the innermost loop frame, or null outside a loop.
+     *
+     * @since 1.0.0
+     */
     public static function current_frame(): ?LoopFrame
     {
         return self::ancestor(0);
     }
 
     /**
+     * Returns the frame the given number of levels above the current one, or null.
+     *
+     * @since 1.0.0
+     *
      * @param int $levels 0 is the current frame, 1 its parent, and so on.
      */
     public static function ancestor(int $levels): ?LoopFrame
@@ -58,13 +88,25 @@ final class LoopContext
         return $levels >= 0 && $index >= 0 ? self::$stack[$index] : null;
     }
 
-    /** @return LoopItemInterface[] Outermost first. */
+    /**
+     * Returns the loop items being rendered, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @return LoopItemInterface[] Outermost first.
+     */
     public static function stack(): array
     {
         return array_map(static fn(LoopFrame $frame): LoopItemInterface => $frame->item(), self::$stack);
     }
 
-    /** @return LoopFrame[] Outermost first. */
+    /**
+     * Returns the loop frames being rendered, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @return LoopFrame[] Outermost first.
+     */
     public static function frames(): array
     {
         return self::$stack;
@@ -74,6 +116,8 @@ final class LoopContext
      * Runs $read with an ancestor item made current again: its native context
      * entered (in isolation, so the current item is untouched) and its frame
      * on top of the stack. Level 0 runs $read as is.
+     *
+     * @since 1.0.0
      *
      * @param int      $levels How many levels above the current item.
      * @param callable $read
@@ -106,7 +150,11 @@ final class LoopContext
         }
     }
 
-    /** The address $item gets inside $parent_frame, or null past the nesting limit. */
+    /**
+     * The address $item gets inside $parent_frame, or null past the nesting limit.
+     *
+     * @since 1.0.0
+     */
     public static function address_under(?LoopFrame $parent_frame, LoopItemInterface $item): ?ItemAddress
     {
         $base = $parent_frame ? $parent_frame->address() : new ItemAddress();

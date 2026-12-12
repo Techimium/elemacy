@@ -13,9 +13,13 @@ use Elemacy\Modules\Popups\DTO\PopupDTO;
  * targets is not part of this check.
  *
  * @since 1.0.0
- * @api
  */
 interface PopupEligibilityInterface
 {
+    /**
+     * Checks whether a popup may be shown, leaving page targeting aside.
+     *
+     * @since 1.0.0
+     */
     public function is_runtime_eligible(PopupDTO $popup): bool;
 }

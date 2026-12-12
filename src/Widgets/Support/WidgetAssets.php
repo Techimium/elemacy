@@ -12,11 +12,15 @@ use Elemacy\Support\Utils;
  * URL follows from the folder and the file name, and the handle stays
  * `elemacy-<file>` wherever the widget lives.
  *
- * @internal
+ * @since 1.0.0
  */
 final class WidgetAssets
 {
     /**
+     * Registers a widget's script from its assets folder, with jQuery.
+     *
+     * @since 1.0.0
+     *
      * @param string   $widget_dir Plugin-relative widget folder, e.g. `src/Widgets/NavMenu`.
      * @param string   $file       File name without extension; also names the handle.
      * @param string[] $extra_deps Handles this script needs besides jQuery.
@@ -33,6 +37,10 @@ final class WidgetAssets
     }
 
     /**
+     * Registers a widget's stylesheet from its assets folder.
+     *
+     * @since 1.0.0
+     *
      * @param string $widget_dir Plugin-relative widget folder, e.g. `src/Widgets/NavMenu`.
      * @param string $file       File name without extension; also names the handle.
      */

@@ -8,12 +8,13 @@ defined('ABSPATH') || exit;
  * Validates that a value is present and not null.
  *
  * @since 1.0.0
- * @internal
  */
 class RequiredRule extends BaseRule
 {
     /**
      * Determine if the value is present.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -29,6 +30,8 @@ class RequiredRule extends BaseRule
     /**
      * Get the error message for a missing required field.
      *
+     * @since 1.0.0
+     *
      * @return string
      */
     public function get_error_message()
@@ -40,6 +43,11 @@ class RequiredRule extends BaseRule
         );
     }
 
+    /**
+     * Returns false so that empty values are still checked.
+     *
+     * @since 1.0.0
+     */
     protected function ignore_rule_check()
     {
         return false;

@@ -14,12 +14,22 @@ use Elemacy\Elementor\Controls\Query\QueryService;
  * (Loop Item, Single template). Provides the shared "Preview Content" post picker
  * and resolves the chosen post; subclasses only declare their type/title/template.
  *
- * @internal
+ * @since 1.0.0
  */
 abstract class SinglePostPreviewDocument extends PreviewablePageBase
 {
+    /**
+     * Setting ID of the post chosen for the preview.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_POST = 'elemacy_preview_post';
 
+    /**
+     * Adds the search control for picking the post to preview.
+     *
+     * @since 1.0.0
+     */
     protected function register_preview_controls(): void
     {
         $this->add_control(
@@ -39,6 +49,11 @@ abstract class SinglePostPreviewDocument extends PreviewablePageBase
         );
     }
 
+    /**
+     * Returns the chosen published post ID, or the most recent post's.
+     *
+     * @since 1.0.0
+     */
     public function get_preview_post_id(): int
     {
         $selected = (int) $this->get_settings(self::PREVIEW_POST);
@@ -50,6 +65,11 @@ abstract class SinglePostPreviewDocument extends PreviewablePageBase
         return $this->most_recent_post_id();
     }
 
+    /**
+     * Returns the newest published public post ID, or 0 if there is none.
+     *
+     * @since 1.0.0
+     */
     protected function most_recent_post_id(): int
     {
         $post_types = PostTypes::public_names();

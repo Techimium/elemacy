@@ -5,15 +5,27 @@ namespace Elemacy\Support;
 defined('ABSPATH') || exit;
 
 /**
- * @internal
+ * Small helpers for plugin paths, names and environment checks.
+ *
+ * @since 1.0.0
  */
 class Utils
 {
+    /**
+     * Checks whether Elemacy Pro is loaded.
+     *
+     * @since 1.0.0
+     */
     public static function is_pro_active(): bool
     {
         return defined('ELEMACY_PRO_VERSION');
     }
 
+    /**
+     * Checks whether the current admin screen is the Elemacy page.
+     *
+     * @since 1.0.0
+     */
     public static function is_plugin_page()
     {
         $page = isset($_GET['page']) ? sanitize_key($_GET['page']) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -23,6 +35,8 @@ class Utils
 
     /**
      * Get plugin URL
+     *
+     * @since 1.0.0
      *
      * @param string $path
      * @return string
@@ -35,6 +49,8 @@ class Utils
     /**
      * Get plugin path
      *
+     * @since 1.0.0
+     *
      * @param string $path
      * @return string
      */
@@ -45,6 +61,8 @@ class Utils
 
     /**
      * Get the prefix for the plugin.
+     *
+     * @since 1.0.0
      *
      * @param string $name
      * @return string

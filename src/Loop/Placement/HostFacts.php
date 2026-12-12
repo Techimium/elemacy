@@ -21,21 +21,52 @@ use WP_Term;
  * fingerprint of that item chain's content and the item's render key, so a
  * later page can rebuild exactly that chain and refuse it once it changed.
  *
- * @api
+ * @since 1.0.0
  */
 final class HostFacts
 {
+    /**
+     * Fact name of the current public post ID.
+     *
+     * @since 1.0.0
+     */
     public const POST_ID = 'post_id';
+    /**
+     * Fact name of the current public term ID.
+     *
+     * @since 1.0.0
+     */
     public const TERM_ID = 'term_id';
+    /**
+     * Fact name of the enclosing loop item's address.
+     *
+     * @since 1.0.0
+     */
     public const PARENT = 'parent';
+    /**
+     * Fact name of the fingerprint of the enclosing item chain.
+     *
+     * @since 1.0.0
+     */
     public const PARENT_FP = 'parent_fp';
+    /**
+     * Fact name of the enclosing item's render key.
+     *
+     * @since 1.0.0
+     */
     public const PARENT_RENDER = 'parent_render';
 
-    /** Every fact name this class owns; a placement resolver never supplies one. */
+    /**
+     * Every fact name this class owns; a placement resolver never supplies one.
+     *
+     * @since 1.0.0
+     */
     public const NAMES = [self::POST_ID, self::TERM_ID, self::PARENT, self::PARENT_FP, self::PARENT_RENDER];
 
     /**
      * The verified current post of the later page being rendered, if any.
+     *
+     * @since 1.0.0
      *
      * @var int|null
      */
@@ -45,6 +76,8 @@ final class HostFacts
      * Makes $post_id the current post for the rest of a later-page render,
      * which has no viewed singular post of its own. Pass the returned value
      * back to restore.
+     *
+     * @since 1.0.0
      *
      * @param int|null $post_id A post the signed context proved, and that was checked again as public.
      * @return int|null The previously assumed post.
@@ -57,7 +90,13 @@ final class HostFacts
         return $previous;
     }
 
-    /** @return array{post_id?: int, term_id?: int, parent?: string, parent_fp?: string, parent_render?: string} */
+    /**
+     * Returns the public post, term and parent item facts for this request.
+     *
+     * @since 1.0.0
+     *
+     * @return array{post_id?: int, term_id?: int, parent?: string, parent_fp?: string, parent_render?: string}
+     */
     public static function current(): array
     {
         $facts = [];
@@ -78,6 +117,8 @@ final class HostFacts
     /**
      * The enclosing loop item's chain, while a real loop render (one template
      * per frame) is under way and every item in it can be rebuilt.
+     *
+     * @since 1.0.0
      *
      * @return array{parent?: string, parent_fp?: string, parent_render?: string}
      */
@@ -106,13 +147,25 @@ final class HostFacts
         ];
     }
 
-    /** @param WP_Post|null $post */
+    /**
+     * Checks that a value is a published post that needs no password.
+     *
+     * @since 1.0.0
+     *
+     * @param WP_Post|null $post
+     */
     public static function is_public_post($post): bool
     {
         return $post instanceof WP_Post && 'publish' === $post->post_status && !post_password_required($post);
     }
 
-    /** @param WP_Term|null $term */
+    /**
+     * Checks that a value is a term of a publicly viewable taxonomy.
+     *
+     * @since 1.0.0
+     *
+     * @param WP_Term|null $term
+     */
     public static function is_public_term($term): bool
     {
         return $term instanceof WP_Term && is_taxonomy_viewable($term->taxonomy);
@@ -123,6 +176,8 @@ final class HostFacts
      * inside a post item still belongs to that post), else the post a later
      * page's signed context proved, else the viewed singular object. On an
      * archive outside a post item there is none.
+     *
+     * @since 1.0.0
      */
     private static function current_post(): ?WP_Post
     {
@@ -147,6 +202,11 @@ final class HostFacts
         return $queried instanceof WP_Post ? $queried : null;
     }
 
+    /**
+     * Returns the term of the category, tag or taxonomy archive being viewed, or null.
+     *
+     * @since 1.0.0
+     */
     private static function current_term(): ?WP_Term
     {
         if (!is_category() && !is_tag() && !is_tax()) {

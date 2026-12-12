@@ -17,12 +17,24 @@ use Elemacy\TemplateLibrary\TemplateResolver;
  * Resolves which published popups match the current request based on their
  * display conditions.
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupDisplayResolver implements PopupEligibilityInterface
 {
+    /**
+     * Shared instance of the display resolver.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
+    /**
+     * Returns the shared display resolver, creating it on first use.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -35,6 +47,8 @@ class PopupDisplayResolver implements PopupEligibilityInterface
     /**
      * Return every published popup whose display conditions match the current
      * request.
+     *
+     * @since 1.0.0
      *
      * @return PopupDTO[]
      */
@@ -93,12 +107,18 @@ class PopupDisplayResolver implements PopupEligibilityInterface
         /**
          * Filter the list of popups that matched the current request.
          *
+         * @since 1.0.0
+         *
          * @param PopupDTO[] $matched
          */
         return apply_filters(Hooks::POPUP_MATCHED_FILTER, $matched);
     }
 
-    /** Server-side eligibility independent of frontend display orchestration/query matching. */
+    /**
+     * Server-side eligibility independent of frontend display orchestration/query matching.
+     *
+     * @since 1.0.0
+     */
     public function is_runtime_eligible(PopupDTO $popup): bool
     {
         if (
@@ -119,6 +139,8 @@ class PopupDisplayResolver implements PopupEligibilityInterface
      * Whether the popup has any authored Elementor content. A never-edited
      * document stores an empty elements array; showing it would paint only the
      * overlay backdrop with no visible content box.
+     *
+     * @since 1.0.0
      */
     protected function has_content(PopupDTO $popup): bool
     {
@@ -136,6 +158,8 @@ class PopupDisplayResolver implements PopupEligibilityInterface
     /**
      * Drop the popup if any attached rule or trigger is unavailable, or if any
      * server-evaluable rule fails.
+     *
+     * @since 1.0.0
      */
     protected function passes_required_capabilities(PopupDTO $popup): bool
     {
@@ -170,6 +194,8 @@ class PopupDisplayResolver implements PopupEligibilityInterface
      * Every configured trigger must be available: one the loaded runtime
      * cannot execute must not be silently dropped from its way-to-open set,
      * since an administrator authored it as part of how this popup opens.
+     *
+     * @since 1.0.0
      */
     protected function has_available_triggers(PopupDTO $popup): bool
     {

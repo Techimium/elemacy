@@ -11,9 +11,13 @@ defined('ABSPATH') || exit;
  * the source already registered stays.
  *
  * @since 1.0.0
- * @api
  */
 interface LoopDataSourceRegistrarInterface
 {
+    /**
+     * Adds a loop data source under its key.
+     *
+     * @since 1.0.0
+     */
     public function register(LoopDataSourceInterface $source): self;
 }

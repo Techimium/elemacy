@@ -10,14 +10,26 @@ use Elemacy\Support\Utils;
 /**
  * Every part a post card can use, in the order the editor offers them.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PostCardParts
 {
-    /** @var array<string, PostCardPartInterface>|null */
+    /**
+     * Cached card part instances keyed by part key.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, PostCardPartInterface>|null
+     */
     private static ?array $parts = null;
 
-    /** @return array<string, PostCardPartInterface> */
+    /**
+     * Returns all card parts from the module config, keyed by part key.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, PostCardPartInterface>
+     */
     public static function all(): array
     {
         if (null === self::$parts) {
@@ -32,6 +44,11 @@ final class PostCardParts
         return self::$parts;
     }
 
+    /**
+     * Returns the card part with the given key, or null if there is none.
+     *
+     * @since 1.0.0
+     */
     public static function get(string $key): ?PostCardPartInterface
     {
         return self::all()[$key] ?? null;

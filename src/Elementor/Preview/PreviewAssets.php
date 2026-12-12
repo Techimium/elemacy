@@ -13,17 +13,31 @@ use Elementor\Plugin;
  * "Apply & Preview" button works the same across Loop Item, Single, Archive and
  * Search templates.
  *
- * @internal
+ * @since 1.0.0
  */
 class PreviewAssets
 {
+    /**
+     * Plugin path of the editor preview bridge script.
+     *
+     * @since 1.0.0
+     */
     public const RELATIVE_PATH = 'assets/editor/js/preview-bridge.js';
 
+    /**
+     * Stores whether the enqueue hook has already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $registered = false;
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -36,6 +50,11 @@ class PreviewAssets
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'enqueue']);
     }
 
+    /**
+     * Enqueues the preview bridge script when editing a previewable document.
+     *
+     * @since 1.0.0
+     */
     public function enqueue(): void
     {
         if (!$this->is_previewable_document()) {
@@ -54,6 +73,11 @@ class PreviewAssets
         );
     }
 
+    /**
+     * Checks whether the document being edited supports previews.
+     *
+     * @since 1.0.0
+     */
     protected function is_previewable_document(): bool
     {
         $post_id = (int) Plugin::instance()->editor->get_post_id();

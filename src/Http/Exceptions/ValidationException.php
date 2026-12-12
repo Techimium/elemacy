@@ -11,14 +11,23 @@ use Exception;
  * Exception thrown when validation fails.
  *
  * @since 1.0.0
- * @api
  */
 class ValidationException extends Exception
 {
-    /** @var array<string> */
+    /**
+     * Stores the validation errors.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string>
+     */
     protected $errors;
 
     /**
+     * Creates a validation exception carrying the given errors.
+     *
+     * @since 1.0.0
+     *
      * @return static
      */
     public static function with_errors(array $errors, string $message = 'Validation failed!')
@@ -29,6 +38,11 @@ class ValidationException extends Exception
         return $instance;
     }
 
+    /**
+     * Returns the validation errors.
+     *
+     * @since 1.0.0
+     */
     public function get_errors()
     {
         return $this->errors;

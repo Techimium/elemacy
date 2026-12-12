@@ -11,37 +11,69 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that supplies a URL from an ACF field.
+ *
+ * @since 1.0.0
  */
 class AcfUrl extends Data_Tag
 {
     use LoopLevelControl;
 
+    /**
+     * Returns the ACF URL tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-acf-url';
     }
 
+    /**
+     * Returns the ACF URL tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return __('ACF URL Field', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the ACF URL tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the ACF URL tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::URL_CATEGORY];
     }
 
+    /**
+     * Returns the setting shown in the ACF URL tag's panel preview.
+     *
+     * @since 1.0.0
+     */
     public function get_panel_template_setting_key()
     {
         return 'key';
     }
 
+    /**
+     * Returns the chosen ACF field value, or the fallback when it is empty.
+     *
+     * @since 1.0.0
+     */
     public function get_value(array $options = [])
     {
         $value = $this->read_at_loop_level(fn() => (new AcfFieldReader())->get_field_value((string) $this->get_settings('key')));
@@ -53,6 +85,11 @@ class AcfUrl extends Data_Tag
         return wp_kses_post($value);
     }
 
+    /**
+     * Registers the ACF URL tag's field name, fallback and loop level controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -77,6 +114,11 @@ class AcfUrl extends Data_Tag
         $this->register_loop_level_control();
     }
 
+    /**
+     * Returns the ACF field types listed for the ACF URL tag.
+     *
+     * @since 1.0.0
+     */
     public function get_supported_fields()
     {
         return [

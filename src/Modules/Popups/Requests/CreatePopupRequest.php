@@ -10,10 +10,17 @@ use Elemacy\Modules\Popups\Support\RuleTriggerParams;
 use Elemacy\TemplateLibrary\TypeRegistry;
 
 /**
- * @internal
+ * Validates and sanitizes a request to create a popup.
+ *
+ * @since 1.0.0
  */
 class CreatePopupRequest extends Request
 {
+    /**
+     * Returns the validation rules for creating a popup.
+     *
+     * @since 1.0.0
+     */
     public function rules()
     {
         $rules = [
@@ -48,6 +55,11 @@ class CreatePopupRequest extends Request
         return $rules;
     }
 
+    /**
+     * Returns the sanitizers for the create popup fields.
+     *
+     * @since 1.0.0
+     */
     public function filters()
     {
         return [
@@ -79,6 +91,8 @@ class CreatePopupRequest extends Request
      * RuleDTO/TriggerDTO::collection_or_fail() runs again at the write boundary
      * regardless of caller), and text parameters are cleaned without altering
      * percent-encoded sequences.
+     *
+     * @since 1.0.0
      */
     public function clean()
     {

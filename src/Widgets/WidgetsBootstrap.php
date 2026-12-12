@@ -14,14 +14,33 @@ use Elemacy\Widgets\Services\FrontendAssets;
  * Elementor, the Elemacy widget category, the general widgets' assets and the
  * Widgets screen.
  *
- * @internal
+ * @since 1.0.0
  */
 class WidgetsBootstrap
 {
+    /**
+     * Whether the hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $hooked = false;
 
+    /**
+     * Registry that registers widgets with Elementor.
+     *
+     * @since 1.0.0
+     *
+     * @var WidgetRegistry
+     */
     private WidgetRegistry $registry;
 
+    /**
+     * Stores the widget registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(WidgetRegistry $registry)
     {
         $this->registry = $registry;
@@ -30,6 +49,8 @@ class WidgetsBootstrap
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -47,6 +68,11 @@ class WidgetsBootstrap
         add_action('init', [$this, 'add_menu'], 11);
     }
 
+    /**
+     * Adds the Widgets submenu to the Elemacy admin menu.
+     *
+     * @since 1.0.0
+     */
     public function add_menu(): void
     {
         $submenu_dto = new SubMenuDTO();

@@ -17,10 +17,15 @@ use WP_Query;
 /**
  * Lists the posts an editor picked, in the order they were picked.
  *
- * @internal
+ * @since 1.0.0
  */
 class ManualPostsQuery
 {
+    /**
+     * Returns the hand-picked published posts in the order they were chosen.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         try {

@@ -10,12 +10,16 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Registers the custom CSS controls and adds their CSS to Elementor's stylesheets.
+ *
+ * @since 1.0.0
  */
 class CustomCssManager
 {
     /**
      * CustomCssManager constructor.
+     *
+     * @since 1.0.0
      */
     public function __construct()
     {
@@ -26,6 +30,8 @@ class CustomCssManager
 
     /**
      * Register Custom CSS controls.
+     *
+     * @since 1.0.0
      *
      * @param \Elementor\Controls_Stack $element
      * @param string                    $section_id
@@ -76,6 +82,8 @@ class CustomCssManager
     /**
      * Add custom CSS to the post CSS file for a specific element.
      *
+     * @since 1.0.0
+     *
      * @param \Elementor\Core\Files\CSS\Post $post_css
      * @param \Elementor\Element_Base        $element
      */
@@ -108,6 +116,8 @@ class CustomCssManager
 
     /**
      * Add page settings custom CSS.
+     *
+     * @since 1.0.0
      *
      * @param \Elementor\Core\Files\CSS\Post $post_css
      */
@@ -144,6 +154,8 @@ class CustomCssManager
      * Strip sequences that could break out of an inline <style> block. Elementor
      * may print this CSS inline (when file writing is disabled) rather than to a
      * .css file, where a literal </style> would escape into HTML.
+     *
+     * @since 1.0.0
      */
     protected function sanitize_css(string $css): string
     {

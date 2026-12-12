@@ -16,10 +16,15 @@ use Elemacy\Core\Hooks;
  * widget/document dependency; PostsDataSource delegates get_items() and
  * sanitize_ajax_settings() to an instance of this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostsQuery
 {
+    /**
+     * Queries published posts and corrects the page count for any offset.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         $settings[PostsSettings::PER_PAGE] = PostsSettings::page_size($settings[PostsSettings::PER_PAGE] ?? null);
@@ -64,6 +69,8 @@ class PostsQuery
      *    passes it explicitly, reconstructed from its own sanitized request
      *    input.
      * `paged` is always the page the caller asked for, never the main query's.
+     *
+     * @since 1.0.0
      */
     protected function build_query_args(array $settings): array
     {
@@ -116,9 +123,16 @@ class PostsQuery
     /**
      * Lets a site adjust this query by its Query ID. A public query keeps what
      * makes it public and its size bound, whatever the filter returned.
+     *
+     * @since 1.0.0
      */
     private function filtered_args(array $args, array $settings): array
     {
+        /**
+         * Filters the Posts loop query arguments, passing the Query ID and widget settings.
+         *
+         * @since 1.0.0
+         */
         $filtered = apply_filters(Hooks::LOOP_POSTS_QUERY_ARGS_FILTER, $args, (string) ($settings[PostsSettings::QUERY_ID] ?? ''), $settings);
 
         if (!is_array($filtered)) {
@@ -138,6 +152,8 @@ class PostsQuery
      * Relocated from AjaxPaginationController (loop-data-source-taxonomy
      * ) — validation, clamping, and offset math are unchanged
      * from before the move.
+     *
+     * @since 1.0.0
      */
     public function sanitize_ajax_settings(array $raw_settings, int $paged): array
     {

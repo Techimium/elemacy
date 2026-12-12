@@ -15,11 +15,15 @@ use Throwable;
  * renders as: pushing its frame, entering and leaving its native scope, the
  * wrapper element, and discarding everything if any of it fails.
  *
- * @internal
+ * @since 1.0.0
  */
 final class LoopItemScope
 {
     /**
+     * Renders one item inside its loop scope, printing nothing if any step fails.
+     *
+     * @since 1.0.0
+     *
      * @param LoopItemInterface  $item
      * @param LoopRenderIdentity $identity
      * @param string             $source      The data source key.
@@ -78,6 +82,11 @@ final class LoopItemScope
         return $ok;
     }
 
+    /**
+     * Echoes the item wrapper and body, then exits the item; returns false on failure.
+     *
+     * @since 1.0.0
+     */
     private function render_markup(LoopItemInterface $item, LoopRenderIdentity $identity, callable $body, ?callable $before): bool
     {
         try {

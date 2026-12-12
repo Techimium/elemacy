@@ -11,14 +11,23 @@ use Throwable;
 use Elemacy\Core\Container;
 
 /**
- * @internal
+ * Registers the plugin's admin-ajax actions and runs their controllers.
+ *
+ * @since 1.0.0
  */
 class AjaxRouter
 {
+    /**
+     * Access policy for actions open to guests and logged-in users.
+     *
+     * @since 1.0.0
+     */
     public const USER_PUBLIC = 'public';
 
     /**
      * All registered ajax routes/actions.
+     *
+     * @since 1.0.0
      *
      * @var array
      */
@@ -27,12 +36,16 @@ class AjaxRouter
     /**
      * Ajax action.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     protected $action;
 
     /**
      * Controller and method to call.
+     *
+     * @since 1.0.0
      *
      * @var array
      */
@@ -41,6 +54,8 @@ class AjaxRouter
     /**
      * User type for the ajax request
      *
+     * @since 1.0.0
+     *
      * @var string|null
      */
     protected $user_type = null;
@@ -48,6 +63,8 @@ class AjaxRouter
     /**
      * Bootstraps the ajax router: wires every registered route to
      * `wp_ajax_*`/`wp_ajax_nopriv_*`.
+     *
+     * @since 1.0.0
      *
      * @return void
      * @throws Throwable If a route's callback is malformed or its controller/method doesn't exist.
@@ -80,6 +97,8 @@ class AjaxRouter
     /**
      * Registers an ajax route/action.
      *
+     * @since 1.0.0
+     *
      * @param string $action   The `admin-ajax.php` action name.
      * @param array  $callback The controller and method, e.g. `[MyController::class, 'index']`.
      * @return static
@@ -95,7 +114,11 @@ class AjaxRouter
         return $route;
     }
 
-    /** Explicit public action, reachable by guests and authenticated users. */
+    /**
+     * Explicit public action, reachable by guests and authenticated users.
+     *
+     * @since 1.0.0
+     */
     public function for_public()
     {
         $this->user_type = static::USER_PUBLIC;
@@ -104,6 +127,8 @@ class AjaxRouter
 
     /**
      * Returns the current SiteRequest instance.
+     *
+     * @since 1.0.0
      *
      * @return SiteRequest
      */
@@ -114,6 +139,8 @@ class AjaxRouter
 
     /**
      * Converts a caught exception into a JSON error response.
+     *
+     * @since 1.0.0
      *
      * @param Throwable $error The exception raised by the route's callback.
      * @return void

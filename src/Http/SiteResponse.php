@@ -8,14 +8,22 @@ defined('ABSPATH') || exit;
  * Site Response Class
  *
  * @since 1.0.0
- * @internal
  */
 class SiteResponse
 {
+    /**
+     * Stores the single shared response object.
+     *
+     * @since 1.0.0
+     *
+     * @var static
+     */
     protected static $instance;
 
     /**
      * Get the singleton instance of the SiteResponse class.
+     *
+     * @since 1.0.0
      *
      * @return SiteResponse
      */
@@ -30,6 +38,8 @@ class SiteResponse
     /**
      * Send a JSON success response
      *
+     * @since 1.0.0
+     *
      * @param array $data Response data.
      * @param int   $status_code HTTP status code.
      * @return void
@@ -41,6 +51,8 @@ class SiteResponse
 
     /**
      * Send a JSON error response
+     *
+     * @since 1.0.0
      *
      * @param array $data Error data.
      * @param int   $status_code HTTP status code.

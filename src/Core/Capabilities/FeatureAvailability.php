@@ -9,18 +9,59 @@ defined('ABSPATH') || exit;
  * source, ...) can execute at all, kept separate from what it decides. See
  * docs/features/conditions.md.
  *
- * @internal
+ * @since 1.0.0
  */
 final class FeatureAvailability
 {
+    /**
+     * Reason code for an identifier that nothing registers any more.
+     *
+     * @since 1.0.0
+     */
     public const UNKNOWN_IDENTIFIER = 'unknown_identifier';
+    /**
+     * Reason code for a feature whose providing extension is not active.
+     *
+     * @since 1.0.0
+     */
     public const EXTENSION_INACTIVE = 'extension_inactive';
+    /**
+     * Reason code for a feature with no handler in the browser runtime.
+     *
+     * @since 1.0.0
+     */
     public const CLIENT_HANDLER_MISSING = 'client_handler_missing';
 
+    /**
+     * Stores whether the capability can run.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     private bool $available;
+    /**
+     * Stores why the capability cannot run, empty when it can.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $reason_code;
+    /**
+     * Stores the readable explanation shown when the capability cannot run.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $message;
 
+    /**
+     * Sets up the availability state with its reason code and message.
+     *
+     * @since 1.0.0
+     */
     private function __construct(bool $available, string $reason_code, string $message)
     {
         $this->available   = $available;
@@ -28,6 +69,11 @@ final class FeatureAvailability
         $this->message     = $message;
     }
 
+    /**
+     * Creates a result saying the capability can run.
+     *
+     * @since 1.0.0
+     */
     public static function available(): self
     {
         return new self(true, '', '');
@@ -37,6 +83,8 @@ final class FeatureAvailability
      * The stored identifier is no longer registered by anything: no real
      * implementation and no Pro placeholder (e.g. after an extension that
      * used to provide it is removed entirely).
+     *
+     * @since 1.0.0
      */
     public static function unknown_identifier(string $identifier): self
     {
@@ -55,6 +103,8 @@ final class FeatureAvailability
      * The identifier resolves to a registered non-functional stand-in
      * (a Placeholder condition/rule/trigger) because the extension that provides
      * the real implementation is not currently active.
+     *
+     * @since 1.0.0
      */
     public static function inactive_extension(string $identifier): self
     {
@@ -72,6 +122,8 @@ final class FeatureAvailability
     /**
      * The server-side definition is available, but the loaded browser
      * runtime has no handler for it, so it cannot be evaluated client-side.
+     *
+     * @since 1.0.0
      */
     public static function client_handler_missing(string $identifier): self
     {
@@ -86,27 +138,51 @@ final class FeatureAvailability
         );
     }
 
+    /**
+     * Checks whether the capability can run.
+     *
+     * @since 1.0.0
+     */
     public function is_available(): bool
     {
         return $this->available;
     }
 
+    /**
+     * Checks whether the capability cannot run.
+     *
+     * @since 1.0.0
+     */
     public function is_unavailable(): bool
     {
         return !$this->available;
     }
 
+    /**
+     * Returns the reason code, or an empty string when available.
+     *
+     * @since 1.0.0
+     */
     public function get_reason_code(): string
     {
         return $this->reason_code;
     }
 
+    /**
+     * Returns the readable explanation, or an empty string when available.
+     *
+     * @since 1.0.0
+     */
     public function get_message(): string
     {
         return $this->message;
     }
 
     /**
+     * Returns the availability state as an array.
+     *
+     * @since 1.0.0
+     *
      * @return array{available: bool, reason_code: string, message: string}
      */
     public function to_array(): array

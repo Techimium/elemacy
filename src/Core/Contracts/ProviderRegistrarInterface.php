@@ -9,9 +9,13 @@ defined('ABSPATH') || exit;
  * they can add a provider to the current request's register/boot cycle.
  *
  * @since 1.0.0
- * @api
  */
 interface ProviderRegistrarInterface
 {
+    /**
+     * Queues a service provider to be registered and booted.
+     *
+     * @since 1.0.0
+     */
     public function register_provider(ServiceProviderInterface $provider): void;
 }

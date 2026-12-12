@@ -10,13 +10,15 @@ defined('ABSPATH') || exit;
  * document shell or a second header. Asked through Elementor Pro's public
  * `elementor_location_exits()`, the function themes use for the same purpose.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ElementorProLocations
 {
     /**
      * Elemacy template type => Elementor Pro location. Pro serves 404 pages
      * from its `single` location and search results from `archive`.
+     *
+     * @since 1.0.0
      */
     private const LOCATIONS = [
         'header'  => 'header',
@@ -27,10 +29,20 @@ final class ElementorProLocations
         'search'  => 'archive',
     ];
 
-    /** @var array<string, bool> Pro location => whether Pro serves it on this request. */
+    /**
+     * Cached answers of whether Elementor Pro serves each location.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, bool> Pro location => whether Pro serves it on this request.
+     */
     private array $served = [];
 
-    /** Whether Elementor Pro's Theme Builder is loaded at all. */
+    /**
+     * Whether Elementor Pro's Theme Builder is loaded at all.
+     *
+     * @since 1.0.0
+     */
     public static function is_active(): bool
     {
         return function_exists('elementor_location_exits');
@@ -40,6 +52,8 @@ final class ElementorProLocations
      * Whether Elementor Pro has a template matching this request for the
      * location Elemacy calls $type. Never true before the main query has
      * run, since Pro's conditions read it.
+     *
+     * @since 1.0.0
      */
     public function serves(string $type): bool
     {
@@ -66,6 +80,8 @@ final class ElementorProLocations
      * and discarding the theme's file on each, even on a side Pro has no
      * template for. Its hooks are added on `template_redirect`, so this is
      * meaningful only once the page template is loading.
+     *
+     * @since 1.0.0
      */
     public static function shell_priority(string $side): ?int
     {
@@ -87,7 +103,11 @@ final class ElementorProLocations
         return false === $priority ? null : (int) $priority;
     }
 
-    /** Lets the next request ask Elementor Pro again. */
+    /**
+     * Lets the next request ask Elementor Pro again.
+     *
+     * @since 1.0.0
+     */
     public function forget(): void
     {
         $this->served = [];

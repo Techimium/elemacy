@@ -12,7 +12,7 @@ use Elemacy\Elementor\Compatibility\Capabilities;
  * on when (or whether) a document's assets were registered. See
  * docs/features/elementor-boundary.md.
  *
- * @internal
+ * @since 1.0.0
  */
 class TemplateRenderer
 {
@@ -21,27 +21,53 @@ class TemplateRenderer
      * the acting site: a fragment prepared for one site is never served on
      * another. Cleared per page through Core\RequestState.
      *
+     * @since 1.0.0
+     *
      * @var array<string, string>
      */
     protected static array $prepared = [];
 
-    /** Elementor's per-document-type hook, fired after a post CSS file is enqueued. */
+    /**
+     * Elementor's per-document-type hook, fired after a post CSS file is enqueued.
+     *
+     * @since 1.0.0
+     */
     private const CSS_ENQUEUE_ACTION = 'elementor/css-file/post/enqueue';
 
-    /** Drops every prepared fragment. */
+    /**
+     * Drops every prepared fragment.
+     *
+     * @since 1.0.0
+     */
     public static function reset(): void
     {
         self::$prepared = [];
     }
 
+    /**
+     * Checks which Elementor features are available.
+     *
+     * @since 1.0.0
+     *
+     * @var Capabilities
+     */
     protected Capabilities $capabilities;
 
+    /**
+     * Sets up the renderer with an Elementor capability checker.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?Capabilities $capabilities = null)
     {
         $this->capabilities = $capabilities ?? new Capabilities();
     }
 
     /**
+     * Returns the Elementor content of the document, or an empty string.
+     *
+     * @since 1.0.0
+     *
      * @param int $id The post ID to render.
      * @return string
      */
@@ -56,6 +82,8 @@ class TemplateRenderer
 
     /**
      * Whether Elementor knows a document with this ID.
+     *
+     * @since 1.0.0
      */
     public function exists(int $id): bool
     {
@@ -71,6 +99,8 @@ class TemplateRenderer
      * deadlines — and caches the complete returned fragment (including any
      * non-root style/link markup Elementor prints alongside the document root)
      * for later retrieval via get_prepared.
+     *
+     * @since 1.0.0
      *
      * @param int    $id        The post ID to prepare.
      * @param string $context   Caller-defined namespace, e.g. 'popup' or
@@ -145,7 +175,9 @@ class TemplateRenderer
      * wp_enqueue_scripts, and a block theme renders its header before it, so
      * WordPress discards the CSS and the document is left unstyled.
      *
-     * @internal Public only because WordPress calls it as a hook callback.
+     * Public only because WordPress calls it as a hook callback.
+     *
+     * @since 1.0.0
      *
      * @param mixed $file The CSS file Elementor just enqueued.
      * @return void
@@ -178,6 +210,8 @@ class TemplateRenderer
 
     /**
      * Records a render failure in the PHP error log when debug logging is on.
+     *
+     * @since 1.0.0
      */
     protected function log_failure(int $id, string $context, string $placement, \Throwable $error): void
     {
@@ -201,6 +235,8 @@ class TemplateRenderer
      * $id's fragment previously prepared for ($context, $placement) this
      * request, or null when prepare() was never called for that exact key.
      *
+     * @since 1.0.0
+     *
      * @param int    $id
      * @param string $context
      * @param string $placement
@@ -212,6 +248,10 @@ class TemplateRenderer
     }
 
     /**
+     * Builds the cache key from the site, post, context and placement.
+     *
+     * @since 1.0.0
+     *
      * @param int    $id
      * @param string $context
      * @param string $placement
@@ -223,6 +263,10 @@ class TemplateRenderer
     }
 
     /**
+     * Captures the post, query, document, edit mode and buffer level.
+     *
+     * @since 1.0.0
+     *
      * @return array{post: \WP_Post|null, wp_query: \WP_Query|null, document: mixed, edit_mode: bool, ob_level: int}
      */
     protected function snapshot_state(): array
@@ -242,6 +286,10 @@ class TemplateRenderer
     }
 
     /**
+     * Restores the state captured before a template was rendered.
+     *
+     * @since 1.0.0
+     *
      * @param array{post: \WP_Post|null, wp_query: \WP_Query|null, document: mixed, edit_mode: bool, ob_level: int} $state
      * @return void
      */
@@ -292,6 +340,10 @@ class TemplateRenderer
     }
 
     /**
+     * Returns Elementor's documents manager, or null if unavailable.
+     *
+     * @since 1.0.0
+     *
      * @return object|null Elementor's Documents_Manager instance, or null
      *                      when Elementor isn't loaded or a test stub omits it.
      */
@@ -307,6 +359,10 @@ class TemplateRenderer
     }
 
     /**
+     * Returns Elementor's editor, or null if unavailable.
+     *
+     * @since 1.0.0
+     *
      * @return object|null Elementor's Editor instance, or null when
      *                      Elementor isn't loaded or a test stub omits it.
      */

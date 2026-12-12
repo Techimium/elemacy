@@ -7,10 +7,17 @@ defined('ABSPATH') || exit;
 use Elemacy\Widgets\Support\WidgetAssets;
 
 /**
- * @internal
+ * Registers the front-end styles and scripts of the loop and post widgets.
+ *
+ * @since 1.0.0
  */
 class FrontendAssets
 {
+    /**
+     * Hooks asset registration into front-end script loading.
+     *
+     * @since 1.0.0
+     */
     public function __construct()
     {
         add_action('wp_enqueue_scripts', [$this, 'register_assets']);
@@ -19,6 +26,8 @@ class FrontendAssets
     /**
      * Registers (does not enqueue) the loop widgets' frontend assets. Widgets
      * declare them by handle, so a page loads only what it uses.
+     *
+     * @since 1.0.0
      */
     public function register_assets(): void
     {

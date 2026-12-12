@@ -11,15 +11,25 @@ use Elemacy\TemplateLibrary\TemplateResolver;
 /**
  * Proves a Theme Builder document is the one the server actually resolved for this request.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ThemeBuilderPlacementResolver implements PlacementResolverInterface
 {
+    /**
+     * Returns the key of the Theme Builder placement resolver.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string
     {
         return 'theme_builder';
     }
 
+    /**
+     * Returns where this template is displayed on the request, or null.
+     *
+     * @since 1.0.0
+     */
     public function resolve(int $owner_id): ?array
     {
         $resolver = TemplateResolver::instance();

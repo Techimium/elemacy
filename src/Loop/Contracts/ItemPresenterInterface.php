@@ -13,11 +13,15 @@ use Elemacy\Loop\Rendering\ItemPlacement;
  * only this, so the first page, the pagination endpoint and the public policy
  * never need to know what a given widget renders its items with.
  *
- * @internal
+ * @since 1.0.0
  */
 interface ItemPresenterInterface
 {
     /**
+     * Throws if the settings cannot be rendered for visitors.
+     *
+     * @since 1.0.0
+     *
      * @param array $settings Saved widget settings. May be missing every value left at its default.
      * @return void
      * @throws ValidationException If these settings cannot render for visitors.
@@ -28,6 +32,8 @@ interface ItemPresenterInterface
      * Why assert_public() would refuse these settings, in a sentence for
      * someone who can edit the document; null when it would not.
      *
+     * @since 1.0.0
+     *
      * @param array $settings Saved widget settings.
      * @return string|null
      */
@@ -36,6 +42,8 @@ interface ItemPresenterInterface
     /**
      * Prints one item, returning whether it rendered. A failure must leave no
      * output and must not throw.
+     *
+     * @since 1.0.0
      *
      * @param LoopItemInterface $item
      * @param array             $settings Saved widget settings. May be missing every value left at its default.

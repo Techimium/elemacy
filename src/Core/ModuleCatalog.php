@@ -14,13 +14,15 @@ defined('ABSPATH') || exit;
  * instead of the array, and iterating that is a runtime error rather than a
  * visible one.
  *
- * @internal
+ * @since 1.0.0
  */
 class ModuleCatalog
 {
     /**
      * An explicit class list supplied by the caller, or null to read the
      * plugin's own src/Config/modules.php.
+     *
+     * @since 1.0.0
      *
      * @var string[]|null
      */
@@ -29,11 +31,17 @@ class ModuleCatalog
     /**
      * Instantiated modules, built on first request and reused after.
      *
+     * @since 1.0.0
+     *
      * @var Module[]|null
      */
     protected ?array $modules = null;
 
     /**
+     * Sets up the catalog with a class list or the plugin's own config.
+     *
+     * @since 1.0.0
+     *
      * @param string[]|null $module_classes Fully-qualified module class names.
      *                                      Null reads the plugin's own config.
      */
@@ -45,6 +53,8 @@ class ModuleCatalog
     /**
      * Every module this catalog covers, in configured order. The same
      * instances on every call.
+     *
+     * @since 1.0.0
      *
      * @return Module[]
      */
@@ -58,6 +68,10 @@ class ModuleCatalog
     }
 
     /**
+     * Creates an instance of every configured class that is a module.
+     *
+     * @since 1.0.0
+     *
      * @return Module[]
      */
     protected function build(): array

@@ -17,42 +17,82 @@ if (!defined('ABSPATH')) {
 /**
  * Posts as a grid, list or masonry of cards, with no template to build.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostGrid extends PostWidget
 {
+    /**
+     * Layout values the Post Grid widget accepts.
+     *
+     * @since 1.0.0
+     */
     private const LAYOUTS = [PostCardDefinition::LAYOUT_GRID, 'list', 'masonry'];
 
+    /**
+     * Returns the Post Grid widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-post-grid';
     }
 
+    /**
+     * Returns the Post Grid widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Post Grid', 'elemacy');
     }
 
+    /**
+     * Returns the Post Grid widget's icon.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-posts-grid';
     }
 
+    /**
+     * Returns the Post Grid widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['posts', 'grid', 'blog', 'list', 'masonry', 'custom post type', 'cpt', 'archive'];
     }
 
+    /**
+     * Returns the Post Grid widget's style handles.
+     *
+     * @since 1.0.0
+     */
     public function get_style_depends()
     {
         return ['elemacy-loop-grid', 'elemacy-post-card'];
     }
 
+    /**
+     * Returns the Post Grid widget's script handles.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends()
     {
         return ['elemacy-loop-grid', 'elemacy-loop-incremental', 'elemacy-post-grid'];
     }
 
+    /**
+     * Registers the Post Grid widget's controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->register_layout_section();
@@ -63,6 +103,11 @@ class PostGrid extends PostWidget
         PaginationStyleSection::register($this);
     }
 
+    /**
+     * Adds the Post Grid layout, column, page size and gap controls.
+     *
+     * @since 1.0.0
+     */
     private function register_layout_section(): void
     {
         $this->start_controls_section(
@@ -129,6 +174,11 @@ class PostGrid extends PostWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Renders the post cards as a paginated grid, list or masonry layout.
+     *
+     * @since 1.0.0
+     */
     protected function render_list(array $settings, LoopDataSourceInterface $source, LoopResultDTO $result, int $page): void
     {
         $layout = (string) ($settings[PostCardDefinition::LAYOUT] ?? PostCardDefinition::LAYOUT_GRID);

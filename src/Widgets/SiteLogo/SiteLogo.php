@@ -17,43 +17,87 @@ use Elementor\Plugin;
 use Elemacy\Widgets\BaseWidget;
 
 /**
- * @internal
+ * Widget that shows the site logo or a chosen image, with link and caption.
+ *
+ * @since 1.0.0
  */
 class SiteLogo extends BaseWidget
 {
+    /**
+     * Resolves the logo's attachment ID from the settings.
+     *
+     * @since 1.0.0
+     *
+     * @var LogoResolver
+     */
     private LogoResolver $logo_resolver;
 
+    /**
+     * Sets up the widget and its logo resolver.
+     *
+     * @since 1.0.0
+     */
     public function __construct(array $data = [], $args = null)
     {
         parent::__construct($data, $args);
         $this->logo_resolver = new LogoResolver();
     }
 
+    /**
+     * Returns the Site Logo widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'elemacy-site-logo';
     }
 
+    /**
+     * Returns the Site Logo widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title(): string
     {
         return esc_html__('Site Logo', 'elemacy');
     }
 
+    /**
+     * Returns the Site Logo widget's icon class.
+     *
+     * @since 1.0.0
+     */
     public function get_icon(): string
     {
         return 'eicon-site-logo';
     }
 
+    /**
+     * Returns the Site Logo widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords(): array
     {
         return ['logo', 'site', 'brand', 'image', 'header'];
     }
 
+    /**
+     * Returns true, as the Site Logo widget's output depends on site settings.
+     *
+     * @since 1.0.0
+     */
     protected function is_dynamic_content(): bool
     {
         return true;
     }
 
+    /**
+     * Registers the Site Logo widget's content and style sections.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls(): void
     {
         $this->register_logo_section();
@@ -61,6 +105,11 @@ class SiteLogo extends BaseWidget
         $this->register_caption_style_section();
     }
 
+    /**
+     * Adds the logo source, size, caption and link controls.
+     *
+     * @since 1.0.0
+     */
     private function register_logo_section(): void
     {
         $this->start_controls_section('section_logo', [
@@ -157,6 +206,11 @@ class SiteLogo extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the logo image.
+     *
+     * @since 1.0.0
+     */
     private function register_image_style_section(): void
     {
         $this->start_controls_section('section_style_image', [
@@ -397,6 +451,11 @@ class SiteLogo extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Adds the style controls of the caption.
+     *
+     * @since 1.0.0
+     */
     private function register_caption_style_section(): void
     {
         $this->start_controls_section('section_style_caption', [
@@ -488,6 +547,11 @@ class SiteLogo extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Renders the logo image with its optional link and caption.
+     *
+     * @since 1.0.0
+     */
     protected function render(): void
     {
         $settings      = $this->get_settings_for_display();
@@ -540,6 +604,11 @@ class SiteLogo extends BaseWidget
         }
     }
 
+    /**
+     * Prints the JavaScript template for the editor preview of the logo.
+     *
+     * @since 1.0.0
+     */
     protected function content_template(): void
     {
         ?>
@@ -583,6 +652,10 @@ class SiteLogo extends BaseWidget
     }
 
     /**
+     * Returns the chosen image size name, or width and height for a custom size.
+     *
+     * @since 1.0.0
+     *
      * @return string|array
      */
     private function resolve_image_size(array $settings)
@@ -600,6 +673,10 @@ class SiteLogo extends BaseWidget
     }
 
     /**
+     * Returns the logo's image tag, with the hover animation class if chosen.
+     *
+     * @since 1.0.0
+     *
      * @param int          $attachment_id
      * @param string|array $size
      */
@@ -627,6 +704,11 @@ class SiteLogo extends BaseWidget
         return $html;
     }
 
+    /**
+     * Returns the link settings for the logo, or false for no link.
+     *
+     * @since 1.0.0
+     */
     private function resolve_link_url(array $settings, int $attachment_id)
     {
         switch ($settings['link_to']) {
@@ -641,11 +723,21 @@ class SiteLogo extends BaseWidget
         }
     }
 
+    /**
+     * Checks whether a caption source is chosen.
+     *
+     * @since 1.0.0
+     */
     private function has_caption(array $settings): bool
     {
         return !empty($settings['caption_source']) && 'none' !== $settings['caption_source'];
     }
 
+    /**
+     * Returns the attachment or custom caption text.
+     *
+     * @since 1.0.0
+     */
     private function get_caption_text(array $settings, int $attachment_id): string
     {
         switch ($settings['caption_source'] ?? '') {

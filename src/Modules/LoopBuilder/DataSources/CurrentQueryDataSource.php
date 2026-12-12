@@ -22,14 +22,32 @@ use Elementor\Controls_Manager;
  * PageUrlPaginatedSourceInterface), so nothing is rebuilt and nothing the
  * browser sends can widen the result.
  *
- * @internal
+ * @since 1.0.0
  */
 class CurrentQueryDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicyInterface, PageUrlPaginatedSourceInterface
 {
+    /**
+     * Lists the posts of the page's main query.
+     *
+     * @since 1.0.0
+     *
+     * @var CurrentQueryQuery
+     */
     protected CurrentQueryQuery $query;
+    /**
+     * Supplies the preview item of a Loop Item template.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopDataSourceInterface
+     */
     protected LoopDataSourceInterface $preview;
 
     /**
+     * Sets up the source with its query and preview provider, or the defaults.
+     *
+     * @since 1.0.0
+     *
      * @param CurrentQueryQuery|null       $query   Runs the main-query listing.
      * @param LoopDataSourceInterface|null $preview Supplies the standalone preview
      *                                              item; defaults to the Posts
@@ -41,16 +59,31 @@ class CurrentQueryDataSource implements LoopDataSourceInterface, PublicLoopSourc
         $this->preview = $preview ?? new PostsDataSource();
     }
 
+    /**
+     * Returns the Current Query source's key.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string
     {
         return 'current_query';
     }
 
+    /**
+     * Returns the Current Query source's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return esc_html__('Current Query', 'elemacy');
     }
 
+    /**
+     * Adds a notice explaining that the page's own query is listed.
+     *
+     * @since 1.0.0
+     */
     public function register_controls(BaseWidget $widget): void
     {
         $widget->add_control(
@@ -64,6 +97,11 @@ class CurrentQueryDataSource implements LoopDataSourceInterface, PublicLoopSourc
         );
     }
 
+    /**
+     * Returns the posts that the page's own main query found.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         return $this->query->get_items($settings);
@@ -75,17 +113,29 @@ class CurrentQueryDataSource implements LoopDataSourceInterface, PublicLoopSourc
      * authored setting is read, so none reaches the query.
      *
      * {@inheritDoc}
+     *
+     * @since 1.0.0
      */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         return [];
     }
 
+    /**
+     * Adds no preview controls, because the page decides which posts show.
+     *
+     * @since 1.0.0
+     */
     public function register_preview_controls(PreviewablePageBase $document): void
     {
         // The page decides the posts, so there is nothing to choose.
     }
 
+    /**
+     * Returns the Posts source's default preview item, the most recent post.
+     *
+     * @since 1.0.0
+     */
     public function resolve_preview_item(array $settings): ?LoopItemInterface
     {
         return $this->preview->resolve_preview_item([]);

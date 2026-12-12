@@ -15,16 +15,26 @@ use Elemacy\TemplateLibrary\TypeRegistry;
  * button) inside the Elementor editor preview, so authors see the popup as it
  * appears on the site — like Elementor Pro's popup editor.
  *
- * @internal
+ * @since 1.0.0
  */
 class EditorPreview
 {
+    /**
+     * Hooks the popup preview styles and script into the Elementor preview.
+     *
+     * @since 1.0.0
+     */
     public function register_hooks(): void
     {
         add_action('elementor/preview/enqueue_styles', [$this, 'enqueue']);
         add_action('elementor/preview/enqueue_scripts', [$this, 'enqueue_script']);
     }
 
+    /**
+     * Adds inline styles that frame a popup in the Elementor preview.
+     *
+     * @since 1.0.0
+     */
     public function enqueue(): void
     {
         if (!$this->is_popup_preview()) {
@@ -38,6 +48,11 @@ class EditorPreview
         wp_add_inline_style('elemacy-popup-preview', $css);
     }
 
+    /**
+     * Enqueues the popup preview script when a popup is being previewed.
+     *
+     * @since 1.0.0
+     */
     public function enqueue_script(): void
     {
         if (!$this->is_popup_preview()) {
@@ -57,6 +72,11 @@ class EditorPreview
         );
     }
 
+    /**
+     * Checks whether the previewed post is a popup library item.
+     *
+     * @since 1.0.0
+     */
     protected function is_popup_preview(): bool
     {
         $id = (int) get_queried_object_id();
@@ -70,6 +90,11 @@ class EditorPreview
         return in_array($type, TypeRegistry::instance()->names_in_group('popup'), true);
     }
 
+    /**
+     * Builds the preview CSS for the popup's type.
+     *
+     * @since 1.0.0
+     */
     protected function build_css(int $id): string
     {
         $type = get_post_meta($id, MetaKeys::TEMPLATE_TYPE, true);
@@ -93,6 +118,8 @@ class EditorPreview
     /**
      * Keep Elementor's document-level creation prompt limited to an empty
      * popup.
+     *
+     * @since 1.0.0
      */
     protected function empty_document_state_css(): string
     {
@@ -104,6 +131,8 @@ class EditorPreview
      * Centered/positioned box (popup + floating). Alignment comes from the
      * Position control via the --elemacy-align / --elemacy-justify variables,
      * and the frame's padding from the Screen Gap control's --elemacy-gap.
+     *
+     * @since 1.0.0
      */
     protected function frame_css(string $wrap): string
     {
@@ -114,6 +143,11 @@ class EditorPreview
         return $css;
     }
 
+    /**
+     * Returns the preview CSS for a top or bottom bar.
+     *
+     * @since 1.0.0
+     */
     protected function topbar_css(string $wrap): string
     {
         $css  = 'body{margin:0;}';
@@ -125,6 +159,8 @@ class EditorPreview
     /**
      * Overlay backdrop — always shown for a popup; colour/opacity come from the
      * overlay controls' CSS variables, so appearance updates live.
+     *
+     * @since 1.0.0
      */
     protected function overlay_css(): string
     {
@@ -142,6 +178,8 @@ class EditorPreview
      * Close Button toggle (display) and all look/size from the Close Button
      * style controls, so everything previews live. The button stays hidden until
      * the popup has content, whatever the toggle says.
+     *
+     * @since 1.0.0
      */
     protected function close_base_css(): string
     {

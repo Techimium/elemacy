@@ -13,15 +13,24 @@ use Elemacy\Core\Admin\DTO\SubMenuDTO;
  * The plugin's own top-level menu and its Core submenus. Modules add their
  * own submenus; AdminMenu orders and registers all of them on admin_menu.
  *
- * @internal
+ * @since 1.0.0
  */
 class CoreAdminMenu
 {
+    /**
+     * Stores whether the menu hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $registered = false;
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -36,6 +45,11 @@ class CoreAdminMenu
         add_action('admin_menu', [AdminMenu::class, 'register']);
     }
 
+    /**
+     * Adds the Elemacy top-level menu, its core submenus and the Pro upsell link.
+     *
+     * @since 1.0.0
+     */
     public function add_menus(): void
     {
         $plugin_menu_dto = new MenuDTO();

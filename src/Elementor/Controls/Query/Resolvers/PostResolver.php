@@ -13,22 +13,42 @@ use WP_Post;
 /**
  * Posts of any public type. `query` may narrow the post types and statuses.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostResolver implements QueryResolverInterface
 {
+    /**
+     * Resolver key for posts.
+     *
+     * @since 1.0.0
+     */
     public const KEY = 'post';
 
+    /**
+     * Returns the post resolver's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return self::KEY;
     }
 
+    /**
+     * Returns the capability needed to search posts.
+     *
+     * @since 1.0.0
+     */
     public function capability(): string
     {
         return 'edit_posts';
     }
 
+    /**
+     * Returns published posts of public types that match the term.
+     *
+     * @since 1.0.0
+     */
     public function search(array $query, string $term): array
     {
         $posts = get_posts([
@@ -48,6 +68,11 @@ class PostResolver implements QueryResolverInterface
         return array_map(fn (WP_Post $post): QueryResultDTO => $this->post_result($post), $posts);
     }
 
+    /**
+     * Returns labels of the given posts that the current user may read.
+     *
+     * @since 1.0.0
+     */
     public function titles(array $query, array $ids): array
     {
         $posts = get_posts([
@@ -75,12 +100,19 @@ class PostResolver implements QueryResolverInterface
      * A stored id may point to a post that is not published, such as the
      * author's own draft, so any status is looked up. Its title is disclosed
      * only when WordPress would let this user read the post.
+     *
+     * @since 1.0.0
      */
     private function may_read(WP_Post $post): bool
     {
         return PostStatus::PUBLISH === $post->post_status || current_user_can('read_post', $post->ID);
     }
 
+    /**
+     * Turns a post into a result labelled with its title and post type.
+     *
+     * @since 1.0.0
+     */
     private function post_result(WP_Post $post): QueryResultDTO
     {
         $post_type  = get_post_type_object($post->post_type);
@@ -98,6 +130,8 @@ class PostResolver implements QueryResolverInterface
     /**
      * Post types to search, intersected with the public types so a crafted request
      * can't enumerate private/internal post types.
+     *
+     * @since 1.0.0
      *
      * @param array<string, mixed> $query
      *

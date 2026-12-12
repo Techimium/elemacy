@@ -11,9 +11,13 @@ defined('ABSPATH') || exit;
  * the trigger already registered stays.
  *
  * @since 1.0.0
- * @api
  */
 interface TriggerRegistrarInterface
 {
+    /**
+     * Adds a popup trigger to the registry and returns the registrar.
+     *
+     * @since 1.0.0
+     */
     public function register(TriggerInterface $trigger): self;
 }

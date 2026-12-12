@@ -11,11 +11,15 @@ use WP_Post;
  * Post date helpers shared by the library item services (templates, popups,
  * blocks), so every API resource reports dates in one canonical shape.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostDates
 {
-    /** The post's publish date as a UTC 'Y-m-d H:i:s' string. */
+    /**
+     * The post's publish date as a UTC 'Y-m-d H:i:s' string.
+     *
+     * @since 1.0.0
+     */
     public static function gmt_datetime(WP_Post $post): ?string
     {
         $datetime = get_post_datetime($post, 'date', 'gmt');

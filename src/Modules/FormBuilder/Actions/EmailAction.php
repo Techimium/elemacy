@@ -15,27 +15,54 @@ defined('ABSPATH') || exit;
  * header value is sanitized and stripped of line breaks, and Reply-To only
  * takes a field value that is a clean email address.
  *
- * @internal
+ * @since 1.0.0
  */
 final class EmailAction implements FormActionInterface
 {
+    /**
+     * Renders the authored email body from a submission.
+     *
+     * @since 1.0.0
+     *
+     * @var EmailTemplate
+     */
     private EmailTemplate $template;
 
+    /**
+     * Sets up the email action with its body template renderer.
+     *
+     * @since 1.0.0
+     */
     public function __construct(EmailTemplate $template)
     {
         $this->template = $template;
     }
 
+    /**
+     * Returns the email action's saved key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'email';
     }
 
+    /**
+     * Returns the email action's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return __('Email', 'elemacy');
     }
 
+    /**
+     * Returns the email action's settings: recipients, subject, body and sender headers.
+     *
+     * @since 1.0.0
+     */
     public function settings(): array
     {
         $admin_email = (string) get_option('admin_email');
@@ -55,6 +82,11 @@ final class EmailAction implements FormActionInterface
         ];
     }
 
+    /**
+     * Sends the submission by email and reports whether WordPress accepted it.
+     *
+     * @since 1.0.0
+     */
     public function run(Submission $submission): ActionResult
     {
         $form = $submission->form();
@@ -93,7 +125,11 @@ final class EmailAction implements FormActionInterface
             : ActionResult::failure(__('Your message could not be sent. Please try again.', 'elemacy'));
     }
 
-    /** A field's value when the setting names a field, else the setting itself, if a clean address. */
+    /**
+     * A field's value when the setting names a field, else the setting itself, if a clean address.
+     *
+     * @since 1.0.0
+     */
     private function reply_to(Submission $submission, string $setting): string
     {
         $setting = trim($setting);
@@ -109,6 +145,8 @@ final class EmailAction implements FormActionInterface
 
     /**
      * A saved text setting, or the fallback when it is empty or not text.
+     *
+     * @since 1.0.0
      *
      * @param mixed $value
      */

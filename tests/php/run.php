@@ -6516,12 +6516,31 @@ check('tests/architecture/check.php fails when a persisted identifier is renamed
     return 1 === $exit_code && false !== strpos(implode("\n", $output), "'elemacy_hedaer' is no longer declared in src/Modules/ThemeBuilder/Documents/HeaderDocument.php");
 });
 
+check('tests/architecture/check.php fails on a declaration without @since and names it', static function () {
+    $fixture = dirname(__DIR__, 2) . '/src/Support/ZZDocblockFixture.php';
+    $script = dirname(__DIR__) . '/architecture/check.php';
+
+    file_put_contents($fixture, "<?php\nnamespace Elemacy\\Support;\ndefined('ABSPATH') || exit;\n/**\n * A planted class.\n *\n * @since 1.0.0\n */\nclass ZZDocblockFixture\n{\n    /**\n     * Has a summary and no version.\n     */\n    private function planted(): void\n    {\n    }\n}\n");
+
+    $output = [];
+    $exit_code = 0;
+
+    try {
+        exec('php ' . escapeshellarg($script) . ' 2>&1', $output, $exit_code);
+    } finally {
+        unlink($fixture);
+    }
+
+    return 0 !== $exit_code
+        && false !== strpos(implode("\n", $output), 'method ZZDocblockFixture::planted has no @since');
+});
+
 check('tests/architecture/check.php accepts a renamed persisted identifier once a migration names the stored value', static function () {
     $script = dirname(__DIR__) . '/architecture/check.php';
     $list = tempnam(sys_get_temp_dir(), 'elemacy-identifiers-');
     $migration = dirname(__DIR__, 2) . '/src/Core/Migrations/ZZRenameFixture.php';
     file_put_contents($list, "<?php\nreturn [['id' => 'elemacy_hedaer', 'file' => 'src/Modules/ThemeBuilder/Documents/HeaderDocument.php']];\n");
-    file_put_contents($migration, "<?php\nnamespace Elemacy\\Core\\Migrations;\ndefined('ABSPATH') || exit;\nconst ZZ_RENAMED_FROM = 'elemacy_hedaer';\n");
+    file_put_contents($migration, "<?php\nnamespace Elemacy\\Core\\Migrations;\ndefined('ABSPATH') || exit;\n/**\n * The retired name.\n *\n * @since 1.0.0\n */\nconst ZZ_RENAMED_FROM = 'elemacy_hedaer';\n");
 
     $output = [];
     $exit_code = 0;

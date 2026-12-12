@@ -8,7 +8,6 @@ defined('ABSPATH') || exit;
  * Contract for validation rule.
  *
  * @since 1.0.0
- * @internal
  */
 interface RuleInterface
 {
@@ -41,6 +40,8 @@ interface RuleInterface
 
     /**
      * Check if the rule is for a specific data type.
+     *
+     * @since 1.0.0
      */
     public function is_check_strict_data_type();
 }

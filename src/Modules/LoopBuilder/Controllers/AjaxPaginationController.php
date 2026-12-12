@@ -23,19 +23,49 @@ use Elemacy\Loop\LoopQueryDispatcher;
  * strictly in that order: every authorization check below must complete before
  * the first source query or Elementor render.
  *
- * @internal
+ * @since 1.0.0
  */
 class AjaxPaginationController
 {
+    /**
+     * Decides what a public request may load from a data source.
+     *
+     * @since 1.0.0
+     *
+     * @var PublicRenderPolicy
+     */
     protected PublicRenderPolicy $policy;
+    /**
+     * Finds the published loop definition a request refers to.
+     *
+     * @since 1.0.0
+     *
+     * @var PublishedLoopDefinitionResolver
+     */
     protected PublishedLoopDefinitionResolver $resolver;
+    /**
+     * Verifies the signed context sent with a request.
+     *
+     * @since 1.0.0
+     *
+     * @var PaginationContextSigner
+     */
     protected PaginationContextSigner $signer;
+    /**
+     * Renders the pagination markup of the loaded page.
+     *
+     * @since 1.0.0
+     *
+     * @var PaginationRenderer
+     */
     protected PaginationRenderer $pagination_renderer;
 
     /**
      * Built by the container; the shared registries behind these services
      * resolve to their populated singletons through the bindings each owner
      * registers.
+     *
+     * @since 1.0.0
      */
     public function __construct(
         PublicRenderPolicy $policy,
@@ -49,6 +79,11 @@ class AjaxPaginationController
         $this->pagination_renderer = $pagination_renderer;
     }
 
+    /**
+     * Authorizes a later-page request and responds with its items and pagination.
+     *
+     * @since 1.0.0
+     */
     public function index(Request $request)
     {
         $public_request = PublicLoopRequest::from_json($request->get_string('request'));
@@ -134,6 +169,8 @@ class AjaxPaginationController
      * Page links for the base a widget's classic render handed the browser:
      * the widget's own argument on the page URL (page one without it), or the
      * site's paged URLs with the page number where `%#%` is.
+     *
+     * @since 1.0.0
      *
      * @param string $base      A URL of this site, with `%#%` where the page number goes.
      * @param string $widget_id

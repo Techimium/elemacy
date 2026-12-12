@@ -8,12 +8,13 @@ defined('ABSPATH') || exit;
  * Validates that a value is an integer.
  *
  * @since 1.0.0
- * @internal
  */
 class IntegerRule extends BaseRule
 {
     /**
      * Check for strict data type
+     *
+     * @since 1.0.0
      *
      * @var bool
      */
@@ -21,6 +22,8 @@ class IntegerRule extends BaseRule
 
     /**
      * Check if the value is a valid integer.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -31,6 +34,8 @@ class IntegerRule extends BaseRule
 
     /**
      * Get the error message for an invalid integer value.
+     *
+     * @since 1.0.0
      *
      * @return string
      */

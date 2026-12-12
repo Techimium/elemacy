@@ -21,21 +21,47 @@ use Elemacy\TemplateLibrary\LibraryPostType;
  * container's auto-wiring alone. Never bind it, or anything it takes, in a
  * provider: the binding would not exist on those paths.
  *
- * @internal
+ * @since 1.0.0
  */
 class SiteInstaller
 {
     /**
      * The site-count-independent option a bounded network activation leaves
      * behind when more sites remain than fit in one batch.
+     *
+     * @since 1.0.0
      */
     public const NETWORK_SEED_OFFSET_OPTION = 'elemacy_network_seed_offset';
 
+    /**
+     * Number of sites seeded in one batch after network activation.
+     *
+     * @since 1.0.0
+     */
     public const NETWORK_SEED_BATCH_SIZE = 100;
 
+    /**
+     * Iterator that processes network sites in batches.
+     *
+     * @since 1.0.0
+     *
+     * @var SiteBatchIterator
+     */
     protected SiteBatchIterator $sites;
+    /**
+     * Migrator that schedules the data migrations.
+     *
+     * @since 1.0.0
+     *
+     * @var Migrator
+     */
     protected Migrator $migrator;
 
+    /**
+     * Sets up the installer with the site iterator and migrator.
+     *
+     * @since 1.0.0
+     */
     public function __construct(SiteBatchIterator $sites, Migrator $migrator)
     {
         $this->sites = $sites;
@@ -45,6 +71,8 @@ class SiteInstaller
     /**
      * Must run while the plugin file loads: register_activation_hook()
      * attaches nothing once that moment has passed.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -60,6 +88,10 @@ class SiteInstaller
     }
 
     /**
+     * Seeds the site, or starts batched seeding on network activation.
+     *
+     * @since 1.0.0
+     *
      * @param bool $network_wide
      */
     public function activate($network_wide = false): void
@@ -75,6 +107,10 @@ class SiteInstaller
     }
 
     /**
+     * Seeds a newly created site when the plugin is network active.
+     *
+     * @since 1.0.0
+     *
      * @param \WP_Site|object $new_site
      */
     public function seed_new_site($new_site): void
@@ -96,6 +132,11 @@ class SiteInstaller
         }
     }
 
+    /**
+     * Continues an unfinished network seeding, if one is pending.
+     *
+     * @since 1.0.0
+     */
     public function resume_network_seeding(): void
     {
         if (!is_multisite() || get_site_option(self::NETWORK_SEED_OFFSET_OPTION, false) === false) {
@@ -111,6 +152,8 @@ class SiteInstaller
      * receives its own real request (the batch has not reached it yet, or
      * predates this mechanism entirely) seeds itself here, once, on that
      * request — no coordination with the network-wide job required.
+     *
+     * @since 1.0.0
      */
     public function seed_current_site_if_missing(): void
     {
@@ -131,6 +174,8 @@ class SiteInstaller
      * diagnostics/the fired hook's own args only) and which data migrations
      * have actually applied (SCHEMA_VERSION — Migrator's own marker, advanced
      * only inside Migrator::run itself, one completed step at a time).
+     *
+     * @since 1.0.0
      */
     public function sync_version(): void
     {
@@ -139,6 +184,11 @@ class SiteInstaller
 
         if ($installed_version !== ELEMACY_VERSION) {
             update_option(OptionKeys::DB_VERSION, ELEMACY_VERSION);
+            /**
+             * Fires when the stored plugin version changes, with old and new versions.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::VERSION_UPDATED_ACTION, (string) $installed_version, ELEMACY_VERSION);
         }
 
@@ -149,6 +199,11 @@ class SiteInstaller
         $this->migrator->schedule($is_fresh_install);
     }
 
+    /**
+     * Seeds the next batch of sites and saves how far it got.
+     *
+     * @since 1.0.0
+     */
     protected function continue_network_seeding(): void
     {
         $offset = (int) get_site_option(self::NETWORK_SEED_OFFSET_OPTION, 0);
@@ -175,6 +230,8 @@ class SiteInstaller
      * `flush_rewrite_rules()` is unreliable inside a switched blog, so
      * network paths drop the `rewrite_rules` option instead — that site
      * regenerates them (with the library CPT registered) on its next request.
+     *
+     * @since 1.0.0
      */
     protected function seed_site(bool $flush_now = false): void
     {

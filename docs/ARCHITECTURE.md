@@ -77,7 +77,7 @@ The rules:
 - Anything the container builds (controllers, application services) declares its dependencies as required constructor parameters. No `?Dependency $x = null` defaults there: auto-wiring resolves a class-typed parameter even when it has a default, so the default never applies.
 - Anything documented as overridable through the container is a public contract: keep its class name and behavior stable.
 - Every process-wide registry keeps its `::instance()` accessor for hook callbacks and is also bound in the container by the layer or module that owns it, so a container-built service always receives the populated singleton and never a fresh empty copy.
-- Each service an add-on may use is published as a small interface in its area's `Contracts/` folder and bound, by the provider that owns the service, to that same live instance. `ContainerInterface` binds to the container itself. Add-ons see only these interfaces and the other `@api` symbols (`docs/CONTRACTS.md` § PHP extension contract); the implementations stay `@internal` and free to change.
+- Each service an add-on may use is published as a small interface in its area's `Contracts/` folder and bound, by the provider that owns the service, to that same live instance. `ContainerInterface` binds to the container itself. Add-ons build on these interfaces and the documented hooks (`docs/CONTRACTS.md` § PHP extension contract); the implementations stay free to change.
 - A shared registry accepts a real implementation superseding a Pro placeholder, and rejects the reverse. Free ships placeholders for the identifiers Pro implements; Pro registers after Free, so the real one wins. A placeholder arriving after a real implementation can only downgrade a live feature, so `Core\Capabilities\RegistryIdentifierGuard` refuses it rather than trusting registration order.
 - `Container::instance()` is reached for only inside classes that Elementor or WordPress instantiate (widgets, documents, dynamic tags, hook callbacks) and inside bootstrap. Application services never locate their own dependencies.
 - Route and AJAX handlers are resolved through the container lazily, inside the transport error boundary.
@@ -93,10 +93,11 @@ The rules:
 5. No retired public popup or form name appears in shipped source.
 6. Every REST route and URL is versioned (`elemacy/v1/...`).
 7. Every widget type is `elemacy-` plus lowercase hyphenated words.
-8. PHP extension contract: every Free class carries `@api` or `@internal`, interfaces live in `Contracts/`, Pro references only `@api` symbols (`docs/CONTRACTS.md` § PHP extension contract).
+8. PHP extension contract: interfaces live in `Contracts/`, and every Free class Pro names exists (`docs/CONTRACTS.md` § PHP extension contract).
 9. One layout for Free and Pro (§ Where files go).
 10. One admin contract version in `AdminScripts` and `src-react/contract/package.json`.
 11. The shared loop engine names no concrete widget type.
+12. Every declaration and Elemacy hook in shipped PHP has a docblock with a summary and `@since`.
 
 The check also enforces the PHP 7.4 syntax floor and dynamic-tag naming; those carry no number.
 

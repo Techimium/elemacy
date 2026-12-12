@@ -14,13 +14,22 @@ use JsonException;
  * Signs/verifies the opaque host-context token a public pagination request
  * carries. See docs/features/loop-builder.md § Rationale.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PaginationContextSigner
 {
+    /**
+     * Label mixed into the signing key of pagination tokens.
+     *
+     * @since 1.0.0
+     */
     private const PURPOSE = 'elemacy_loop_context';
 
     /**
+     * Creates a signed token holding the loop's host context.
+     *
+     * @since 1.0.0
+     *
      * @param int    $owner_id The document that owns the loop widget.
      * @param string $widget_id The loop widget's Elementor element id.
      * @param string $fingerprint The saved widget definition's fingerprint.
@@ -44,6 +53,10 @@ final class PaginationContextSigner
     }
 
     /**
+     * Checks a signed token and returns its placement type and facts.
+     *
+     * @since 1.0.0
+     *
      * @param string $token Claimed opaque context from a validated PublicLoopRequest.
      * @return array{type: string, facts: array}
      * @throws ValidationException If the token is missing, tampered, or bound to another site/definition.
@@ -117,17 +130,33 @@ final class PaginationContextSigner
         ];
     }
 
+    /**
+     * Returns the HMAC signature of the encoded claims.
+     *
+     * @since 1.0.0
+     */
     private static function mac(string $encoded): string
     {
         return hash_hmac('sha256', $encoded, wp_salt('auth') . '|' . self::PURPOSE);
     }
 
+    /**
+     * Encodes the JSON string as URL-safe base64.
+     *
+     * @since 1.0.0
+     */
     private static function encode(string $json): string
     {
         return rtrim(strtr(base64_encode($json), '+/', '-_'), '='); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- URL-safe encoding of a signed, public token.
     }
 
-    /** @throws ValidationException On non-base64url input. */
+    /**
+     * Decodes a URL-safe base64 string, rejecting invalid input.
+     *
+     * @since 1.0.0
+     *
+     * @throws ValidationException On non-base64url input.
+     */
     private static function decode(string $encoded): string
     {
         if (!preg_match('/\A[A-Za-z0-9_-]+\z/', $encoded)) {
@@ -141,6 +170,11 @@ final class PaginationContextSigner
         return $decoded;
     }
 
+    /**
+     * Returns the error for a loop that cannot be served.
+     *
+     * @since 1.0.0
+     */
     private static function unavailable(): ValidationException
     {
         return PublicRenderPolicy::unavailable();

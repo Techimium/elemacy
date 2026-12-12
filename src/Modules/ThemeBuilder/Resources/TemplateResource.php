@@ -10,10 +10,17 @@ use Elemacy\Modules\ThemeBuilder\Services\TemplateDisplaySummary;
 use Elemacy\Http\Resource;
 
 /**
- * @internal
+ * REST representation of a theme template.
+ *
+ * @since 1.0.0
  */
 class TemplateResource extends Resource
 {
+    /**
+     * Returns the template with its edit link, conditions and display summary.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [
@@ -39,6 +46,8 @@ class TemplateResource extends Resource
      * {@see \Elemacy\Core\Capabilities\FeatureAvailability} so the admin app
      * can identify an unavailable saved condition instead of it merely
      * appearing unset.
+     *
+     * @since 1.0.0
      *
      * @param \Elemacy\Conditions\DTO\ConditionRuleDTO[] $conditions
      * @return array<int, array<string, mixed>>

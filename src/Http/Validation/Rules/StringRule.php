@@ -8,12 +8,13 @@ defined('ABSPATH') || exit;
  * Validates that the given value is a string.
  *
  * @since 1.0.0
- * @internal
  */
 class StringRule extends BaseRule
 {
     /**
      * Check for strict data type
+     *
+     * @since 1.0.0
      *
      * @var bool
      */
@@ -21,6 +22,8 @@ class StringRule extends BaseRule
 
     /**
      * Determine if the value is a string.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -31,6 +34,8 @@ class StringRule extends BaseRule
 
     /**
      * Get the error message for a non-string value.
+     *
+     * @since 1.0.0
      *
      * @return string
      */

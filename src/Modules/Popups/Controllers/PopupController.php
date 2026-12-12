@@ -16,17 +16,36 @@ use Elemacy\Modules\Popups\Resources\PopupResource;
 use Elemacy\Modules\Popups\Services\PopupService;
 
 /**
- * @internal
+ * Handles the REST requests that list, read, change and delete popups.
+ *
+ * @since 1.0.0
  */
 class PopupController
 {
+    /**
+     * Popup service that does the work behind each request.
+     *
+     * @since 1.0.0
+     *
+     * @var mixed
+     */
     protected $service;
 
+    /**
+     * Stores the popup service used by the request handlers.
+     *
+     * @since 1.0.0
+     */
     public function __construct(PopupService $service)
     {
         $this->service = $service;
     }
 
+    /**
+     * Returns a filtered, paginated list of popups.
+     *
+     * @since 1.0.0
+     */
     public function index(Request $request)
     {
         $filter_dto = PopupListFilterDTO::from_array($request->all());
@@ -41,6 +60,11 @@ class PopupController
         ]);
     }
 
+    /**
+     * Returns one popup by ID.
+     *
+     * @since 1.0.0
+     */
     public function show(Request $request, $id)
     {
         $popup = $this->service->get_or_fail((int) $id);
@@ -51,6 +75,11 @@ class PopupController
         ]);
     }
 
+    /**
+     * Creates a popup and returns it.
+     *
+     * @since 1.0.0
+     */
     public function store(CreatePopupRequest $request)
     {
         $popup = $this->service->create(CreatePopupDTO::from_array($request->clean()));
@@ -61,6 +90,11 @@ class PopupController
         ], Response::CREATED);
     }
 
+    /**
+     * Updates a popup and returns it.
+     *
+     * @since 1.0.0
+     */
     public function update(UpdatePopupRequest $request, $id)
     {
         $popup = $this->service->update((int) $id, UpdatePopupDTO::from_array($request->clean()));
@@ -71,6 +105,11 @@ class PopupController
         ]);
     }
 
+    /**
+     * Copies a popup and returns the copy.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(Request $request, $id)
     {
         $popup = $this->service->duplicate((int) $id);
@@ -81,6 +120,11 @@ class PopupController
         ], Response::CREATED);
     }
 
+    /**
+     * Deletes a popup.
+     *
+     * @since 1.0.0
+     */
     public function destroy(Request $request, $id)
     {
         $this->service->delete((int) $id);

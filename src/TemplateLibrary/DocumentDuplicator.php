@@ -13,7 +13,7 @@ use WP_Post;
  * boundary {@see LibraryRepository}/{@see DocumentWriter} use, instead of each
  * of the three application services running its own copy loop.
  *
- * @internal
+ * @since 1.0.0
  */
 class DocumentDuplicator
 {
@@ -21,6 +21,8 @@ class DocumentDuplicator
      * Prefixes never copied regardless of group: WordPress's own per-editor
      * edit-lock bookkeeping, which belongs to whoever is editing the source,
      * never the duplicate.
+     *
+     * @since 1.0.0
      */
     protected const EXCLUDED_PREFIXES = ['_edit_lock', '_edit_last'];
 
@@ -28,12 +30,33 @@ class DocumentDuplicator
      * Elementor's own generated, per-document caches — CSS, registered
      * front-end assets, and the element-output cache — none of which is
      * authoring data; a new document regenerates all three for itself.
+     *
+     * @since 1.0.0
      */
     protected const EXCLUDED_KEYS = ['_elementor_css', '_elementor_page_assets', '_elementor_element_cache'];
 
+    /**
+     * Repository for library posts and their meta.
+     *
+     * @since 1.0.0
+     *
+     * @var LibraryRepository
+     */
     protected LibraryRepository $repository;
+    /**
+     * Writes library documents and keeps their type in step.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentWriter
+     */
     protected DocumentWriter $writer;
 
+    /**
+     * Stores the library repository and document writer.
+     *
+     * @since 1.0.0
+     */
     public function __construct(LibraryRepository $repository, DocumentWriter $writer)
     {
         $this->repository = $repository;
@@ -41,6 +64,10 @@ class DocumentDuplicator
     }
 
     /**
+     * Copies a library item and its meta into a new draft and returns its ID.
+     *
+     * @since 1.0.0
+     *
      * @param int         $id The library item to duplicate.
      * @param string      $group The library group it must belong to.
      * @param string[]    $extra_excluded_meta Additional keys this specific caller already knows to
@@ -89,10 +116,19 @@ class DocumentDuplicator
     }
 
     /**
+     * Returns the meta keys that a duplicate must not copy.
+     *
+     * @since 1.0.0
+     *
      * @return string[]
      */
     protected function excluded_meta(string $group, WP_Post $source, array $extra_excluded_meta): array
     {
+        /**
+         * Filters extra meta keys to skip when a library item is duplicated.
+         *
+         * @since 1.0.0
+         */
         return array_values(array_unique(array_merge(
             self::EXCLUDED_KEYS,
             $extra_excluded_meta,
@@ -109,6 +145,8 @@ class DocumentDuplicator
      * both call wp_unslash() on the value they are given (WordPress's own
      * convention: callers are expected to pass slashed input, as $_POST
      * already is).
+     *
+     * @since 1.0.0
      */
     protected function copy_meta(WP_Post $source, int $new_id, array $excluded): void
     {
@@ -129,6 +167,11 @@ class DocumentDuplicator
         }
     }
 
+    /**
+     * Checks whether a meta key is excluded by name or prefix.
+     *
+     * @since 1.0.0
+     */
     protected function is_excluded(string $meta_key, array $excluded): bool
     {
         foreach (self::EXCLUDED_PREFIXES as $prefix) {

@@ -15,10 +15,17 @@ use Elemacy\Elementor\Rendering\Support\LoopDynamicCss;
  * Loop widgets, which render post IDs that aren't the current page and can't
  * rely on Elementor's own <head> enqueue timing.
  *
- * @internal
+ * @since 1.0.0
  */
 class ClassicCssRenderer
 {
+    /**
+     * Checks which Elementor features are available.
+     *
+     * @since 1.0.0
+     *
+     * @var Capabilities
+     */
     protected Capabilities $capabilities;
 
     /**
@@ -26,10 +33,17 @@ class ClassicCssRenderer
      * module (see docs/ELEMENTOR-COMPATIBILITY.md's history of that
      * dependency).
      *
+     * @since 1.0.0
+     *
      * @var ElementTreeWalker
      */
     protected ElementTreeWalker $element_tree;
 
+    /**
+     * Sets up the renderer with a capability checker and tree walker.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?Capabilities $capabilities = null, ?ElementTreeWalker $element_tree = null)
     {
         $this->capabilities = $capabilities ?? new Capabilities();
@@ -40,27 +54,41 @@ class ClassicCssRenderer
      * A render_base() outcome: Elementor already wrote this post's CSS to a
      * cached, cache-busted file on disk — the caller should reference it by
      * URL instead of inlining its content.
+     *
+     * @since 1.0.0
      */
     public const DELIVERY_LINK = 'link';
 
     /**
      * A render_base() outcome: this post's CSS must be printed as literal CSS
      * text (no external file exists for it, or none should be trusted).
+     *
+     * @since 1.0.0
      */
     public const DELIVERY_INLINE = 'inline';
 
     /**
      * A render_base() outcome: there is no CSS to deliver for this post.
+     *
+     * @since 1.0.0
      */
     public const DELIVERY_NONE = 'none';
 
     /**
+     * Post IDs whose automatic dynamic CSS printing is turned off.
+     *
+     * @since 1.0.0
+     *
      * @var array<int, true> Post IDs Elementor's own automatic dynamic-CSS
      *                        auto-print is suppressed for, this request.
      */
     protected static array $suppressed_dynamic_auto_print = [];
 
     /**
+     * Stores whether the filter that blocks dynamic CSS is attached.
+     *
+     * @since 1.0.0
+     *
      * @var bool Whether the should_enqueue filter has been hooked yet.
      */
     protected static bool $suppression_hooked = false;
@@ -69,6 +97,8 @@ class ClassicCssRenderer
      * Disables Elementor's own automatic "print this document's dynamic CSS on
      * enqueue" behavior for $post_id (see elementor/css-file/post/enqueue ->
      * DynamicTags\Manager::after_enqueue_post_css()).
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return void
@@ -97,6 +127,8 @@ class ClassicCssRenderer
      * learns which of the post's elements use a dynamic tag (persisted to
      * postmeta as a side effect of Post_CSS::update()) — render_dynamic() depends
      * on this having run at least once.
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return array{type: string, content: string} `type` is one of the
@@ -159,6 +191,8 @@ class ClassicCssRenderer
      * the selector rewritten from the template's own `.elementor-{id}` to
      * $selector_prefix so it only applies to that one rendered item.
      *
+     * @since 1.0.0
+     *
      * @param int    $template_id
      * @param string $item_identity
      * @param string $selector_prefix
@@ -182,6 +216,8 @@ class ClassicCssRenderer
     /**
      * Whether $post_id has any control value bound to a dynamic tag, so
      * callers can skip render_dynamic() entirely when it would be a no-op.
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return bool

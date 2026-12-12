@@ -13,45 +13,85 @@ use Elementor\Widget_Accordion;
 /**
  * Renders an Elementor accordion populated from an ACF repeater field.
  *
- * @internal
+ * @since 1.0.0
  */
 class AcfAccordion extends Widget_Accordion
 {
+    /**
+     * Returns the ACF Accordion widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-acf-accordion';
     }
 
+    /**
+     * Returns the ACF Accordion widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('ACF Accordion', 'elemacy');
     }
 
+    /**
+     * Returns the ACF Accordion widget's icon class.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-bullet-list';
     }
 
+    /**
+     * Returns the ACF Accordion widget's categories.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return ['elemacy'];
     }
 
+    /**
+     * Returns the ACF Accordion widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['accordion', 'faq', 'acf', 'repeater', 'dynamic'];
     }
 
+    /**
+     * Returns true, as the ACF Accordion widget's output depends on field values.
+     *
+     * @since 1.0.0
+     */
     protected function is_dynamic_content(): bool
     {
         return true;
     }
 
+    /**
+     * Returns true so the widget is listed in the editor panel.
+     *
+     * @since 1.0.0
+     */
     public function show_in_panel(): bool
     {
         return true;
     }
 
+    /**
+     * Returns the script handles the ACF Accordion widget needs.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends()
     {
         return ['elemacy-acf-accordion'];
@@ -60,12 +100,19 @@ class AcfAccordion extends Widget_Accordion
     /**
      * Inherits the .elementor-widget-accordion class so the core accordion CSS
      * targets this widget as well.
+     *
+     * @since 1.0.0
      */
     protected function get_html_wrapper_class()
     {
         return 'elementor-widget-accordion';
     }
 
+    /**
+     * Replaces the accordion's manual items with ACF repeater field controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         parent::register_controls();
@@ -107,6 +154,11 @@ class AcfAccordion extends Widget_Accordion
         $this->end_injection();
     }
 
+    /**
+     * Returns the settings with the accordion items filled from the ACF repeater.
+     *
+     * @since 1.0.0
+     */
     public function get_settings_for_display($setting_key = null)
     {
         $settings = parent::get_settings_for_display();
@@ -117,6 +169,10 @@ class AcfAccordion extends Widget_Accordion
     }
 
     /**
+     * Builds the accordion items from the rows of the ACF repeater.
+     *
+     * @since 1.0.0
+     *
      * @return array<int, array{tab_title: string, tab_content: string}>
      */
     private function build_tabs(array $settings): array
@@ -146,6 +202,11 @@ class AcfAccordion extends Widget_Accordion
         return $tabs;
     }
 
+    /**
+     * Renders the accordion, with FAQ schema when it is enabled.
+     *
+     * @since 1.0.0
+     */
     protected function render()
     {
         $settings = $this->get_settings_for_display();
@@ -236,6 +297,8 @@ class AcfAccordion extends Widget_Accordion
      * Disable Elementor's JS template — items come from PHP-resolved ACF data
      * and have no client-side representation. Editor preview falls back to the
      * AJAX-rendered PHP output above.
+     *
+     * @since 1.0.0
      */
     protected function content_template()
     {

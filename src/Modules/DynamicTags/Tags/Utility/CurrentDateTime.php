@@ -10,25 +10,47 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that shows the current date or time.
+ *
+ * @since 1.0.0
  */
 class CurrentDateTime extends Tag
 {
+    /**
+     * Returns the Current Date Time tag's unique name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-current-date-time';
     }
 
+    /**
+     * Returns the Current Date Time tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Current Date Time', 'elemacy');
     }
 
+    /**
+     * Returns the group the Current Date Time tag is listed under.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the control categories the Current Date Time tag can feed.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [
@@ -37,6 +59,11 @@ class CurrentDateTime extends Tag
         ];
     }
 
+    /**
+     * Registers the Current Date Time tag's format controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -77,6 +104,11 @@ class CurrentDateTime extends Tag
         );
     }
 
+    /**
+     * Prints the current date in the site's time zone and the chosen format.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $format = $this->get_settings('format');

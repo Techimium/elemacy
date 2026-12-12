@@ -26,35 +26,67 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityRegistrarInterface;
 use Elemacy\Modules\ThemeBuilder\Contracts\ThemeChromeInterface;
 
 /**
- * @internal
+ * Module for header, footer, single, archive, search and 404 templates.
+ *
+ * @since 1.0.0
  */
 class ThemeBuilder extends Module
 {
+    /**
+     * Returns the Theme Builder module's slug.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'theme-builder';
     }
 
+    /**
+     * Returns true, as Theme Builder is active by default.
+     *
+     * @since 1.0.0
+     */
     public function is_default_active(): bool
     {
         return true;
     }
 
+    /**
+     * Returns the Theme Builder module's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title(): string
     {
         return __('Theme Builder', 'elemacy');
     }
 
+    /**
+     * Returns the Theme Builder module's icon name.
+     *
+     * @since 1.0.0
+     */
     public function get_icon(): string
     {
         return 'layers';
     }
 
+    /**
+     * Returns the Theme Builder module's description.
+     *
+     * @since 1.0.0
+     */
     public function get_description(): string
     {
         return __('Design headers, footers, archives and other site-wide templates that apply across your theme.', 'elemacy');
     }
 
+    /**
+     * Binds the Theme Builder registries and public contracts in the container.
+     *
+     * @since 1.0.0
+     */
     public function register(ContainerInterface $container): void
     {
         foreach ([LocationRegistry::class, CompatibilityManager::class, ThemeBuilderManager::class] as $registry) {
@@ -67,6 +99,11 @@ class ThemeBuilder extends Module
         $container->bind(ThemeChromeInterface::class, static fn () => ThemeBuilderManager::instance());
     }
 
+    /**
+     * Sets up documents, rendering hooks, menu, types and locations.
+     *
+     * @since 1.0.0
+     */
     public function boot(): void
     {
         new DocumentManager();
@@ -84,6 +121,8 @@ class ThemeBuilder extends Module
      * Contributes the Theme Builder placement resolver into Widgets' public
      * pagination registry, mirroring how register_locations() below contributes
      * to Widgets' own THEME_BUILDER_LOCATIONS_REGISTER_ACTION consumers.
+     *
+     * @since 1.0.0
      */
     protected function register_placement_resolver(): void
     {
@@ -105,6 +144,8 @@ class ThemeBuilder extends Module
      * Every type but 404 is displayed only where an inclusion condition
      * matches, and starts from its broadest one. 404 offers no conditions and
      * covers every not-found request.
+     *
+     * @since 1.0.0
      */
     protected function register_types(): void
     {
@@ -152,6 +193,8 @@ class ThemeBuilder extends Module
      * Map requests to the content template type. Specific locations get lower
      * priority numbers so they win over generic ones; pro can add more via
      * THEME_BUILDER_LOCATIONS_REGISTER_ACTION.
+     *
+     * @since 1.0.0
      */
     protected function register_locations(): void
     {
@@ -162,9 +205,19 @@ class ThemeBuilder extends Module
         $registry->register('search', static fn (): bool => is_search(), 15);
         $registry->register('archive', static fn (): bool => is_archive() || is_home(), 20);
 
+        /**
+         * Fires after the built-in locations are registered, so add-ons can add more.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::THEME_BUILDER_LOCATIONS_REGISTER_ACTION, $registry);
     }
 
+    /**
+     * Registers the Theme Builder REST routes.
+     *
+     * @since 1.0.0
+     */
     public function register_routes()
     {
         require_once Utils::get_plugin_path('src/Modules/ThemeBuilder/Config/api.php');
@@ -174,6 +227,8 @@ class ThemeBuilder extends Module
      * What the Theme Builder screen needs to know about this site, added to
      * the admin app's boot data: whether Elementor Pro's Theme Builder is
      * active, so the screen can say which builder serves a location.
+     *
+     * @since 1.0.0
      */
     protected function register_admin_data(): void
     {
@@ -184,6 +239,11 @@ class ThemeBuilder extends Module
         });
     }
 
+    /**
+     * Adds the Theme Builder submenu to the Elemacy admin menu.
+     *
+     * @since 1.0.0
+     */
     public function register_admin_menu()
     {
         add_action('init', function () {

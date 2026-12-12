@@ -11,9 +11,13 @@ defined('ABSPATH') || exit;
  * the condition already registered stays.
  *
  * @since 1.0.0
- * @api
  */
 interface ConditionRegistrarInterface
 {
+    /**
+     * Adds a condition to the registry.
+     *
+     * @since 1.0.0
+     */
     public function register(ConditionInterface $condition): self;
 }

@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
  * class" for every optional/internal Elementor dependency the rendering
  * pipeline touches. See docs/features/elementor-boundary.md.
  *
- * @internal
+ * @since 1.0.0
  */
 class Capabilities
 {
@@ -17,6 +17,8 @@ class Capabilities
      * Whether Elementor is loaded at all. Every other capability below is
      * meaningless without this one; callers still check it independently
      * since a fast-harness stub can omit Elementor's classes selectively.
+     *
+     * @since 1.0.0
      */
     public function plugin_loaded(): bool
     {
@@ -26,6 +28,8 @@ class Capabilities
     /**
      * Elementor's classic per-post CSS file API
      * (Core\Files\CSS\Post) — ClassicCssRenderer::render_base().
+     *
+     * @since 1.0.0
      */
     public function classic_css_files(): bool
     {
@@ -35,6 +39,8 @@ class Capabilities
     /**
      * Elementor's classic dynamic-CSS generator (Core\DynamicTags\Dynamic_CSS)
      * — ClassicCssRenderer::render_dynamic() via LoopDynamicCss.
+     *
+     * @since 1.0.0
      */
     public function dynamic_css(): bool
     {
@@ -44,6 +50,8 @@ class Capabilities
     /**
      * Elementor's Dynamic Tags manager, specifically for its
      * DYNAMIC_SETTING_KEY constant — ClassicCssRenderer::has_dynamic_settings().
+     *
+     * @since 1.0.0
      */
     public function dynamic_tags_manager(): bool
     {
@@ -55,6 +63,8 @@ class Capabilities
      * (Modules\AtomicWidgets\Utils\Utils) — AtomicStylesRenderer's own
      * collection pass, and (until removes the dependency)
      * ClassicCssRenderer::has_dynamic_settings()'s borrowed traversal.
+     *
+     * @since 1.0.0
      */
     public function atomic_widgets(): bool
     {
@@ -65,6 +75,8 @@ class Capabilities
      * Elementor's Global Classes element-identity helper
      * (Modules\GlobalClasses\Utils\Atomic_Elements_Utils) —
      * AtomicStylesRenderer::collect_all_element_styles().
+     *
+     * @since 1.0.0
      */
     public function atomic_global_classes(): bool
     {
@@ -75,6 +87,8 @@ class Capabilities
      * Elementor's Atomic styles-to-CSS renderer
      * (Modules\AtomicWidgets\Styles\Styles_Renderer) —
      * AtomicStylesRenderer::render_styles().
+     *
+     * @since 1.0.0
      */
     public function atomic_styles_renderer(): bool
     {
@@ -85,6 +99,8 @@ class Capabilities
      * Elementor's Atomic dynamic-prop detector
      * (Modules\AtomicWidgets\DynamicTags\Dynamic_Prop_Type) —
      * AtomicStylesRenderer::contains_dynamic_value().
+     *
+     * @since 1.0.0
      */
     public function atomic_dynamic_prop_type(): bool
     {

@@ -20,14 +20,40 @@ use Elementor\Controls_Manager;
 /**
  * Other posts of the current post's type that share a term with it.
  *
- * @internal
+ * @since 1.0.0
  */
 class RelatedPostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicyInterface, SharedPageSizeSourceInterface
 {
+    /**
+     * Finds the posts related to the current post.
+     *
+     * @since 1.0.0
+     *
+     * @var RelatedPostsQuery
+     */
     protected RelatedPostsQuery $query;
+    /**
+     * Decides which settings a public request may use.
+     *
+     * @since 1.0.0
+     *
+     * @var RelatedPostsPolicy
+     */
     protected RelatedPostsPolicy $policy;
+    /**
+     * Supplies the preview item of a Loop Item template.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopDataSourceInterface
+     */
     protected LoopDataSourceInterface $preview;
 
+    /**
+     * Sets up the source with its query, policy and preview provider, or the defaults.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?RelatedPostsQuery $query = null, ?RelatedPostsPolicy $policy = null, ?LoopDataSourceInterface $preview = null)
     {
         $this->query = $query ?? new RelatedPostsQuery();
@@ -35,16 +61,31 @@ class RelatedPostsDataSource implements LoopDataSourceInterface, PublicLoopSourc
         $this->preview = $preview ?? new PostsDataSource();
     }
 
+    /**
+     * Returns the Related Posts source's key.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string
     {
         return 'related_posts';
     }
 
+    /**
+     * Returns the Related Posts source's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return esc_html__('Related Posts', 'elemacy');
     }
 
+    /**
+     * Registers the related taxonomy, order and fallback controls.
+     *
+     * @since 1.0.0
+     */
     public function register_controls(BaseWidget $widget): void
     {
         $condition = ['data_source' => $this->get_key()];
@@ -107,7 +148,13 @@ class RelatedPostsDataSource implements LoopDataSourceInterface, PublicLoopSourc
         );
     }
 
-    /** @return array<string, string> */
+    /**
+     * Returns the labels of the public taxonomies, keyed by taxonomy name.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, string>
+     */
     private function taxonomy_options(): array
     {
         $options = [];
@@ -119,22 +166,41 @@ class RelatedPostsDataSource implements LoopDataSourceInterface, PublicLoopSourc
         return $options;
     }
 
+    /**
+     * Returns the posts related to the current post for the widget settings.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         return $this->query->get_items($settings);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         return $this->policy->get_public_settings($settings, $context, $page);
     }
 
+    /**
+     * Adds no preview controls, because the Posts source already provides them.
+     *
+     * @since 1.0.0
+     */
     public function register_preview_controls(PreviewablePageBase $document): void
     {
         // A Loop Item template previews any post the same way: the Posts source owns that control.
     }
 
+    /**
+     * Returns the Posts source's default preview item, the most recent post.
+     *
+     * @since 1.0.0
+     */
     public function resolve_preview_item(array $settings): ?LoopItemInterface
     {
         return $this->preview->resolve_preview_item([]);

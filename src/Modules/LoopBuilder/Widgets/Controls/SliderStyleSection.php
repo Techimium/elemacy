@@ -10,10 +10,15 @@ use Elementor\Controls_Manager;
 /**
  * Style tab sections for every carousel widget's slides, arrows and dots.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SliderStyleSection
 {
+    /**
+     * Adds the carousel, arrow and dot style sections to the widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(BaseWidget $widget): void
     {
         self::register_carousel_style($widget);
@@ -22,6 +27,11 @@ final class SliderStyleSection
         self::register_dots_style($widget);
     }
 
+    /**
+     * Adds the style section for the space between slides.
+     *
+     * @since 1.0.0
+     */
     private static function register_carousel_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(
@@ -53,6 +63,11 @@ final class SliderStyleSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the style section for the carousel arrows.
+     *
+     * @since 1.0.0
+     */
     private static function register_navigation_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(
@@ -132,6 +147,11 @@ final class SliderStyleSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the style section for the carousel dots.
+     *
+     * @since 1.0.0
+     */
     private static function register_dots_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(

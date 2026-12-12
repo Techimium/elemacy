@@ -15,13 +15,32 @@ use WP_Post;
  * defect exists to fix: a block template whose type changed without its
  * Elementor document type following.
  *
- * @internal
+ * @since 1.0.0
  */
 class DocumentWriter
 {
+    /**
+     * Repository for library posts and their meta.
+     *
+     * @since 1.0.0
+     *
+     * @var LibraryRepository
+     */
     protected LibraryRepository $repository;
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
 
+    /**
+     * Stores the library repository and type registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(LibraryRepository $repository, TypeRegistry $types)
     {
         $this->repository = $repository;
@@ -29,6 +48,10 @@ class DocumentWriter
     }
 
     /**
+     * Creates a library item with its type meta and returns the new ID.
+     *
+     * @since 1.0.0
+     *
      * @param string      $group The library group being written.
      * @param array       $post_fields wp_insert_post()'s own $postarr (post_type is pinned by the repository).
      * @param string      $type The template type within that group.
@@ -63,6 +86,8 @@ class DocumentWriter
      * Removes a partially assembled item after one of its required writes
      * failed. A failure here must never mask the original error — it is the
      * one the caller needs to see — so it is swallowed rather than thrown.
+     *
+     * @since 1.0.0
      */
     public function compensate(int $post_id): void
     {
@@ -74,6 +99,10 @@ class DocumentWriter
     }
 
     /**
+     * Updates an owned item and its type, returning the post as read beforehand.
+     *
+     * @since 1.0.0
+     *
      * @param int         $id The library item to update.
      * @param string      $group The library group it must belong to.
      * @param array       $post_fields wp_update_post()'s own $postarr (ID is pinned by the repository).
@@ -99,6 +128,10 @@ class DocumentWriter
     }
 
     /**
+     * Returns the group's library item with this ID, or throws when not found.
+     *
+     * @since 1.0.0
+     *
      * @throws NotFoundException When $id is not an item of $group.
      */
     public function owned_or_fail(int $id, string $group): WP_Post
@@ -117,6 +150,8 @@ class DocumentWriter
      * the shared TypeRegistry — a type with no document of its
      * own, or one this registry does not recognize at all, keeps Elementor's
      * built-in page document.
+     *
+     * @since 1.0.0
      */
     public function document_type(string $type): string
     {
@@ -129,6 +164,8 @@ class DocumentWriter
      * Keeps the library type and Elementor document type meta synchronized
      * on every write that sets a type — create() and any update() that
      * changes it — so neither can go stale relative to the other.
+     *
+     * @since 1.0.0
      */
     protected function sync_type(int $id, string $type, ?string $document_type): void
     {
@@ -137,6 +174,10 @@ class DocumentWriter
     }
 
     /**
+     * Throws a validation error when the type is not part of the group.
+     *
+     * @since 1.0.0
+     *
      * @throws ValidationException When $type is not registered for $group.
      */
     protected function assert_valid_type(string $group, string $type): void

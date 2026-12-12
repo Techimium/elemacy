@@ -6,7 +6,9 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Checks that a new enough Elementor is loaded before the plugin starts.
+ *
+ * @since 1.0.0
  */
 class CompatibilityChecker
 {
@@ -16,11 +18,25 @@ class CompatibilityChecker
      * browser suites (popup hydration, AJAX Loop Grid pagination) and every
      * fast-harness check, all passing identically to the currently-tested
      * release below.
+     *
+     * @since 1.0.0
      */
     public const MIN_ELEMENTOR_VERSION = '3.35.9';
 
+    /**
+     * Stores the single shared checker.
+     *
+     * @since 1.0.0
+     *
+     * @var static
+     */
     protected static $instance = null;
 
+    /**
+     * Returns the shared compatibility checker.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -30,6 +46,11 @@ class CompatibilityChecker
         return static::$instance;
     }
 
+    /**
+     * Checks Elementor is loaded and recent enough, queuing a notice if not.
+     *
+     * @since 1.0.0
+     */
     public function check()
     {
         if (!did_action('elementor/loaded')) {
@@ -45,6 +66,11 @@ class CompatibilityChecker
         return true;
     }
 
+    /**
+     * Prints the admin notice for an Elementor version that is too old.
+     *
+     * @since 1.0.0
+     */
     public function admin_notice_outdated_elementor_version()
     {
         $message = sprintf(

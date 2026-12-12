@@ -20,21 +20,52 @@ use WP_Term;
  * setup_postdata()/$post that any existing dynamic tag or third-party widget
  * could already depend on. They only hide an enclosing ACF row.
  *
- * @internal
+ * @since 1.0.0
  */
 class TermLoopItem implements LoopItemInterface, NativeTermItemInterface, AddressableItemInterface
 {
+    /**
+     * ACF cursor that hides outer rows, created when first needed.
+     *
+     * @since 1.0.0
+     *
+     * @var AcfCursor|null
+     */
     private ?AcfCursor $acf_rows = null;
 
+    /**
+     * Term behind this loop item.
+     *
+     * @since 1.0.0
+     *
+     * @var WP_Term
+     */
     protected WP_Term $term;
+    /**
+     * Reader for custom field values.
+     *
+     * @since 1.0.0
+     *
+     * @var FieldReaderInterface
+     */
     protected FieldReaderInterface $acf;
 
+    /**
+     * Sets up a loop item for a term.
+     *
+     * @since 1.0.0
+     */
     public function __construct(WP_Term $term, ?FieldReaderInterface $acf = null)
     {
         $this->term = $term;
         $this->acf = $acf ?? new AcfFieldReader();
     }
 
+    /**
+     * Returns the term ID as the item's identity.
+     *
+     * @since 1.0.0
+     */
     public function get_identity(): string
     {
         return LoopItemIdentity::sanitize((string) $this->term->term_id);
@@ -46,6 +77,8 @@ class TermLoopItem implements LoopItemInterface, NativeTermItemInterface, Addres
      * tags reading LoopContext::current()) — a narrower, more precise seam
      * than routing everything through the generic get_field() key contract.
      *
+     * @since 1.0.0
+     *
      * @return WP_Term
      */
     public function get_term(): WP_Term
@@ -53,22 +86,41 @@ class TermLoopItem implements LoopItemInterface, NativeTermItemInterface, Addres
         return $this->term;
     }
 
+    /**
+     * Returns the term address step for this item.
+     *
+     * @since 1.0.0
+     */
     public function get_address_step(): AddressStep
     {
         return new AddressStep('term', (string) $this->term->term_id);
     }
 
-    /** Hides any enclosing ACF row while entered, so a same-named sub-field never answers for this term. */
+    /**
+     * Hides any enclosing ACF row while entered, so a same-named sub-field never answers for this term.
+     *
+     * @since 1.0.0
+     */
     public function enter(): void
     {
         $this->acf_rows()->isolate();
     }
 
+    /**
+     * Restores the ACF rows that were hidden on entering.
+     *
+     * @since 1.0.0
+     */
     public function exit(): void
     {
         $this->acf_rows()->exit();
     }
 
+    /**
+     * Returns the item's ACF cursor, creating it on first use.
+     *
+     * @since 1.0.0
+     */
     private function acf_rows(): AcfCursor
     {
         if (null === $this->acf_rows) {
@@ -79,6 +131,10 @@ class TermLoopItem implements LoopItemInterface, NativeTermItemInterface, Addres
     }
 
     /**
+     * Returns a basic term value or a custom field by key.
+     *
+     * @since 1.0.0
+     *
      * @param string $key
      * @return mixed
      */

@@ -15,14 +15,31 @@ defined('ABSPATH') || exit;
  * render state. The registries load only when a form is rendered, edited or
  * submitted.
  *
- * @internal
+ * @since 1.0.0
  */
 final class FormsBootstrap
 {
+    /**
+     * Handle shared by the form stylesheet and script.
+     *
+     * @since 1.0.0
+     */
     public const ASSET_HANDLE = 'elemacy-form';
 
+    /**
+     * Stores whether the engine's hooks are already attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     private bool $hooked = false;
 
+    /**
+     * Attaches the submission endpoint, render state reset and asset registration once.
+     *
+     * @since 1.0.0
+     */
     public function register_hooks(): void
     {
         if ($this->hooked) {
@@ -36,7 +53,11 @@ final class FormsBootstrap
         add_action('wp_enqueue_scripts', [$this, 'register_assets']);
     }
 
-    /** Registered, not enqueued: a form's builder pulls the handles in as dependencies. */
+    /**
+     * Registered, not enqueued: a form's builder pulls the handles in as dependencies.
+     *
+     * @since 1.0.0
+     */
     public function register_assets(): void
     {
         wp_register_style(self::ASSET_HANDLE, ELEMACY_URL . 'src/Modules/FormBuilder/assets/css/form.css', ['elemacy-core'], ELEMACY_VERSION);
@@ -44,7 +65,11 @@ final class FormsBootstrap
         wp_add_inline_script(self::ASSET_HANDLE, 'window.elemacyFormsConfig = ' . wp_json_encode(self::config()) . ';', 'before');
     }
 
-    /** The window.elemacyFormsConfig data. The nonce exists only for a logged-in visitor. */
+    /**
+     * The window.elemacyFormsConfig data. The nonce exists only for a logged-in visitor.
+     *
+     * @since 1.0.0
+     */
     public static function config(): array
     {
         $config = [

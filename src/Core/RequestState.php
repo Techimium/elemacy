@@ -16,22 +16,34 @@ defined('ABSPATH') || exit;
  * WP::main() serves. Code that renders outside WP::main() calls flush()
  * itself before each page.
  *
- * @internal
+ * @since 1.0.0
  */
 final class RequestState
 {
-    /** @var array<string, callable(): void> */
+    /**
+     * Cache reset callbacks, keyed by name.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, callable(): void>
+     */
     private static array $resets = [];
 
     /**
      * Registers $reset under $name; registering a name again replaces it.
+     *
+     * @since 1.0.0
      */
     public static function register(string $name, callable $reset): void
     {
         self::$resets[$name] = $reset;
     }
 
-    /** Clears every registered cache. */
+    /**
+     * Clears every registered cache.
+     *
+     * @since 1.0.0
+     */
     public static function flush(): void
     {
         foreach (self::$resets as $reset) {
@@ -43,6 +55,8 @@ final class RequestState
      * First on `wp`: after the main query is set up and before anything
      * resolves a template (theme adapters boot on `wp`, the location template
      * resolves at `template_include`) or prepares one (`wp_enqueue_scripts`).
+     *
+     * @since 1.0.0
      */
     public static function register_hooks(): void
     {

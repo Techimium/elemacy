@@ -15,14 +15,40 @@ use Elemacy\Loop\Exceptions\TemplateRecursionException;
  * its own outer layout (wrapper markup, pagination, navigation) and calls
  * render_item() once per item. See docs/features/loop-builder.md.
  *
- * @internal
+ * @since 1.0.0
  */
 final class LoopRenderer
 {
+    /**
+     * Prints the CSS of loop item templates.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopItemStyles
+     */
     private LoopItemStyles $styles;
+    /**
+     * Renders the saved templates.
+     *
+     * @since 1.0.0
+     *
+     * @var TemplateRenderer
+     */
     private TemplateRenderer $templates;
+    /**
+     * Wraps each item in its loop scope.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopItemScope
+     */
     private LoopItemScope $scope;
 
+    /**
+     * Sets up the style, template and item scope services.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?LoopItemStyles $styles = null, ?TemplateRenderer $templates = null, ?LoopItemScope $scope = null)
     {
         $this->styles = $styles ?? new LoopItemStyles();
@@ -30,6 +56,11 @@ final class LoopRenderer
         $this->scope = $scope ?? new LoopItemScope();
     }
 
+    /**
+     * Renders one item with a template, returning false if it could not be rendered.
+     *
+     * @since 1.0.0
+     */
     public function render_item(
         int $template_id,
         LoopItemInterface $item,
@@ -66,6 +97,11 @@ final class LoopRenderer
         }
     }
 
+    /**
+     * Prints the base CSS, then renders the template inside the item's scope.
+     *
+     * @since 1.0.0
+     */
     private function render_entered_item(int $template_id, LoopItemInterface $item, LoopRenderIdentity $identity, string $source, int $occurrence): bool
     {
         $this->styles->print_base_css($template_id);
@@ -90,6 +126,11 @@ final class LoopRenderer
         );
     }
 
+    /**
+     * Checks whether the template can be rendered.
+     *
+     * @since 1.0.0
+     */
     private function template_exists(int $template_id): bool
     {
         return $this->templates->exists($template_id);

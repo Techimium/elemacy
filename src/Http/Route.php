@@ -23,27 +23,83 @@ use Elemacy\Core\Container;
  * by attached middleware; a route without middleware is public. See
  * docs/features/transport.md.
  *
- * @api
+ * @since 1.0.0
  */
 class Route
 {
+    /**
+     * REST namespace given to routes created from now on.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     protected static string $namespace_name = '';
 
-    /** @var Route[] */
+    /**
+     * All routes defined so far.
+     *
+     * @since 1.0.0
+     *
+     * @var Route[]
+     */
     protected static array $routes = [];
 
+    /**
+     * REST namespace of this route.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     protected string $namespace = '';
+    /**
+     * HTTP method of this route, in lowercase.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     protected string $method = '';
+    /**
+     * Path of this route, with any placeholders.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     protected string $endpoint = '';
 
-    /** @var array{0: class-string, 1: string} */
+    /**
+     * Controller class and method that handle the route.
+     *
+     * @since 1.0.0
+     *
+     * @var array{0: class-string, 1: string}
+     */
     protected array $action = [];
+    /**
+     * Middleware classes that guard the route.
+     *
+     * @since 1.0.0
+     *
+     * @var array
+     */
     protected array $middleware = [];
 
+    /**
+     * Container used to build controllers and their arguments.
+     *
+     * @since 1.0.0
+     *
+     * @var Container
+     */
     protected Container $container;
 
     /**
      * Resolves the shared Container used to auto-wire controllers.
+     *
+     * @since 1.0.0
      */
     public function __construct()
     {
@@ -53,6 +109,8 @@ class Route
 
     /**
      * Sets the REST namespace shared by every route registered afterward.
+     *
+     * @since 1.0.0
      *
      * @param string $namespace_name The REST namespace, e.g. `elemacy/v1`.
      * @return void
@@ -64,6 +122,8 @@ class Route
 
     /**
      * Attaches one or more middleware classes to this route.
+     *
+     * @since 1.0.0
      *
      * @param string|string[] $middleware Fully-qualified middleware class name(s).
      * @return $this
@@ -78,6 +138,8 @@ class Route
     /**
      * Registers a GET route.
      *
+     * @since 1.0.0
+     *
      * @param string $endpoint The route endpoint, e.g. `/popups/{id}`.
      * @param array  $action   The controller and method, e.g. `[PopupController::class, 'show']`.
      * @return self
@@ -89,6 +151,8 @@ class Route
 
     /**
      * Registers a POST route.
+     *
+     * @since 1.0.0
      *
      * @param string $endpoint The route endpoint.
      * @param array  $action   The controller and method, e.g. `[PopupController::class, 'store']`.
@@ -102,6 +166,8 @@ class Route
     /**
      * Registers a PUT route.
      *
+     * @since 1.0.0
+     *
      * @param string $endpoint The route endpoint.
      * @param array  $action   The controller and method, e.g. `[PopupController::class, 'update']`.
      * @return self
@@ -114,6 +180,8 @@ class Route
     /**
      * Registers a DELETE route.
      *
+     * @since 1.0.0
+     *
      * @param string $endpoint The route endpoint.
      * @param array  $action   The controller and method, e.g. `[PopupController::class, 'destroy']`.
      * @return self
@@ -125,6 +193,8 @@ class Route
 
     /**
      * Shared factory behind the public HTTP-verb methods above.
+     *
+     * @since 1.0.0
      *
      * @param string $method   The HTTP method, lowercase (e.g. `get`).
      * @param string $endpoint The route endpoint.
@@ -146,6 +216,8 @@ class Route
     /**
      * Returns every route registered so far.
      *
+     * @since 1.0.0
+     *
      * @return Route[]
      */
     public static function get_routes(): array
@@ -155,6 +227,8 @@ class Route
 
     /**
      * Registers this route with WordPress.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -171,6 +245,8 @@ class Route
      * Runs the middleware pipeline. An AuthorizationException becomes a 403;
      * anything unexpected returns a generic message — never the raw exception
      * text, which can leak internals.
+     *
+     * @since 1.0.0
      *
      * @param \WP_REST_Request $rest_request The incoming REST request.
      * @return bool|WP_Error True to allow the request, or a WP_Error to deny it.
@@ -210,6 +286,8 @@ class Route
     /**
      * Converts `{param}` placeholders into the regex syntax register_rest_route() expects.
      *
+     * @since 1.0.0
+     *
      * @return string The formatted endpoint pattern.
      */
     protected function get_formatted_endpoint(): string
@@ -221,6 +299,8 @@ class Route
      * Builds the controller method's arguments: the first typed parameter is
      * hydrated from the request (a typed Request subclass validates), the rest
      * are resolved from the container or the raw request params.
+     *
+     * @since 1.0.0
      *
      * @param object           $controller   The resolved controller instance.
      * @param string           $method       The controller method being called.
@@ -267,6 +347,8 @@ class Route
     /**
      * Builds the REST callback: resolves the controller, hydrates its
      * arguments, and turns any thrown exception into a JSON response.
+     *
+     * @since 1.0.0
      *
      * @return Closure The `register_rest_route()` callback.
      */

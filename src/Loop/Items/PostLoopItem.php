@@ -23,18 +23,50 @@ use WP_Post;
  * row is hidden, so the post's own fields never resolve to a same-named
  * sub-field of that row.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostLoopItem implements LoopItemInterface, NativePostItemInterface, AddressableItemInterface
 {
+    /**
+     * Post behind this loop item.
+     *
+     * @since 1.0.0
+     *
+     * @var WP_Post
+     */
     protected WP_Post $post;
+    /**
+     * Reader for custom field values.
+     *
+     * @since 1.0.0
+     *
+     * @var FieldReaderInterface
+     */
     protected FieldReaderInterface $acf;
 
-    /** @var WordPressPostScope[] One per active enter(), so an ancestor read can enter an item that is already entered. */
+    /**
+     * Current post scopes, one for each active enter call.
+     *
+     * @since 1.0.0
+     *
+     * @var WordPressPostScope[] One per active enter(), so an ancestor read can enter an item that is already entered.
+     */
     private array $scopes = [];
 
+    /**
+     * ACF cursor that hides outer rows while the item is entered.
+     *
+     * @since 1.0.0
+     *
+     * @var AcfCursor
+     */
     private AcfCursor $acf_rows;
 
+    /**
+     * Sets up a loop item for a post.
+     *
+     * @since 1.0.0
+     */
     public function __construct(WP_Post $post, ?FieldReaderInterface $acf = null)
     {
         $this->post = $post;
@@ -42,21 +74,41 @@ class PostLoopItem implements LoopItemInterface, NativePostItemInterface, Addres
         $this->acf_rows = new AcfCursor();
     }
 
+    /**
+     * Returns the post ID as the item's identity.
+     *
+     * @since 1.0.0
+     */
     public function get_identity(): string
     {
         return LoopItemIdentity::sanitize((string) $this->post->ID);
     }
 
+    /**
+     * Returns the post behind the item.
+     *
+     * @since 1.0.0
+     */
     public function get_post(): WP_Post
     {
         return $this->post;
     }
 
+    /**
+     * Returns the post address step for this item.
+     *
+     * @since 1.0.0
+     */
     public function get_address_step(): AddressStep
     {
         return new AddressStep('post', (string) $this->post->ID);
     }
 
+    /**
+     * Makes the post the current post and hides any outer ACF row.
+     *
+     * @since 1.0.0
+     */
     public function enter(): void
     {
         $this->acf_rows->isolate();
@@ -65,6 +117,11 @@ class PostLoopItem implements LoopItemInterface, NativePostItemInterface, Addres
         $this->scopes[] = $scope;
     }
 
+    /**
+     * Restores the post and ACF context from before the last enter call.
+     *
+     * @since 1.0.0
+     */
     public function exit(): void
     {
         $scope = array_pop($this->scopes);
@@ -76,6 +133,10 @@ class PostLoopItem implements LoopItemInterface, NativePostItemInterface, Addres
     }
 
     /**
+     * Returns a basic post value or a custom field by key.
+     *
+     * @since 1.0.0
+     *
      * @param string $key
      * @return mixed
      */

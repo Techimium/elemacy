@@ -9,12 +9,16 @@ use Elemacy\Http\Exceptions\ValidationException;
 use Throwable;
 
 /**
- * @internal
+ * Turns exceptions thrown by controllers into REST responses.
+ *
+ * @since 1.0.0
  */
 class ApiExceptionHandler
 {
     /**
      * Converts a controller-thrown exception into a REST response.
+     *
+     * @since 1.0.0
      *
      * @param Throwable $exception The exception raised while handling the request.
      * @return Response
@@ -37,6 +41,8 @@ class ApiExceptionHandler
      * Builds the response for any non-ValidationException. HttpExceptions carry
      * a deliberate, client-safe message and status; everything else is logged
      * and replaced with a generic message.
+     *
+     * @since 1.0.0
      *
      * @param Throwable $exception The exception raised while handling the request.
      * @return Response

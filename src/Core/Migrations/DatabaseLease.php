@@ -7,18 +7,42 @@ defined('ABSPATH') || exit;
 /**
  * Non-autoloaded, atomically claimed lease for bounded idempotent migration steps.
  *
- * @internal
+ * @since 1.0.0
  */
 final class DatabaseLease
 {
+    /**
+     * Stores the option name that holds the lease.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $key;
+    /**
+     * Stores the token of the held lease, empty when none is held.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $token = '';
 
+    /**
+     * Sets up a lease stored under the given option name.
+     *
+     * @since 1.0.0
+     */
     public function __construct(string $key)
     {
         $this->key = $key;
     }
 
+    /**
+     * Claims the lease for the given seconds if it is free or expired.
+     *
+     * @since 1.0.0
+     */
     public function acquire(int $ttl): bool
     {
         global $wpdb;
@@ -31,6 +55,11 @@ final class DatabaseLease
         return false;
     }
 
+    /**
+     * Throws if this lease has expired or is no longer held.
+     *
+     * @since 1.0.0
+     */
     public function assert_owned(): void
     {
         global $wpdb;
@@ -40,6 +69,11 @@ final class DatabaseLease
         }
     }
 
+    /**
+     * Deletes the lease if this instance still holds it.
+     *
+     * @since 1.0.0
+     */
     public function release(): void
     {
         global $wpdb;

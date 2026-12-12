@@ -12,7 +12,6 @@ use WP_REST_Response;
  * Handles standardized REST API responses for the elemacy plugin.
  *
  * @since 1.0.0
- * @api
  */
 class Response extends WP_REST_Response implements ResponseInterface
 {
