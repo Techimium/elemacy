@@ -265,7 +265,7 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
 
         $this->add_heading($widget, 'posts_advanced_heading', esc_html__('Advanced', 'elemacy'), $condition);
         $this->add_switch($widget, PostsSettings::IGNORE_STICKY, esc_html__('Ignore Sticky Posts', 'elemacy'), '', $condition);
-        $this->add_switch($widget, PostsSettings::AVOID_DUPLICATES, esc_html__('Avoid Duplicates', 'elemacy'), esc_html__('Skips posts earlier lists on this page already showed. Has no effect on a paginated list.', 'elemacy'), $condition);
+        $this->add_switch($widget, PostsSettings::AVOID_DUPLICATES, esc_html__('Avoid Duplicates', 'elemacy'), esc_html__('Skips posts earlier lists on this page already showed. Has no effect on a paginated list. After you change this widget in the editor, its preview shows them until the page reloads.', 'elemacy'), $condition);
 
         $widget->add_control(
             PostsSettings::QUERY_ID,

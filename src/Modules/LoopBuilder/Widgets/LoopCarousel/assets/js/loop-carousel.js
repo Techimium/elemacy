@@ -73,6 +73,12 @@
         return { desktop: desktop, breakpoints: result };
     }
 
+    function mostSlidesPerView(devices) {
+        return Math.max.apply(null, Object.keys(devices.breakpoints).map(function (width) {
+            return devices.breakpoints[width].slidesPerView;
+        }));
+    }
+
     function defineHandler() {
         return class LoopCarouselHandler extends elementorModules.frontend.handlers.Base {
             getDefaultSettings() {
@@ -98,6 +104,14 @@
                 };
             }
 
+            slideCount() {
+                // This carousel's own slides, not those of one nested inside a slide.
+                return this.elements.$carousel
+                    .children('.swiper-wrapper')
+                    .children('.swiper-slide:not(.swiper-slide-duplicate)')
+                    .length;
+            }
+
             swiperOptions() {
                 var settings = this.getElementSettings();
                 var devices = breakpoints(settings);
@@ -105,7 +119,8 @@
                     slidesPerView: devices.desktop.slidesPerView,
                     slidesPerGroup: devices.desktop.slidesPerGroup,
                     spaceBetween: devices.desktop.spaceBetween,
-                    loop: settings.loop === 'yes',
+                    // A loop fills the view with copies when there are too few slides.
+                    loop: settings.loop === 'yes' && this.slideCount() > mostSlidesPerView(devices),
                     speed: number(settings.transition_speed) || 500,
                     breakpoints: devices.breakpoints
                 };
