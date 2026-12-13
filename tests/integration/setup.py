@@ -96,6 +96,8 @@ def main():
         private_socket = str(parent / 'mysql.sock')
         mysql_common = ['mysqld', '--no-defaults', '--datadir=' + str(datadir),
                         '--innodb-buffer-pool-size=64M', '--innodb-redo-log-capacity=64M']
+        if os.geteuid() == 0:
+            mysql_common.append('--user=root')
         subprocess.run(mysql_common + ['--initialize-insecure', '--log-error=' + str(parent / 'mysql-initialize.log')], check=True)
         subprocess.run(mysql_common + [
             '--daemonize', '--skip-networking', '--mysqlx=0', '--skip-log-bin',
@@ -223,7 +225,8 @@ require_once ABSPATH . 'wp-settings.php';
     manifest.write_text(json.dumps(environment, indent=2) + "\n")
 
     def wp(*arguments, **kwargs):
-        subprocess.run(["wp", "--path=" + str(root), *arguments], check=True, **kwargs)
+        root_flags = ["--allow-root"] if os.geteuid() == 0 else []
+        subprocess.run(["wp", "--path=" + str(root), *root_flags, *arguments], check=True, **kwargs)
 
     # The generated admin password is passed over stdin, never logged or stored.
     wp("core", "install", "--url=" + environment["url"], "--title=Elemacy integration",
