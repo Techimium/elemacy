@@ -9,17 +9,17 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-01T14:39:21+00:00\n"
+"POT-Creation-Date: 2026-12-13T13:03:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: elemacy\n"
 
 #. Plugin Name of the plugin
 #: elemacy.php
-#: src/Core/Admin/CoreAdminMenu.php:42
-#: src/Core/Admin/CoreAdminMenu.php:43
+#: src/Core/Admin/CoreAdminMenu.php:56
+#: src/Core/Admin/CoreAdminMenu.php:57
 #: src/Modules/DynamicTags/Config/tags.php:68
-#: src/Widgets/WidgetRegistry.php:95
+#: src/Widgets/WidgetRegistry.php:132
 msgid "Elemacy"
 msgstr ""
 
@@ -43,665 +43,523 @@ msgstr ""
 msgid "https://techimium.com"
 msgstr ""
 
-#: src/Conditions/Archive/PostType.php:29
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:67
+#: src/Conditions/Archive/PostType.php:46
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:122
 msgid "Post Type Archive"
 msgstr ""
 
-#: src/Conditions/ConditionRepository.php:70
+#: src/Conditions/ConditionRepository.php:85
 msgid "Each display condition needs a type."
 msgstr ""
 
 #. translators: %s: display condition name, e.g. "Specific Post / Page".
-#: src/Conditions/ConditionRepository.php:79
+#: src/Conditions/ConditionRepository.php:94
 #, php-format
 msgid "Choose which post \"%s\" applies to."
 msgstr ""
 
 #. translators: %d: ID of a post, term or user that no longer exists.
-#: src/Conditions/ConditionSearchService.php:63
+#: src/Conditions/ConditionSearchService.php:74
 #, php-format
 msgid "#%d (unavailable)"
 msgstr ""
 
-#: src/Conditions/DTO/ConditionRuleDTO.php:105
+#: src/Conditions/DTO/ConditionRuleDTO.php:187
 msgid "One or more conditions has an unsupported shape."
 msgstr ""
 
-#: src/Conditions/General/EntireSite.php:28
+#: src/Conditions/General/EntireSite.php:45
 msgid "Entire Site"
 msgstr ""
 
-#: src/Conditions/Placeholders/AuthorArchive.php:27
+#: src/Conditions/Placeholders/AuthorArchive.php:44
 msgid "Author Archive"
 msgstr ""
 
-#: src/Conditions/Placeholders/Blog.php:27
+#: src/Conditions/Placeholders/Blog.php:44
 msgid "Blog / Posts Page"
 msgstr ""
 
-#: src/Conditions/Placeholders/ByAuthor.php:27
+#: src/Conditions/Placeholders/ByAuthor.php:44
 msgid "By Author"
 msgstr ""
 
-#: src/Conditions/Placeholders/ChildOf.php:27
+#: src/Conditions/Placeholders/ChildOf.php:44
 msgid "Child Of"
 msgstr ""
 
-#: src/Conditions/Placeholders/DateArchive.php:27
+#: src/Conditions/Placeholders/DateArchive.php:44
 msgid "Date Archive"
 msgstr ""
 
-#: src/Conditions/Placeholders/FrontPage.php:27
+#: src/Conditions/Placeholders/FrontPage.php:44
 msgid "Front Page"
 msgstr ""
 
 #. translators: %s: taxonomy singular name, e.g. "Category".
-#: src/Conditions/Placeholders/InTaxonomy.php:56
+#: src/Conditions/Placeholders/InTaxonomy.php:92
 #, php-format
 msgid "In %s"
 msgstr ""
 
-#: src/Conditions/Placeholders/NotFound.php:27
+#: src/Conditions/Placeholders/NotFound.php:44
 msgid "404 Not Found"
 msgstr ""
 
-#: src/Conditions/Placeholders/SearchPostType.php:28
+#: src/Conditions/Placeholders/SearchPostType.php:45
 msgid "Search Results: Post Type"
 msgstr ""
 
-#: src/Conditions/Placeholders/SpecificPost.php:27
+#: src/Conditions/Placeholders/SpecificPost.php:44
 msgid "Specific Post / Page"
 msgstr ""
 
 #. translators: %s: taxonomy singular name, e.g. "Category".
-#: src/Conditions/Placeholders/TaxonomyArchive.php:56
+#: src/Conditions/Placeholders/TaxonomyArchive.php:92
 #, php-format
 msgid "%s Archive"
 msgstr ""
 
-#: src/Conditions/Search/AllResults.php:31
-#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:33
-#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:38
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:118
+#: src/Conditions/Search/AllResults.php:46
+#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:53
+#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:63
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:161
 msgid "Search Results"
 msgstr ""
 
-#: src/Conditions/Singular/PostType.php:29
-#: src/Conditions/Support/ConditionGroups.php:20
+#: src/Conditions/Singular/PostType.php:46
+#: src/Conditions/Support/ConditionGroups.php:25
 msgid "Singular"
 msgstr ""
 
-#: src/Conditions/Support/ConditionGroups.php:18
+#: src/Conditions/Support/ConditionGroups.php:23
 msgid "General"
 msgstr ""
 
-#: src/Conditions/Support/ConditionGroups.php:22
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:39
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:116
+#: src/Conditions/Support/ConditionGroups.php:27
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:79
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:159
 msgid "Archive"
 msgstr ""
 
-#: src/Conditions/Support/ConditionGroups.php:24
-#: src/Widgets/Config/widgets.php:31
-#: src/Widgets/Search/Search.php:32
-#: src/Widgets/Search/Search.php:141
-#: src/Widgets/Search/Search.php:725
-#: src/Widgets/Search/Search.php:764
+#: src/Conditions/Support/ConditionGroups.php:29
+#: src/Widgets/Config/widgets.php:38
+#: src/Widgets/Search/Search.php:59
+#: src/Widgets/Search/Search.php:198
+#: src/Widgets/Search/Search.php:795
+#: src/Widgets/Search/Search.php:822
+#: src/Widgets/Search/Search.php:866
 msgid "Search"
 msgstr ""
 
-#: src/Core/Admin/Controllers/ModuleController.php:28
+#: src/Core/Admin/Controllers/ModuleController.php:32
 msgid "Modules fetched successfully"
 msgstr ""
 
-#: src/Core/Admin/Controllers/ModuleController.php:48
+#: src/Core/Admin/Controllers/ModuleController.php:54
 msgid "This module is not available yet."
 msgstr ""
 
-#: src/Core/Admin/Controllers/ModuleController.php:59
+#: src/Core/Admin/Controllers/ModuleController.php:65
 msgid "Invalid action."
 msgstr ""
 
-#: src/Core/Admin/Controllers/ModuleController.php:65
+#: src/Core/Admin/Controllers/ModuleController.php:71
 msgid "Module toggled successfully"
 msgstr ""
 
-#: src/Core/Admin/CoreAdminMenu.php:49
-#: src/Core/Admin/CoreAdminMenu.php:50
+#: src/Core/Admin/CoreAdminMenu.php:63
+#: src/Core/Admin/CoreAdminMenu.php:64
 msgid "Overview"
 msgstr ""
 
-#: src/Core/Admin/CoreAdminMenu.php:55
-#: src/Core/Admin/CoreAdminMenu.php:56
-#: assets/admin/js/admin.js:8340
+#: src/Core/Admin/CoreAdminMenu.php:69
+#: src/Core/Admin/CoreAdminMenu.php:70
+#: assets/admin/js/admin.js:372
 msgid "Modules"
 msgstr ""
 
-#: src/Core/Admin/CoreAdminMenu.php:61
-#: src/Core/Admin/CoreAdminMenu.php:62
-#: assets/admin/js/admin.js:8340
+#: src/Core/Admin/CoreAdminMenu.php:75
+#: src/Core/Admin/CoreAdminMenu.php:76
+#: assets/admin/js/admin.js:372
 msgid "Template Library"
 msgstr ""
 
-#: src/Core/Admin/CoreAdminMenu.php:68
-#: src/Core/Admin/CoreAdminMenu.php:69
-#: assets/admin/js/admin.js:8314
+#: src/Core/Admin/CoreAdminMenu.php:82
+#: src/Core/Admin/CoreAdminMenu.php:83
+#: assets/admin/js/admin.js:302
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: src/Core/Admin/PluginLinks.php:40
+#: src/Core/Admin/PluginLinks.php:56
 msgid "Get Elemacy Pro"
 msgstr ""
 
 #. translators: %s: the unrecognized identifier saved in the configuration.
-#: src/Core/Capabilities/FeatureAvailability.php:48
+#: src/Core/Capabilities/FeatureAvailability.php:96
 #, php-format
 msgid "\"%s\" is no longer available. Its saved settings are preserved but it will not run."
 msgstr ""
 
 #. translators: %s: the identifier that requires an inactive extension.
-#: src/Core/Capabilities/FeatureAvailability.php:66
+#: src/Core/Capabilities/FeatureAvailability.php:116
 #, php-format
 msgid "\"%s\" requires an extension that is not currently active. Its saved settings are preserved but it will not run."
 msgstr ""
 
 #. translators: %s: the identifier missing a client-side handler.
-#: src/Core/Capabilities/FeatureAvailability.php:83
+#: src/Core/Capabilities/FeatureAvailability.php:135
 #, php-format
 msgid "\"%s\" cannot run in the current browser runtime and will not display automatically."
 msgstr ""
 
 #. translators: 1: required Elementor version, 2: installed Elementor version
-#: src/Core/CompatibilityChecker.php:52
+#: src/Core/CompatibilityChecker.php:78
 #, php-format
 msgid "Elemacy requires Elementor version %1$s or greater. You have version %2$s installed."
 msgstr ""
 
 #. translators: %s: lifetime value
-#: src/Core/Container.php:85
+#: src/Core/Container.php:114
 #, php-format
 msgid "Unknown lifetime %s: use Container::SHARED or Container::FRESH."
 msgstr ""
 
 #. translators: %s: Class name
-#: src/Core/Container.php:145
+#: src/Core/Container.php:184
 #, php-format
 msgid "Circular dependency detected for class %s."
 msgstr ""
 
 #. translators: %s: Class name
-#: src/Core/Container.php:212
+#: src/Core/Container.php:260
 #, php-format
 msgid "Class %s does not exist."
 msgstr ""
 
 #. translators: %s: Interface name
-#: src/Core/Container.php:219
+#: src/Core/Container.php:267
 #, php-format
 msgid "No binding is registered for contract %s. Register one with Container::bind() before resolving it."
 msgstr ""
 
 #. translators: %s: Class name
-#: src/Core/Container.php:224
+#: src/Core/Container.php:272
 #, php-format
 msgid "Class %s is abstract and cannot be instantiated."
 msgstr ""
 
 #. translators: %s: Class name
-#: src/Core/Container.php:235
+#: src/Core/Container.php:283
 #, php-format
 msgid "Class %s has a non-public constructor and cannot be instantiated."
 msgstr ""
 
 #. translators: %s: Parameter name
-#: src/Core/Container.php:257
+#: src/Core/Container.php:305
 #, php-format
 msgid "Parameter %s must have a single class type hint. Union or intersection types are not supported."
 msgstr ""
 
 #. translators: %s: Parameter name
-#: src/Core/Container.php:261
+#: src/Core/Container.php:309
 #, php-format
 msgid "Parameter %s has no default value and is not a class type the container can auto-wire. Register a Container::bind() factory for this class instead — factories, not this reflection path, are responsible for scalar configuration."
 msgstr ""
 
 #. translators: %s: dependency plugin name.
-#: src/Core/DependencyNotice.php:58
+#: src/Core/DependencyNotice.php:99
 #, php-format
 msgid "Elemacy requires %s"
 msgstr ""
 
 #. translators: %s: dependency plugin name.
-#: src/Core/DependencyNotice.php:64
+#: src/Core/DependencyNotice.php:105
 #, php-format
 msgid "Elemacy needs %s to run. It is installed but not active — activate it to get started."
 msgstr ""
 
 #. translators: %s: dependency plugin name.
-#: src/Core/DependencyNotice.php:69
+#: src/Core/DependencyNotice.php:110
 #, php-format
 msgid "Elemacy needs %s to run. Install it to get started."
 msgstr ""
 
 #. translators: %s: dependency plugin name.
-#: src/Core/DependencyNotice.php:78
+#: src/Core/DependencyNotice.php:119
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: dependency plugin name.
-#: src/Core/DependencyNotice.php:83
+#: src/Core/DependencyNotice.php:124
 #, php-format
 msgid "Install %s"
 msgstr ""
 
 #. translators: %s: module slug.
-#: src/Core/ModuleManager.php:172
+#: src/Core/ModuleManager.php:215
 #, php-format
 msgid "Module %s not found."
 msgstr ""
 
-#: src/Elementor/Controls/Query/Resolvers/PostResolver.php:73
-#: src/Modules/Popups/Support/PopupChoices.php:63
+#: src/Elementor/Controls/Query/Resolvers/PostResolver.php:120
+#: src/Modules/LoopBuilder/PostCard/PostCardText.php:38
+#: src/Modules/Popups/Support/PopupChoices.php:75
 msgid "(no title)"
 msgstr ""
 
 #. translators: 1: post title, 2: post type singular name.
 #. translators: 1: term name, 2: taxonomy singular name.
-#: src/Elementor/Controls/Query/Resolvers/PostResolver.php:78
-#: src/Elementor/Controls/Query/Resolvers/TermResolver.php:93
+#: src/Elementor/Controls/Query/Resolvers/PostResolver.php:125
+#: src/Elementor/Controls/Query/Resolvers/TermResolver.php:123
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: src/Elementor/Controls/Query/Resolvers/UserResolver.php:80
+#: src/Elementor/Controls/Query/Resolvers/UserResolver.php:119
 msgid "(no name)"
 msgstr ""
 
-#: src/Elementor/Documents/PreviewablePageBase.php:89
+#: src/Elementor/Documents/PreviewablePageBase.php:126
 msgid "Preview Settings"
 msgstr ""
 
-#: src/Elementor/Documents/PreviewablePageBase.php:100
+#: src/Elementor/Documents/PreviewablePageBase.php:137
 msgid "Apply & Preview"
 msgstr ""
 
-#: src/Elementor/Documents/PreviewablePageBase.php:104
+#: src/Elementor/Documents/PreviewablePageBase.php:141
 msgid "Preview this template with the selected content."
 msgstr ""
 
-#: src/Elementor/Documents/SinglePostPreviewDocument.php:28
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:173
+#: src/Elementor/Documents/SinglePostPreviewDocument.php:38
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:433
 msgid "Preview Content"
 msgstr ""
 
-#: src/Elementor/Documents/SinglePostPreviewDocument.php:31
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:176
+#: src/Elementor/Documents/SinglePostPreviewDocument.php:41
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:436
 msgid "Auto (most recent post)"
 msgstr ""
 
-#: src/Elementor/Documents/SinglePostPreviewDocument.php:37
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:182
+#: src/Elementor/Documents/SinglePostPreviewDocument.php:47
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:442
 msgid "Search for a real post to preview this template with. Defaults to the most recent post."
 msgstr ""
 
-#: src/Http/AjaxRouter.php:78
+#: src/Http/AjaxRouter.php:76
 msgid "AJAX actions require an explicit access policy."
 msgstr ""
 
-#: src/Http/AjaxRouter.php:85
-msgid "You do not have permission for this action."
-msgstr ""
-
-#: src/Http/AjaxRouter.php:91
-msgid "Security check failed"
-msgstr ""
-
-#: src/Http/AjaxRouter.php:232
-#: src/Http/ApiExceptionHandler.php:66
-#: src/Http/Route.php:275
+#: src/Http/AjaxRouter.php:176
+#: src/Http/ApiExceptionHandler.php:72
+#: src/Http/Route.php:282
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: src/Http/Middlewares/AdminMiddleware.php:34
+#: src/Http/Middlewares/AdminMiddleware.php:33
 msgid "You do not have permission for this action"
 msgstr ""
 
-#: src/Http/Middlewares/AuthMiddleware.php:33
+#: src/Http/Middlewares/AuthMiddleware.php:32
 msgid "You have to be logged in"
 msgstr ""
 
 #. translators: %s: Parameter name
-#: src/Http/Route.php:330
+#: src/Http/Route.php:336
 #, php-format
 msgid "Parameter %s must not be a built-in type."
 msgstr ""
 
 #. translators: %s: Route endpoint
-#: src/Http/Route.php:353
+#: src/Http/Route.php:361
 #, php-format
 msgid "Invalid controller action for the route %s"
 msgstr ""
 
 #. translators: %s: Controller class
-#: src/Http/Route.php:360
+#: src/Http/Route.php:368
 #, php-format
 msgid "Controller %s not found"
 msgstr ""
 
 #. translators: 1: Method name, 2: Controller class
-#: src/Http/Route.php:367
+#: src/Http/Route.php:375
 #, php-format
 msgid "The method %1$s is missing in the controller %2$s"
 msgstr ""
 
-#: src/Http/Sanitizer.php:319
+#: src/Http/Sanitizer.php:378
 msgid "The rule type cannot be null."
 msgstr ""
 
-#: src/Http/Sanitizer.php:427
+#: src/Http/Sanitizer.php:486
 msgid "Provide valid rule type."
 msgstr ""
 
 #. translators: %s: field name
-#: src/Http/Validation/Rules/ArrayRule.php:41
+#: src/Http/Validation/Rules/ArrayRule.php:46
 #, php-format
 msgid "The %s must be an array."
 msgstr ""
 
 #. translators: %s: field name
-#: src/Http/Validation/Rules/BaseRule.php:159
-#: src/Http/Validation/Rules/Sanitizer.php:35
+#: src/Http/Validation/Rules/BaseRule.php:188
 #, php-format
 msgid "The %s field is invalid."
 msgstr ""
 
-#. translators: %s: field name
-#: src/Http/Validation/Rules/BooleanRule.php:54
-#, php-format
-msgid "The %s must be a boolean."
-msgstr ""
-
-#. translators: 1: field name, 2: date format
-#: src/Http/Validation/Rules/DateFormatRule.php:37
-#, php-format
-msgid "The %1$s field must be a valid date in the format %2$s."
-msgstr ""
-
-#. translators: 1: field name, 2: date format
-#: src/Http/Validation/Rules/DateRule.php:38
-#: src/Http/Validation/Rules/DateTimeRule.php:38
-#, php-format
-msgid "The %1$s field must be a valid date time in the format %2$s."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/EmailRule.php:34
-#, php-format
-msgid "The %s must be an email."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/EmailUniqueRule.php:68
-#, php-format
-msgid "The %s is already taken."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/FloatRule.php:41
-#, php-format
-msgid "The %s must be a float."
-msgstr ""
-
-#. translators: 1: field name, 2: target value
-#. translators: 1: field name, 2: value limit
-#: src/Http/Validation/Rules/GreaterThanEqualRule.php:53
-#: src/Http/Validation/Rules/MinRule.php:58
-#, php-format
-msgid "The %1$s field must be greater than or equal to %2$s."
-msgstr ""
-
-#. translators: 1: field name, 2: target value
-#: src/Http/Validation/Rules/GreaterThanRule.php:53
-#, php-format
-msgid "The %1$s field must be greater than %2$s."
-msgstr ""
-
 #. translators: 1: field name, 2: allowed values
-#: src/Http/Validation/Rules/InRule.php:50
+#: src/Http/Validation/Rules/InRule.php:53
 #, php-format
 msgid "The %1$s field must contain a value from: %2$s."
 msgstr ""
 
 #. translators: %s: field name
-#: src/Http/Validation/Rules/IntegerRule.php:41
+#: src/Http/Validation/Rules/IntegerRule.php:46
 #, php-format
 msgid "The %s must be an integer."
 msgstr ""
 
 #. translators: %s: field name
-#: src/Http/Validation/Rules/IsValidImageIdRule.php:36
-#, php-format
-msgid "The %s must be a valid image ID."
-msgstr ""
-
-#. translators: 1: field name, 2: target value
-#. translators: 1: field name, 2: value limit
-#: src/Http/Validation/Rules/LessThanEqualRule.php:53
-#: src/Http/Validation/Rules/MaxRule.php:58
-#, php-format
-msgid "The %1$s field must be less than or equal to %2$s."
-msgstr ""
-
-#. translators: 1: field name, 2: target value
-#: src/Http/Validation/Rules/LessThanRule.php:53
-#, php-format
-msgid "The %1$s field must be less than %2$s."
-msgstr ""
-
-#. translators: 1: field name, 2: character limit
-#: src/Http/Validation/Rules/MaxRule.php:43
-#, php-format
-msgid "The %1$s field must be less than or equal to %2$s characters."
-msgstr ""
-
-#. translators: 1: field name, 2: item limit
-#: src/Http/Validation/Rules/MaxRule.php:50
-#, php-format
-msgid "The %1$s field must be less than or equal to %2$s items."
-msgstr ""
-
-#. translators: 1: field name, 2: character limit
-#: src/Http/Validation/Rules/MinRule.php:43
-#, php-format
-msgid "The %1$s field must be greater than or equal to %2$s characters."
-msgstr ""
-
-#. translators: 1: field name, 2: item limit
-#: src/Http/Validation/Rules/MinRule.php:50
-#, php-format
-msgid "The %1$s field must be greater than or equal to %2$s items."
-msgstr ""
-
-#. translators: 1: field name, 2: values
-#: src/Http/Validation/Rules/NotInRule.php:41
-#, php-format
-msgid "The %1$s field must not contain a value from: %2$s."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/NumberRule.php:41
-#, php-format
-msgid "The %s must be a number."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/ObjectRule.php:34
-#, php-format
-msgid "The %s must be an object."
-msgstr ""
-
-#. translators: 1: field name, 2: other field name, 3: other field value
-#: src/Http/Validation/Rules/ProhibitedIfRule.php:57
-#, php-format
-msgid "The %1$s field is prohibited when %2$s is %3$s."
-msgstr ""
-
-#. translators: 1: field name, 2: regex pattern
-#: src/Http/Validation/Rules/RegexRule.php:34
-#, php-format
-msgid "The %1$s field must match the regex: %2$s."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/RequiredIfExists.php:38
-#: src/Http/Validation/Rules/RequiredIfRule.php:49
-#: src/Http/Validation/Rules/RequiredRule.php:38
+#: src/Http/Validation/Rules/RequiredRule.php:41
 #, php-format
 msgid "The %s field is required."
 msgstr ""
 
-#. translators: 1: field name, 2: other field name
-#: src/Http/Validation/Rules/SameAsRule.php:36
-#, php-format
-msgid "The %1$s field must be same as %2$s."
-msgstr ""
-
 #. translators: %s: field name
-#: src/Http/Validation/Rules/StringRule.php:41
+#: src/Http/Validation/Rules/StringRule.php:46
 #, php-format
 msgid "The %s must be a string."
 msgstr ""
 
-#. translators: %s: field name
-#: src/Http/Validation/Rules/UrlRule.php:34
-#, php-format
-msgid "The %s must be a valid URL."
-msgstr ""
-
-#. translators: %s: field name
-#: src/Http/Validation/Rules/UserExists.php:38
-#, php-format
-msgid "The %s does not exist."
-msgstr ""
-
 #. translators: %s: field key
-#: src/Http/Validation/Validator.php:227
+#: src/Http/Validation/Validator.php:216
 #, php-format
 msgid "Expected an array at \"%s\""
 msgstr ""
 
 #. translators: %s: response type
-#: src/Http/Validation/Validator.php:279
+#: src/Http/Validation/Validator.php:270
 #, php-format
 msgid "The closure must return a boolean true for valid or string as error message, \"%s\" given"
 msgstr ""
 
 #. translators: %s: rule name
-#: src/Http/Validation/Validator.php:392
+#: src/Http/Validation/Validator.php:389
 #, php-format
 msgid "The validation rule %s does not exist or is invalid"
 msgstr ""
 
-#: src/Loop/Access/PublicLoopLimits.php:111
+#: src/Loop/Access/PublicLoopLimits.php:175
 msgid "The saved loop settings are not available."
 msgstr ""
 
-#: src/Loop/Access/PublicLoopRequest.php:158
+#: src/Loop/Access/PublicLoopRequest.php:258
 msgid "This list has changed. Refresh the page to continue."
 msgstr ""
 
-#: src/Loop/Access/PublicLoopRequest.php:167
+#: src/Loop/Access/PublicLoopRequest.php:273
 msgid "Invalid loop pagination request."
 msgstr ""
 
-#: src/Loop/Access/PublicRenderPolicy.php:181
-msgid "The selected Loop Item template no longer exists."
-msgstr ""
-
-#. translators: %s: template title
-#: src/Loop/Access/PublicRenderPolicy.php:185
-#, php-format
-msgid "The Loop Item template \"%s\" is not published, so visitors cannot see this loop."
-msgstr ""
-
-#: src/Loop/Access/PublicRenderPolicy.php:188
-msgid "The Loop Item template is password protected, so visitors cannot see this loop."
-msgstr ""
-
-#: src/Loop/Access/PublicRenderPolicy.php:194
-msgid "The selected template is not a Loop Item template."
-msgstr ""
-
 #. translators: %s: data source key
-#: src/Loop/Access/PublicRenderPolicy.php:202
+#: src/Loop/Access/PublicRenderPolicy.php:213
 #, php-format
 msgid "The \"%s\" data source is not available."
 msgstr ""
 
 #. translators: %s: data source key
-#: src/Loop/Access/PublicRenderPolicy.php:206
+#: src/Loop/Access/PublicRenderPolicy.php:217
 #, php-format
 msgid "The \"%s\" data source cannot be shown to visitors."
 msgstr ""
 
-#: src/Loop/Access/PublicRenderPolicy.php:209
+#: src/Loop/Access/PublicRenderPolicy.php:220
 msgid "This loop cannot be shown to visitors with its current settings."
 msgstr ""
 
-#: src/Loop/Access/PublicRenderPolicy.php:231
+#: src/Loop/Access/PublicRenderPolicy.php:252
 msgid "This list is not available."
 msgstr ""
 
-#: src/Loop/Pagination/PaginationRenderer.php:37
+#: src/Loop/Pagination/PaginationRenderer.php:43
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:121
 msgid "« Previous"
 msgstr ""
 
-#: src/Loop/Pagination/PaginationRenderer.php:38
+#: src/Loop/Pagination/PaginationRenderer.php:44
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:132
 msgid "Next »"
 msgstr ""
 
-#: src/Loop/Pagination/PaginationRenderer.php:134
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:196
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:225
+#: src/Loop/Pagination/PaginationRenderer.php:135
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:45
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:74
 msgid "Load More"
 msgstr ""
 
-#: src/Loop/Pagination/PaginationRenderer.php:152
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:235
-#: assets/admin/js/admin.js:8340
+#: src/Loop/Pagination/PaginationRenderer.php:155
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:84
+#: assets/admin/js/admin.js:372
 msgid "Loading…"
 msgstr ""
 
-#: src/Loop/Pagination/PaginationRenderer.php:157
+#: src/Loop/Pagination/PaginationRenderer.php:160
 msgid "More items loaded."
 msgstr ""
 
-#: src/Loop/Sources/Posts/PostsQuery.php:115
+#: src/Loop/Rendering/TemplateItemPresenter.php:80
+msgid "The selected Loop Item template no longer exists."
+msgstr ""
+
+#. translators: %s: template title
+#: src/Loop/Rendering/TemplateItemPresenter.php:84
+#, php-format
+msgid "The Loop Item template \"%s\" is not published, so visitors cannot see this loop."
+msgstr ""
+
+#: src/Loop/Rendering/TemplateItemPresenter.php:87
+msgid "The Loop Item template is password protected, so visitors cannot see this loop."
+msgstr ""
+
+#: src/Loop/Rendering/TemplateItemPresenter.php:93
+msgid "The selected template is not a Loop Item template."
+msgstr ""
+
+#: src/Loop/Sources/ManualPosts/ManualPostsQuery.php:38
+msgid "Choose at least one post to show."
+msgstr ""
+
+#: src/Loop/Sources/Posts/PostsQuery.php:164
 msgid "Invalid post type."
 msgstr ""
 
-#: src/Loop/Sources/Terms/TermsQuery.php:99
+#: src/Loop/Sources/RelatedPosts/RelatedPostsQuery.php:34
+msgid "Related Posts needs a current post, so it shows nothing here."
+msgstr ""
+
+#: src/Loop/Sources/Terms/TermsQuery.php:113
 msgid "Invalid taxonomy."
 msgstr ""
 
-#: src/Modules/CustomCss/CustomCss.php:28
-#: src/Modules/CustomCss/Services/CustomCssManager.php:54
-#: assets/admin/js/admin.js:8314
+#: src/Modules/CustomCss/CustomCss.php:45
+#: src/Modules/CustomCss/Services/CustomCssManager.php:60
+#: assets/admin/js/admin.js:302
 msgid "Custom CSS"
 msgstr ""
 
-#: src/Modules/CustomCss/CustomCss.php:38
+#: src/Modules/CustomCss/CustomCss.php:65
 msgid "Add custom CSS controls to Elementor elements and pages."
 msgstr ""
 
-#: src/Modules/CustomCss/Services/CustomCssManager.php:62
+#: src/Modules/CustomCss/Services/CustomCssManager.php:68
 msgid "Add your own custom CSS"
 msgstr ""
 
 #. translators: 1: selector keyword
-#: src/Modules/CustomCss/Services/CustomCssManager.php:67
+#: src/Modules/CustomCss/Services/CustomCssManager.php:73
 #, php-format
 msgid "Use %s to target the specific element."
 msgstr ""
@@ -710,3482 +568,4101 @@ msgstr ""
 msgid "Elemacy WooCommerce"
 msgstr ""
 
-#: src/Modules/DynamicTags/DynamicTags.php:27
-#: assets/admin/js/admin.js:8314
+#: src/Modules/DynamicTags/DynamicTags.php:44
+#: assets/admin/js/admin.js:302
 msgid "Dynamic Tags"
 msgstr ""
 
-#: src/Modules/DynamicTags/DynamicTags.php:37
+#: src/Modules/DynamicTags/DynamicTags.php:64
 msgid "Pull live post, site, author, archive and WooCommerce data into any Elementor element."
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfColor.php:28
+#: src/Modules/DynamicTags/Tags/Acf/AcfColor.php:40
 msgid "ACF Color Picker Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfColor.php:66
-#: src/Modules/DynamicTags/Tags/Acf/AcfDateTime.php:60
-#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:49
-#: src/Modules/DynamicTags/Tags/Acf/AcfGallery.php:67
-#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:71
-#: src/Modules/DynamicTags/Tags/Acf/AcfNumber.php:61
-#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:61
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermCustomField.php:64
+#: src/Modules/DynamicTags/Tags/Acf/AcfColor.php:103
+#: src/Modules/DynamicTags/Tags/Acf/AcfDateTime.php:97
+#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:76
+#: src/Modules/DynamicTags/Tags/Acf/AcfGallery.php:127
+#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:108
+#: src/Modules/DynamicTags/Tags/Acf/AcfNumber.php:98
+#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:98
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermCustomField.php:99
 msgid "Field Name (Meta Key)"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfColor.php:68
-#: src/Modules/DynamicTags/Tags/Acf/AcfDateTime.php:62
-#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:51
-#: src/Modules/DynamicTags/Tags/Acf/AcfGallery.php:69
-#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:73
-#: src/Modules/DynamicTags/Tags/Acf/AcfNumber.php:63
-#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:63
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermCustomField.php:66
+#: src/Modules/DynamicTags/Tags/Acf/AcfColor.php:105
+#: src/Modules/DynamicTags/Tags/Acf/AcfDateTime.php:99
+#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:78
+#: src/Modules/DynamicTags/Tags/Acf/AcfGallery.php:129
+#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:110
+#: src/Modules/DynamicTags/Tags/Acf/AcfNumber.php:100
+#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:100
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermCustomField.php:101
 msgid "Enter ACF field key/name (e.g. my_custom_field)"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfDateTime.php:27
+#: src/Modules/DynamicTags/Tags/Acf/AcfDateTime.php:39
 msgid "ACF Date Time Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:28
+#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:40
 msgid "ACF Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:52
+#: src/Modules/DynamicTags/Tags/Acf/AcfField.php:79
 msgid "Supported ACF fields: text, textarea, number, email, password, WYSIWYG, select, checkbox, radio, true/false, oEmbed, Google Map, date picker, time picker, date/time picker, color picker."
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfGallery.php:27
+#: src/Modules/DynamicTags/Tags/Acf/AcfGallery.php:39
 msgid "ACF Gallery Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:27
+#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:39
 msgid "ACF Image Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:83
-#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:73
-#: src/Modules/DynamicTags/Tags/Base/PostFeaturedImage.php:61
+#: src/Modules/DynamicTags/Tags/Acf/AcfImage.php:120
+#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:110
+#: src/Modules/DynamicTags/Tags/Base/PostFeaturedImage.php:95
+#: src/Modules/LoopBuilder/PostCard/Parts/CustomFieldPart.php:68
 msgid "Fallback"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfNumber.php:27
+#: src/Modules/DynamicTags/Tags/Acf/AcfNumber.php:39
 msgid "ACF Number Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:27
+#: src/Modules/DynamicTags/Tags/Acf/AcfUrl.php:39
 msgid "ACF URL Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:26
+#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:31
 msgid "Loop Level"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:30
+#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:35
 msgid "Current Item"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:31
+#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:36
 msgid "Parent Item"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:32
+#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:37
 msgid "2 Levels Up"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:33
+#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:38
 msgid "3 Levels Up"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:35
+#: src/Modules/DynamicTags/Tags/Acf/LoopLevelControl.php:40
 msgid "Inside a nested loop, read this field from an enclosing loop item instead."
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Archive/ArchiveDescription.php:23
+#: src/Modules/DynamicTags/Tags/Archive/ArchiveDescription.php:35
 msgid "Archive Description"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:24
+#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:36
 msgid "Archive Title"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:42
+#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:69
 msgid "Remove Prefix"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:43
+#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:70
 msgid "Remove the \"Category:\", \"Tag:\", \"Author:\" prefix."
 msgstr ""
 
 #. translators: %s: the visitor's search term.
-#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:57
+#: src/Modules/DynamicTags/Tags/Archive/ArchiveTitle.php:89
 #, php-format
 msgid "Search Results for: %s"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Archive/ArchiveUrl.php:23
+#: src/Modules/DynamicTags/Tags/Archive/ArchiveUrl.php:35
 msgid "Archive URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Author/AuthorInfo.php:23
+#: src/Modules/DynamicTags/Tags/Author/AuthorInfo.php:35
 msgid "Author Info"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Author/AuthorName.php:23
+#: src/Modules/DynamicTags/Tags/Author/AuthorName.php:35
 msgid "Author Name"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Author/AuthorProfilePicture.php:23
+#: src/Modules/DynamicTags/Tags/Author/AuthorProfilePicture.php:35
 msgid "Author Profile Picture"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Author/AuthorUrl.php:23
+#: src/Modules/DynamicTags/Tags/Author/AuthorUrl.php:35
 msgid "Author URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:24
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:36
 msgid "Comments Number"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:42
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:69
 msgid "No Comments Text"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:44
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:71
 msgid "No Comments"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:54
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:81
 msgid "One Comment Text"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:56
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:83
 msgid "One Comment"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:66
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:93
 msgid "Many Comments Text"
 msgstr ""
 
 #. translators: %s: The comments count placeholder token.
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:68
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:95
 #, php-format
 msgid "Use %s as a placeholder for the comments count."
 msgstr ""
 
 #. translators: %s: The comments count.
-#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:71
+#: src/Modules/DynamicTags/Tags/Base/CommentsNumber.php:98
 #, php-format
 msgid "%s Comments"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PageTitle.php:23
+#: src/Modules/DynamicTags/Tags/Base/PageTitle.php:35
 msgid "Page Title"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostContent.php:49
+#: src/Modules/DynamicTags/Tags/Base/PostContent.php:69
 msgid "Post Content"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:24
+#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:36
 msgid "Post Custom Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:59
+#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:96
 msgid "Key"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:68
+#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:105
 msgid "Custom Key"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:117
+#: src/Modules/DynamicTags/Tags/Base/PostCustomField.php:169
 msgid "Select..."
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:24
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:36
 msgid "Post Date"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:42
-#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:42
-#: src/Modules/DynamicTags/Tags/Utility/RequestParameter.php:47
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:109
-#: assets/admin/js/admin.js:8340
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:69
+#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:69
+#: src/Modules/DynamicTags/Tags/Utility/RequestParameter.php:79
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:160
+#: assets/admin/js/admin.js:372
 msgid "Type"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:45
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:72
 msgid "Post Published"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:46
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:73
 msgid "Post Modified"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:55
-#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:45
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:82
+#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:72
 msgid "Format"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:58
-#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:48
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:701
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:397
-#: src/Widgets/SiteLogo/SiteLogo.php:150
-#: src/Widgets/SiteLogo/SiteLogo.php:270
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:85
+#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:75
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:796
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:436
+#: src/Widgets/SiteLogo/SiteLogo.php:199
+#: src/Widgets/SiteLogo/SiteLogo.php:324
 msgid "Default"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:63
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:90
 msgid "Human Readable"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:64
-#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:54
-#: src/Modules/Popups/Documents/PopupDocument.php:123
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:91
+#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:81
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:236
+#: src/Modules/Popups/Documents/PopupDocument.php:164
 msgid "Custom"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:73
-#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:63
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:100
+#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:90
 msgid "Custom Format"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:78
-#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:68
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:105
+#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:95
 msgid "Documentation on date and time formatting"
 msgstr ""
 
 #. translators: %s: Post date.
-#: src/Modules/DynamicTags/Tags/Base/PostDate.php:104
+#: src/Modules/DynamicTags/Tags/Base/PostDate.php:136
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:24
+#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:36
 msgid "Post Excerpt"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:38
+#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:60
 msgid "Excerpt Length"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:46
+#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:68
 msgid "Apply to post content"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:48
-#: src/Modules/Popups/Documents/PopupDocument.php:247
-#: src/Modules/Popups/Documents/PopupDocument.php:437
-#: src/Modules/Popups/Documents/PopupDocument.php:449
-#: src/Modules/Popups/Documents/PopupDocument.php:461
-#: src/Widgets/SiteLogo/SiteLogo.php:151
+#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:70
+#: src/Modules/Popups/Documents/PopupDocument.php:293
+#: src/Modules/Popups/Documents/PopupDocument.php:483
+#: src/Modules/Popups/Documents/PopupDocument.php:495
+#: src/Modules/Popups/Documents/PopupDocument.php:507
+#: src/Widgets/SiteLogo/SiteLogo.php:200
 msgid "Yes"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:49
-#: src/Modules/Popups/Documents/PopupDocument.php:248
-#: src/Modules/Popups/Documents/PopupDocument.php:438
-#: src/Modules/Popups/Documents/PopupDocument.php:450
-#: src/Modules/Popups/Documents/PopupDocument.php:462
-#: src/Widgets/SiteLogo/SiteLogo.php:152
+#: src/Modules/DynamicTags/Tags/Base/PostExcerpt.php:71
+#: src/Modules/Popups/Documents/PopupDocument.php:294
+#: src/Modules/Popups/Documents/PopupDocument.php:484
+#: src/Modules/Popups/Documents/PopupDocument.php:496
+#: src/Modules/Popups/Documents/PopupDocument.php:508
+#: src/Widgets/SiteLogo/SiteLogo.php:201
 msgid "No"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostFeaturedImage.php:37
+#: src/Modules/DynamicTags/Tags/Base/PostFeaturedImage.php:59
 msgid "Featured Image"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:24
+#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:36
 msgid "Post Terms"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:42
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:76
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:161
+#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:69
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:119
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:214
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:73
 msgid "Taxonomy"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:52
+#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:79
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:96
 msgid "Separator"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:64
-#: src/Widgets/SiteLogo/SiteLogo.php:125
-#: src/Widgets/SiteLogo/SiteLogo.php:138
+#: src/Modules/DynamicTags/Tags/Base/PostTerms.php:91
+#: src/Widgets/SiteLogo/SiteLogo.php:174
+#: src/Widgets/SiteLogo/SiteLogo.php:187
 msgid "Link"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostTitle.php:24
+#: src/Modules/DynamicTags/Tags/Base/PostTitle.php:36
 msgid "Post Title"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/PostUrl.php:23
+#: src/Modules/DynamicTags/Tags/Base/PostUrl.php:35
 msgid "Post URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/SiteLogo.php:23
-#: src/Widgets/Config/widgets.php:19
-#: src/Widgets/SiteLogo/SiteLogo.php:39
-#: src/Widgets/SiteLogo/SiteLogo.php:555
+#: src/Modules/DynamicTags/Tags/Base/SiteLogo.php:35
+#: src/Widgets/Config/widgets.php:24
+#: src/Widgets/SiteLogo/SiteLogo.php:63
+#: src/Widgets/SiteLogo/SiteLogo.php:624
 msgid "Site Logo"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/SiteTagline.php:23
+#: src/Modules/DynamicTags/Tags/Base/SiteTagline.php:35
 msgid "Site Tagline"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/SiteTitle.php:23
+#: src/Modules/DynamicTags/Tags/Base/SiteTitle.php:35
 msgid "Site Title"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Base/SiteUrl.php:23
+#: src/Modules/DynamicTags/Tags/Base/SiteUrl.php:35
 msgid "Site URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermCount.php:24
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermCount.php:36
 msgid "Term Count"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermCustomField.php:29
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermCustomField.php:39
 msgid "Term Custom Field"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermDescription.php:24
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermDescription.php:36
 msgid "Term Description"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermName.php:24
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermName.php:36
 msgid "Term Name"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Taxonomy/TermUrl.php:24
+#: src/Modules/DynamicTags/Tags/Taxonomy/TermUrl.php:36
 msgid "Term URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserAvatar.php:24
+#: src/Modules/DynamicTags/Tags/User/UserAvatar.php:36
 msgid "User Avatar"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserDescription.php:24
+#: src/Modules/DynamicTags/Tags/User/UserDescription.php:36
 msgid "User Description"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserEmail.php:28
+#: src/Modules/DynamicTags/Tags/User/UserEmail.php:38
 msgid "User Email"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserLogin.php:24
+#: src/Modules/DynamicTags/Tags/User/UserLogin.php:36
 msgid "User Login"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserName.php:24
+#: src/Modules/DynamicTags/Tags/User/UserName.php:36
 msgid "User Name"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserPostCount.php:24
+#: src/Modules/DynamicTags/Tags/User/UserPostCount.php:36
 msgid "User Post Count"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/User/UserUrl.php:24
+#: src/Modules/DynamicTags/Tags/User/UserUrl.php:36
 msgid "User URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:24
+#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:36
 msgid "Contact URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:45
-#: src/Modules/FormBuilder/Actions/EmailAction.php:36
-#: src/Modules/FormBuilder/Fields/Email.php:22
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:174
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:175
+#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:72
+#: src/Modules/FormBuilder/Actions/EmailAction.php:58
+#: src/Modules/FormBuilder/Fields/Email.php:34
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:235
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:236
 msgid "Email"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:46
+#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:73
 msgid "Phone"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:47
+#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:74
 msgid "SMS"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:56
-#: src/Modules/FormBuilder/Settings/Setting.php:108
-#: assets/admin/js/admin.js:8340
+#: src/Modules/DynamicTags/Tags/Utility/ContactUrl.php:83
+#: src/Modules/FormBuilder/Settings/Setting.php:222
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:324
+#: assets/admin/js/admin.js:372
 msgid "Value"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:24
+#: src/Modules/DynamicTags/Tags/Utility/CurrentDateTime.php:36
 msgid "Current Date Time"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/RequestParameter.php:24
+#: src/Modules/DynamicTags/Tags/Utility/RequestParameter.php:36
 msgid "Request Parameter"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/RequestParameter.php:60
+#: src/Modules/DynamicTags/Tags/Utility/RequestParameter.php:92
 msgid "Parameter Name"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/Utility/Shortcode.php:24
-#: src/Modules/DynamicTags/Tags/Utility/Shortcode.php:47
+#: src/Modules/DynamicTags/Tags/Utility/Shortcode.php:36
+#: src/Modules/DynamicTags/Tags/Utility/Shortcode.php:79
 msgid "Shortcode"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductAddToCartUrl.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductAddToCartUrl.php:36
 msgid "Product Add To Cart URL"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductGallery.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductGallery.php:36
 msgid "Product Gallery"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductPrice.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductPrice.php:36
 msgid "Product Price"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductRating.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductRating.php:36
 msgid "Product Rating"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductShortDescription.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductShortDescription.php:36
 msgid "Product Short Description"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductSku.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductSku.php:36
 msgid "Product SKU"
 msgstr ""
 
-#: src/Modules/DynamicTags/Tags/WooCommerce/ProductStock.php:24
+#: src/Modules/DynamicTags/Tags/WooCommerce/ProductStock.php:36
 msgid "Product Stock"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:45
+#: src/Modules/FormBuilder/Actions/EmailAction.php:72
 msgid "To"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:46
+#: src/Modules/FormBuilder/Actions/EmailAction.php:73
 msgid "Separate emails with commas"
 msgstr ""
 
 #. translators: %s: site name.
-#: src/Modules/FormBuilder/Actions/EmailAction.php:48
+#: src/Modules/FormBuilder/Actions/EmailAction.php:75
 msgid "Subject"
 msgstr ""
 
 #. translators: %s: site name.
-#: src/Modules/FormBuilder/Actions/EmailAction.php:48
+#: src/Modules/FormBuilder/Actions/EmailAction.php:75
 #, php-format
 msgid "New message from %s"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:49
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:181
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:182
+#: src/Modules/FormBuilder/Actions/EmailAction.php:76
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:242
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:243
 msgid "Message"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:50
+#: src/Modules/FormBuilder/Actions/EmailAction.php:77
 msgid "Use [all-fields] for every field, or [field id=\"name\"] for one field by its ID."
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:51
+#: src/Modules/FormBuilder/Actions/EmailAction.php:78
 msgid "From Name"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:52
+#: src/Modules/FormBuilder/Actions/EmailAction.php:79
 msgid "From Email"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:53
+#: src/Modules/FormBuilder/Actions/EmailAction.php:80
 msgid "Reply-To"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:54
+#: src/Modules/FormBuilder/Actions/EmailAction.php:81
 msgid "A field ID (such as email) or an email address."
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:73
+#: src/Modules/FormBuilder/Actions/EmailAction.php:105
 msgid "New Form Submission"
 msgstr ""
 
-#: src/Modules/FormBuilder/Actions/EmailAction.php:93
+#: src/Modules/FormBuilder/Actions/EmailAction.php:125
 msgid "Your message could not be sent. Please try again."
 msgstr ""
 
 #: src/Modules/FormBuilder/Config/widgets.php:10
-#: src/Modules/FormBuilder/FormBuilder.php:45
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:45
-#: assets/admin/js/admin.js:8314
+#: src/Modules/FormBuilder/FormBuilder.php:70
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:61
+#: assets/admin/js/admin.js:302
 msgid "Form Builder"
 msgstr ""
 
-#: src/Modules/FormBuilder/Controllers/SubmissionController.php:66
+#: src/Modules/FormBuilder/Config/widgets.php:12
+msgid "Build forms that validate input, send email notifications and work inside popups."
+msgstr ""
+
+#: src/Modules/FormBuilder/Controllers/SubmissionController.php:128
 msgid "Missing or invalid form parameters."
 msgstr ""
 
-#: src/Modules/FormBuilder/Controllers/SubmissionController.php:75
-#: src/Modules/FormBuilder/Services/SubmissionService.php:109
+#: src/Modules/FormBuilder/Controllers/SubmissionController.php:137
+#: src/Modules/FormBuilder/Services/SubmissionService.php:168
 msgid "Form submitted successfully!"
 msgstr ""
 
-#: src/Modules/FormBuilder/Exceptions/FormUnavailableException.php:20
+#: src/Modules/FormBuilder/Exceptions/FormUnavailableException.php:25
 msgid "This form is unavailable. Please refresh the page."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/AbstractChoiceFieldType.php:111
+#: src/Modules/FormBuilder/Fields/AbstractChoiceFieldType.php:143
 msgid "Choose one of the offered options."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/AbstractFieldType.php:90
-#: src/Modules/FormBuilder/Services/FormsBootstrap.php:53
+#: src/Modules/FormBuilder/Fields/AbstractFieldType.php:143
+#: src/Modules/FormBuilder/Services/FormsBootstrap.php:78
 msgid "This field is required."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/AbstractFieldType.php:95
+#: src/Modules/FormBuilder/Fields/AbstractFieldType.php:153
 msgid "Invalid field value."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:29
+#: src/Modules/FormBuilder/Fields/Acceptance.php:49
 msgid "Acceptance"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:36
+#: src/Modules/FormBuilder/Fields/Acceptance.php:61
 msgid "Acceptance Text"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:36
+#: src/Modules/FormBuilder/Fields/Acceptance.php:61
 msgid "Links and basic formatting are allowed."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:37
+#: src/Modules/FormBuilder/Fields/Acceptance.php:62
 msgid "Checked by Default"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:59
+#: src/Modules/FormBuilder/Fields/Acceptance.php:94
 msgid "I agree"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:73
+#: src/Modules/FormBuilder/Fields/Acceptance.php:118
 msgid "Accepted"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Acceptance.php:73
+#: src/Modules/FormBuilder/Fields/Acceptance.php:118
 msgid "Not accepted"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Checkbox.php:26
+#: src/Modules/FormBuilder/Fields/Checkbox.php:36
 msgid "Checkbox"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Date.php:25
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:120
+#: src/Modules/FormBuilder/Fields/Date.php:35
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:152
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:222
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:114
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:71
 msgid "Date"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Date.php:32
+#: src/Modules/FormBuilder/Fields/Date.php:47
 msgid "Min Date"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Date.php:33
+#: src/Modules/FormBuilder/Fields/Date.php:48
 msgid "Max Date"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Date.php:53
+#: src/Modules/FormBuilder/Fields/Date.php:83
 msgid "Enter a valid date."
 msgstr ""
 
 #. translators: %s: the earliest allowed date, YYYY-MM-DD.
-#: src/Modules/FormBuilder/Fields/Date.php:62
+#: src/Modules/FormBuilder/Fields/Date.php:92
 #, php-format
 msgid "Choose a date on or after %s."
 msgstr ""
 
 #. translators: %s: the latest allowed date, YYYY-MM-DD.
-#: src/Modules/FormBuilder/Fields/Date.php:67
+#: src/Modules/FormBuilder/Fields/Date.php:97
 #, php-format
 msgid "Choose a date on or before %s."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Email.php:36
+#: src/Modules/FormBuilder/Fields/Email.php:58
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Hidden.php:28
-#: src/Modules/Popups/Documents/PopupDocument.php:350
+#: src/Modules/FormBuilder/Fields/Hidden.php:38
+#: src/Modules/Popups/Documents/PopupDocument.php:396
 msgid "Hidden"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Html.php:26
-#: src/Modules/FormBuilder/Fields/Html.php:31
+#: src/Modules/FormBuilder/Fields/Html.php:36
+#: src/Modules/FormBuilder/Fields/Html.php:46
 msgid "HTML"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:28
+#: src/Modules/FormBuilder/Fields/Number.php:43
 msgid "Number"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:36
+#: src/Modules/FormBuilder/Fields/Number.php:56
 msgid "Min Value"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:37
+#: src/Modules/FormBuilder/Fields/Number.php:57
 msgid "Max Value"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:38
+#: src/Modules/FormBuilder/Fields/Number.php:58
 msgid "Step"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:38
+#: src/Modules/FormBuilder/Fields/Number.php:58
 msgid "Leave empty to allow any number."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:64
+#: src/Modules/FormBuilder/Fields/Number.php:99
 msgid "Enter a number."
 msgstr ""
 
 #. translators: %s: the smallest allowed number.
-#: src/Modules/FormBuilder/Fields/Number.php:74
+#: src/Modules/FormBuilder/Fields/Number.php:109
 #, php-format
 msgid "Enter a number of at least %s."
 msgstr ""
 
 #. translators: %s: the largest allowed number.
-#: src/Modules/FormBuilder/Fields/Number.php:79
+#: src/Modules/FormBuilder/Fields/Number.php:114
 #, php-format
 msgid "Enter a number of at most %s."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Number.php:86
+#: src/Modules/FormBuilder/Fields/Number.php:121
 msgid "Enter a number that matches the allowed steps."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Radio.php:22
+#: src/Modules/FormBuilder/Fields/Radio.php:34
 msgid "Radio"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Select.php:26
+#: src/Modules/FormBuilder/Fields/Select.php:36
 msgid "Select"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Tel.php:21
+#: src/Modules/FormBuilder/Fields/Tel.php:31
 msgid "Tel"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Text.php:19
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:219
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:136
-#: src/Widgets/Search/Search.php:131
+#: src/Modules/FormBuilder/Fields/Text.php:31
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:285
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:80
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:156
+#: src/Widgets/Search/Search.php:188
 msgid "Text"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Textarea.php:25
+#: src/Modules/FormBuilder/Fields/Textarea.php:35
 msgid "Textarea"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Time.php:25
+#: src/Modules/FormBuilder/Fields/Time.php:35
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:72
 msgid "Time"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Time.php:47
+#: src/Modules/FormBuilder/Fields/Time.php:77
 msgid "Enter a valid time."
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Url.php:24
+#: src/Modules/FormBuilder/Fields/Url.php:34
 msgid "URL"
 msgstr ""
 
-#: src/Modules/FormBuilder/Fields/Url.php:38
+#: src/Modules/FormBuilder/Fields/Url.php:58
 msgid "Enter a valid URL starting with http:// or https://."
 msgstr ""
 
-#: src/Modules/FormBuilder/FormBuilder.php:55
+#: src/Modules/FormBuilder/FormBuilder.php:90
 msgid "Build forms in Elementor that validate, send email and work inside popups and loops."
 msgstr ""
 
-#: src/Modules/FormBuilder/Rendering/FormRenderer.php:53
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:221
+#: src/Modules/FormBuilder/Rendering/FormRenderer.php:86
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:287
 msgid "Send"
 msgstr ""
 
-#: src/Modules/FormBuilder/Rendering/FormRenderer.php:120
+#: src/Modules/FormBuilder/Rendering/FormRenderer.php:167
 msgid "Leave this field empty"
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/FormsBootstrap.php:54
+#: src/Modules/FormBuilder/Services/FormsBootstrap.php:79
 msgid "An error occurred. Please try again."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/FormsBootstrap.php:55
+#: src/Modules/FormBuilder/Services/FormsBootstrap.php:80
 msgid "The form could not be sent. Check your connection and try again."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/SubmissionRateLimiter.php:55
+#: src/Modules/FormBuilder/Services/SubmissionRateLimiter.php:75
 msgid "Too many submissions. Please try again in a minute."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/SubmissionService.php:78
+#: src/Modules/FormBuilder/Services/SubmissionService.php:127
 msgid "This form action is unavailable."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/SubmissionService.php:97
+#: src/Modules/FormBuilder/Services/SubmissionService.php:151
 msgid "The form could not be submitted. Please try again."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/SubmissionValidator.php:44
+#: src/Modules/FormBuilder/Services/SubmissionValidator.php:70
 msgid "Invalid form fields."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/SubmissionValidator.php:55
+#: src/Modules/FormBuilder/Services/SubmissionValidator.php:81
 msgid "Unknown field."
 msgstr ""
 
-#: src/Modules/FormBuilder/Services/SubmissionValidator.php:87
+#: src/Modules/FormBuilder/Services/SubmissionValidator.php:117
 msgid "Please correct the highlighted fields."
 msgstr ""
 
-#: src/Modules/FormBuilder/Settings/Setting.php:101
-#: src/Widgets/Search/Search.php:86
-#: src/Widgets/Search/Search.php:94
+#: src/Modules/FormBuilder/Settings/Setting.php:215
+#: src/Widgets/Search/Search.php:143
+#: src/Widgets/Search/Search.php:151
 msgid "Placeholder"
 msgstr ""
 
-#: src/Modules/FormBuilder/Settings/Setting.php:103
+#: src/Modules/FormBuilder/Settings/Setting.php:217
 msgid "Required"
 msgstr ""
 
-#: src/Modules/FormBuilder/Settings/Setting.php:105
+#: src/Modules/FormBuilder/Settings/Setting.php:219
 msgid "Options"
 msgstr ""
 
-#: src/Modules/FormBuilder/Settings/Setting.php:106
+#: src/Modules/FormBuilder/Settings/Setting.php:220
 msgid "Enter each option on its own line. To use a value other than the label, separate them with a pipe, for example: First Name|f_name"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:93
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:161
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:144
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:222
 msgid "Form Fields"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:122
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:124
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:194
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:385
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:173
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:175
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:255
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:465
 msgid "Label"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:134
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:185
 msgid "ID"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:136
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:187
 msgid "Letters, digits, \"_\" or \"-\". Use it in emails as [field id=\"your-id\"]. Keep it unchanged once the form is live."
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:151
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:256
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:205
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:322
 msgid "Column Width"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:167
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:168
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:102
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:228
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:229
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:145
 msgid "Name"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:196
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:257
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:67
 msgid "Show"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:197
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:258
 msgid "Hide"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:212
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:278
 msgid "Submit Button"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:228
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:382
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:266
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:98
-#: src/Widgets/SiteLogo/SiteLogo.php:168
-#: src/Widgets/SiteLogo/SiteLogo.php:409
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:294
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:110
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:178
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:36
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:188
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:113
+#: src/Widgets/SiteLogo/SiteLogo.php:222
+#: src/Widgets/SiteLogo/SiteLogo.php:468
 msgid "Alignment"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:232
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:386
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:270
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:357
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:298
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:114
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:182
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:40
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:192
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:208
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:392
 msgid "Left"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:236
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:390
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:274
-#: src/Modules/Popups/Documents/PopupDocument.php:116
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:106
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:283
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:361
-#: src/Widgets/Search/Search.php:172
-#: src/Widgets/SiteLogo/SiteLogo.php:176
-#: src/Widgets/SiteLogo/SiteLogo.php:417
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:302
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:118
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:186
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:44
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:196
+#: src/Modules/Popups/Documents/PopupDocument.php:157
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:121
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:313
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:396
+#: src/Widgets/Search/Search.php:229
+#: src/Widgets/SiteLogo/SiteLogo.php:230
+#: src/Widgets/SiteLogo/SiteLogo.php:476
 msgid "Center"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:240
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:394
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:278
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:365
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:306
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:122
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:190
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:48
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:200
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:209
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:400
 msgid "Right"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:244
-#: src/Widgets/SiteLogo/SiteLogo.php:425
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:310
+#: src/Widgets/SiteLogo/SiteLogo.php:484
 msgid "Justified"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:271
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:342
 msgid "Actions After Submit"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:284
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:355
 msgid "Add Action"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:333
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:413
 msgid "Form"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:341
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:139
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:421
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:173
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:153
 msgid "Column Gap"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:363
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:157
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:443
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:191
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:154
 msgid "Row Gap"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:394
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:669
-#: src/Widgets/Search/Search.php:460
-#: src/Widgets/SiteLogo/SiteLogo.php:469
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:474
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:764
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:133
+#: src/Widgets/Search/Search.php:532
+#: src/Widgets/SiteLogo/SiteLogo.php:528
 msgid "Spacing"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:411
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:443
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:546
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:585
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:339
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:377
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:415
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:60
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:84
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:110
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:65
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:81
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:91
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:116
-#: src/Widgets/Search/Search.php:216
-#: src/Widgets/Search/Search.php:252
-#: src/Widgets/Search/Search.php:345
-#: src/Widgets/Search/Search.php:369
-#: src/Widgets/SiteLogo/SiteLogo.php:441
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:491
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:528
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:636
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:675
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:131
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:109
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:147
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:185
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:89
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:113
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:139
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:84
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:100
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:110
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:135
+#: src/Widgets/Search/Search.php:278
+#: src/Widgets/Search/Search.php:314
+#: src/Widgets/Search/Search.php:412
+#: src/Widgets/Search/Search.php:436
+#: src/Widgets/SiteLogo/SiteLogo.php:500
 msgid "Text Color"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:435
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:520
 msgid "Field"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:454
-#: src/Widgets/Search/Search.php:224
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:539
+#: src/Widgets/Search/Search.php:286
 msgid "Placeholder Color"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:473
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:557
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:596
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:793
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:841
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:314
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:350
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:388
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:426
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:69
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:95
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:119
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:47
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:70
-#: src/Widgets/Search/Search.php:232
-#: src/Widgets/Search/Search.php:260
-#: src/Widgets/Search/Search.php:354
-#: src/Widgets/Search/Search.php:378
-#: src/Widgets/Search/Search.php:557
-#: src/Widgets/Search/Search.php:580
-#: src/Widgets/Search/Search.php:627
-#: src/Widgets/SiteLogo/SiteLogo.php:450
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:558
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:647
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:686
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:888
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:936
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:120
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:158
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:196
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:115
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:98
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:124
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:148
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:57
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:80
+#: src/Widgets/Search/Search.php:294
+#: src/Widgets/Search/Search.php:322
+#: src/Widgets/Search/Search.php:421
+#: src/Widgets/Search/Search.php:445
+#: src/Widgets/Search/Search.php:634
+#: src/Widgets/Search/Search.php:657
+#: src/Widgets/Search/Search.php:709
+#: src/Widgets/SiteLogo/SiteLogo.php:509
 msgid "Background Color"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:492
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:622
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:734
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:325
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:464
-#: src/Modules/Popups/Documents/PopupDocument.php:624
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:149
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:305
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:111
-#: src/Widgets/Search/Search.php:280
-#: src/Widgets/Search/Search.php:404
-#: src/Widgets/Search/Search.php:598
-#: src/Widgets/SiteLogo/SiteLogo.php:383
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:577
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:712
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:829
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:158
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:185
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:234
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:126
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:426
+#: src/Modules/Popups/Documents/PopupDocument.php:677
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:183
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:338
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:121
+#: src/Widgets/Search/Search.php:342
+#: src/Widgets/Search/Search.php:471
+#: src/Widgets/Search/Search.php:675
+#: src/Widgets/SiteLogo/SiteLogo.php:437
 msgid "Border Radius"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:504
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:643
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:753
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:337
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:476
-#: src/Widgets/Search/Search.php:290
-#: src/Widgets/Search/Search.php:418
-#: src/Widgets/Search/Search.php:607
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:589
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:733
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:848
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:168
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:246
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:138
+#: src/Widgets/Search/Search.php:352
+#: src/Widgets/Search/Search.php:485
+#: src/Widgets/Search/Search.php:684
 msgid "Padding"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:521
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:611
 msgid "Buttons"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:539
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:334
-#: src/Modules/Popups/Documents/PopupDocument.php:668
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:56
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:311
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:61
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:33
-#: src/Widgets/Search/Search.php:212
-#: src/Widgets/Search/Search.php:341
-#: src/Widgets/Search/Search.php:478
-#: src/Widgets/Search/Search.php:544
-#: src/Widgets/SiteLogo/SiteLogo.php:313
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:629
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:104
+#: src/Modules/Popups/Documents/PopupDocument.php:721
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:85
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:346
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:80
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:43
+#: src/Widgets/Search/Search.php:274
+#: src/Widgets/Search/Search.php:408
+#: src/Widgets/Search/Search.php:550
+#: src/Widgets/Search/Search.php:621
+#: src/Widgets/SiteLogo/SiteLogo.php:367
 msgid "Normal"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:578
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:372
-#: src/Modules/Popups/Documents/PopupDocument.php:699
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:80
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:323
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:77
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:57
-#: src/Widgets/Search/Search.php:365
-#: src/Widgets/Search/Search.php:567
-#: src/Widgets/SiteLogo/SiteLogo.php:335
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:668
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:142
+#: src/Modules/Popups/Documents/PopupDocument.php:752
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:109
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:358
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:96
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:67
+#: src/Widgets/Search/Search.php:432
+#: src/Widgets/Search/Search.php:644
+#: src/Widgets/SiteLogo/SiteLogo.php:389
 msgid "Hover"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:607
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:805
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:853
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:361
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:399
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:437
-#: src/Modules/Popups/Documents/PopupDocument.php:727
-#: src/Modules/Popups/Documents/PopupDocument.php:767
-#: src/Widgets/Search/Search.php:268
-#: src/Widgets/Search/Search.php:386
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:697
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:900
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:948
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:131
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:169
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:207
+#: src/Modules/Popups/Documents/PopupDocument.php:780
+#: src/Modules/Popups/Documents/PopupDocument.php:820
+#: src/Widgets/Search/Search.php:330
+#: src/Widgets/Search/Search.php:453
 msgid "Border Color"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:661
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:756
 msgid "Messages"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:698
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:793
 msgid "Border Type"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:702
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:230
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:192
-#: src/Modules/Popups/Documents/PopupDocument.php:381
-#: src/Modules/Popups/Documents/PopupDocument.php:396
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:130
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:256
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:297
-#: src/Widgets/SiteLogo/SiteLogo.php:109
-#: src/Widgets/SiteLogo/SiteLogo.php:132
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:797
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:41
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:157
+#: src/Modules/Popups/Documents/PopupDocument.php:427
+#: src/Modules/Popups/Documents/PopupDocument.php:442
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:150
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:286
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:332
+#: src/Widgets/SiteLogo/SiteLogo.php:158
+#: src/Widgets/SiteLogo/SiteLogo.php:181
 msgid "None"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:703
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:173
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:798
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:201
 msgid "Solid"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:704
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:174
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:799
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:202
 msgid "Double"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:705
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:175
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:800
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:203
 msgid "Dotted"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:706
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:176
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:801
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:204
 msgid "Dashed"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:707
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:802
 msgid "Groove"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:718
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:451
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:215
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:97
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:813
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:221
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:254
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:107
 msgid "Border Width"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:774
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:869
 msgid "Success"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:781
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:829
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:303
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:425
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:226
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:38
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:61
-#: src/Widgets/Search/Search.php:482
-#: src/Widgets/Search/Search.php:497
-#: src/Widgets/Search/Search.php:548
-#: src/Widgets/Search/Search.php:571
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:876
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:924
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:84
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:104
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:231
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:324
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:254
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:48
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:71
+#: src/Widgets/Search/Search.php:554
+#: src/Widgets/Search/Search.php:569
+#: src/Widgets/Search/Search.php:625
+#: src/Widgets/Search/Search.php:648
 msgid "Color"
 msgstr ""
 
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:822
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:917
 msgid "Error"
 msgstr ""
 
 #. translators: %s: the field ID the author typed.
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:903
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:1031
 #, php-format
 msgid "\"%s\" is not a valid field ID: use letters, digits, \"_\" or \"-\"."
 msgstr ""
 
 #. translators: %s: the field ID the author typed.
-#: src/Modules/FormBuilder/Widgets/Form/Form.php:908
+#: src/Modules/FormBuilder/Widgets/Form/Form.php:1036
 #, php-format
 msgid "The field ID \"%s\" is used more than once; only the first field keeps it."
 msgstr ""
 
-#: src/Modules/LoopBuilder/LoopBuilder.php:52
-#: assets/admin/js/admin.js:8314
-msgid "Loop Builder"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Config/widgets.php:11
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:39
+#: src/Modules/LoopBuilder/Config/widgets.php:13
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:43
 msgid "Loop Grid"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Config/widgets.php:17
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:28
+#: src/Modules/LoopBuilder/Config/widgets.php:15
+msgid "Show posts or ACF repeater items in a grid, styled by your own loop template."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Config/widgets.php:20
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:43
 msgid "Loop Carousel"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Controllers/AjaxPaginationController.php:87
+#: src/Modules/LoopBuilder/Config/widgets.php:22
+msgid "Slide through posts or ACF repeater items in a carousel styled by a loop template."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Config/widgets.php:27
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:48
+msgid "Post Grid"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Config/widgets.php:29
+msgid "List posts of any type as a grid, list or masonry of cards, with no template to build."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Config/widgets.php:34
+#: src/Modules/LoopBuilder/Widgets/PostCarousel/PostCarousel.php:40
+msgid "Post Carousel"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Config/widgets.php:36
+msgid "Slide through posts of any type as cards, with no template to build."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Controllers/AjaxPaginationController.php:123
 msgid "No items found."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/CurrentQueryDataSource.php:51
+#: src/Modules/LoopBuilder/DataSources/CurrentQueryDataSource.php:79
 msgid "Current Query"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/CurrentQueryDataSource.php:60
+#: src/Modules/LoopBuilder/DataSources/CurrentQueryDataSource.php:93
 msgid "Lists the posts of the page this widget is on (an archive, search, shop, blog or single page), with that page's own order and page size. Loops on one page share the page number."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:50
+#: src/Modules/LoopBuilder/DataSources/ManualPostsDataSource.php:82
+msgid "Manual Selection"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/ManualPostsDataSource.php:97
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:82
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:218
 msgid "Posts"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:78
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:80
+#: src/Modules/LoopBuilder/DataSources/ManualPostsDataSource.php:106
+msgid "Posts appear in the order you pick them."
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:126
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:135
 msgid "Post Type"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:89
-msgid "Posts Count"
-msgstr ""
-
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:90
-msgid "Posts Per Page"
-msgstr ""
-
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:105
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:408
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:137
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:214
 msgid "Offset"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:108
-msgid "Number of posts to skip. Note: Using an offset can break pagination."
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:140
+msgid "Number of posts to skip."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:116
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:98
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:100
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:148
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:110
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:141
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:143
 msgid "Order By"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:121
-#: assets/admin/js/admin.js:8340
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:153
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:115
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:73
+msgid "Date Modified"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:154
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:116
+#: src/Modules/LoopBuilder/PostCard/Parts/TitlePart.php:44
+#: assets/admin/js/admin.js:372
 msgid "Title"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:122
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:155
+#: src/Modules/LoopBuilder/PostCard/Parts/AuthorPart.php:36
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:70
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:124
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:165
+msgid "Author"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:156
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:117
+msgid "Comment Count"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:157
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:118
 msgid "Menu Order"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:123
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:158
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:119
 msgid "Random"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:132
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:114
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:115
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:159
+msgid "Post ID"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:160
+msgid "Custom Field (Text)"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:161
+msgid "Custom Field (Number)"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:170
+msgid "Custom Field Name"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:180
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:128
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:157
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:158
 msgid "Order"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:136
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:118
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:119
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:184
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:161
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:162
 msgid "ASC"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:137
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:119
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:120
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:185
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:162
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:163
 msgid "DESC"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:146
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:194
 msgid "Exclude Current Post"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:48
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:213
+msgid "Include"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:214
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:219
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:77
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:38
 msgid "Terms"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:87
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:215
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:220
+msgid "Authors"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:217
+msgid "Exclude"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:226
+#: assets/admin/js/admin.js:372
+msgid "Published"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:230
+msgid "Any Time"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:231
+msgid "Past Day"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:232
+msgid "Past Week"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:233
+msgid "Past Month"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:234
+msgid "Past Quarter"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:235
+msgid "Past Year"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:247
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:104
+msgid "After"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:257
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:103
+msgid "Before"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:266
+msgid "Advanced"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:267
+msgid "Ignore Sticky Posts"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:268
+msgid "Avoid Duplicates"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:268
+msgid "Skips posts earlier lists on this page already showed. Has no effect on a paginated list. After you change this widget in the editor, its preview shows them until the page reloads."
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:273
+msgid "Query ID"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:276
+msgid "For developers: lets code adjust this query through a filter."
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:294
+#: src/Modules/LoopBuilder/PostCard/Parts/CustomFieldPart.php:65
+msgid "Field Name"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:303
+msgid "Comparison"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:307
+msgid "Equals"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:308
+msgid "Does Not Equal"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:309
+msgid "Greater Than"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:310
+msgid "Greater Than or Equal"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:311
+msgid "Less Than"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:312
+msgid "Less Than or Equal"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:313
+msgid "Contains"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:314
+msgid "Does Not Contain"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:315
+msgid "Exists"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:316
+msgid "Does Not Exist"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:331
+msgid "Custom Fields"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/PostsDataSource.php:335
+#: assets/admin/js/admin.js:372
+msgid "Conditions"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:81
+msgid "Related Posts"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:96
+msgid "Related By"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:102
+msgid "Leave empty to use every taxonomy of the current post."
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:132
+msgid "Descending"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:133
+msgid "Ascending"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/RelatedPostsDataSource.php:142
+msgid "Show Recent Posts If None"
+msgstr ""
+
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:130
 msgid "Number of Terms"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:90
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:133
 msgid "Leave empty to show all terms."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:103
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:146
+#: src/Modules/LoopBuilder/PostCard/Parts/ExcerptPart.php:78
 msgid "Count"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:104
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:147
 msgid "Term ID"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:105
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:148
 msgid "Slug"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:128
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:171
 msgid "Hide Empty Terms"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:139
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:182
 msgid "Exclude Current Term"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:143
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:186
 msgid "When viewing a term archive, exclude that term from the results."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:172
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:93
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:225
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:148
 msgid "Term"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:175
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:228
 msgid "Auto (first term)"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:181
+#: src/Modules/LoopBuilder/DataSources/TaxonomyDataSource.php:234
 msgid "Leave empty to preview the selected taxonomy's first term."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:48
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:77
 msgid "Users"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:75
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:118
 msgid "Roles"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:81
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:124
 msgid "Leave empty to include users of any role."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:89
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:132
 msgid "Number of Users"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:92
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:135
 msgid "Leave empty to show all users."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:104
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:147
 msgid "Display Name"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:105
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:148
 msgid "Registration Date"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:106
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:149
 msgid "Post Count"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:129
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:172
 msgid "Exclude Current User"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:133
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:176
 msgid "When the visitor is logged in, exclude their own account from the results."
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:151
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:204
 msgid "User"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:154
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:207
 msgid "Auto (first user)"
 msgstr ""
 
-#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:161
+#: src/Modules/LoopBuilder/DataSources/UsersDataSource.php:214
 msgid "Leave empty to preview the first matching user."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Documents/LoopDocument.php:32
-#: src/Modules/LoopBuilder/LoopBuilder.php:142
+#: src/Modules/LoopBuilder/Documents/LoopDocument.php:47
+#: src/Modules/LoopBuilder/LoopBuilder.php:222
 msgid "Loop Item"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Documents/LoopDocument.php:37
+#: src/Modules/LoopBuilder/Documents/LoopDocument.php:57
 msgid "Loop Items"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Documents/LoopDocument.php:86
+#: src/Modules/LoopBuilder/Documents/LoopDocument.php:137
 msgid "Preview Data Source"
 msgstr ""
 
-#: src/Modules/LoopBuilder/LoopBuilder.php:62
-msgid "Design a Loop Item template once and show posts, terms or users in a grid or carousel."
+#: src/Modules/LoopBuilder/LoopBuilder.php:84
+#: assets/admin/js/admin.js:302
+msgid "Loop Builder"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:67
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:75
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:24
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:83
-msgid "Layout"
+#: src/Modules/LoopBuilder/LoopBuilder.php:104
+msgid "List posts with Post Grid and Post Carousel, or design a Loop Item template to show posts, terms or users in a grid or carousel."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:75
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:83
-msgid "Choose Template"
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:93
+msgid "Link Hover Color"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:80
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:88
-msgid "Select a loop template from the Template Library."
+#: src/Modules/LoopBuilder/PostCard/Parts/AbstractPostCardPart.php:157
+msgid "Maximum Lines"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:91
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:99
-msgid "No loop templates yet"
+#: src/Modules/LoopBuilder/PostCard/Parts/AuthorPart.php:65
+msgid "Show Avatar"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:92
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:100
-msgid "Create a loop template in the Template Library, then select it here."
+#: src/Modules/LoopBuilder/PostCard/Parts/AuthorPart.php:66
+msgid "Show Name"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:94
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:102
-msgid "Open Template Library →"
+#: src/Modules/LoopBuilder/PostCard/Parts/AuthorPart.php:67
+msgid "Link Name to Archive"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:104
-msgid "Slides Per View"
+#: src/Modules/LoopBuilder/PostCard/Parts/AuthorPart.php:85
+msgid "Avatar Size"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:122
-msgid "Slides to Scroll"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:48
+#: src/Widgets/Search/Search.php:371
+msgid "Button"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:140
-msgid "Equal Height"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:59
+msgid "Read More"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:159
-msgid "Carousel Settings"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:90
+#: src/Widgets/AcfIconList/AcfIconList.php:114
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:428
+#: src/Widgets/Search/Search.php:187
+#: src/Widgets/Search/Search.php:207
+#: src/Widgets/Search/Search.php:505
+msgid "Icon"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:167
-msgid "Autoplay"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:100
+msgid "Icon Position"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:177
-msgid "Autoplay Speed"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:132
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:210
+#: src/Modules/Popups/Documents/PopupDocument.php:739
+#: src/Modules/Popups/Documents/PopupDocument.php:769
+#: src/Modules/Popups/Documents/PopupDocument.php:809
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:155
+msgid "Background"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:190
-msgid "Pause on Hover"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:133
+msgid "Hover Text Color"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:203
-msgid "Infinite Loop"
+#: src/Modules/LoopBuilder/PostCard/Parts/ButtonPart.php:134
+msgid "Hover Background"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:213
-msgid "Transition Speed (ms)"
+#: src/Modules/LoopBuilder/PostCard/Parts/CustomFieldPart.php:37
+msgid "Custom Field"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:223
-msgid "Navigation"
+#: src/Modules/LoopBuilder/PostCard/Parts/CustomFieldPart.php:66
+msgid "Text Before"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:227
-msgid "Arrows and Pagination"
+#: src/Modules/LoopBuilder/PostCard/Parts/CustomFieldPart.php:67
+msgid "Text After"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:228
-msgid "Arrows"
+#: src/Modules/LoopBuilder/PostCard/Parts/CustomFieldPart.php:85
+msgid "Link When the Value Is a URL"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:229
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:354
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:180
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:188
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:258
+#: src/Modules/LoopBuilder/PostCard/Parts/ExcerptPart.php:38
+msgid "Excerpt"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ExcerptPart.php:67
+msgid "Length"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ExcerptPart.php:81
+msgid "Words"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ExcerptPart.php:82
+msgid "Characters"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ExcerptPart.php:92
+msgid "Apply to Manual Excerpts"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:38
+#: src/Widgets/SiteLogo/SiteLogo.php:217
+msgid "Image"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:67
+msgid "Full"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:76
+msgid "Image Size"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:87
+msgid "Fallback Image"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:90
+msgid "Shown for posts with no featured image."
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:98
+msgid "Images to Load Right Away"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:102
+msgid "How many of the first images load with the page instead of when scrolled to."
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:110
+#: src/Modules/LoopBuilder/PostCard/Parts/TitlePart.php:83
+msgid "Link to Post"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:133
+msgid "Aspect Ratio"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:136
+msgid "Original"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:151
+msgid "Fit"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:154
+#: src/Widgets/SiteLogo/SiteLogo.php:326
+msgid "Cover"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:155
+#: src/Widgets/SiteLogo/SiteLogo.php:327
+msgid "Contain"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:165
+msgid "Width Beside Content"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:195
+#: src/Modules/Popups/Documents/PopupDocument.php:531
+msgid "Overlay Color"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:204
+msgid "Overlay Hover Color"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/ImagePart.php:213
+msgid "Hover Zoom"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:38
+msgid "Meta"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:74
+msgid "Comments"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:75
+msgid "Reading Time"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:78
+msgid "Meta rows next to each other share one line. Drag them to reorder."
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:86
+msgid "Separator Before"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:96
+msgid "Date Format"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:100
+msgid "Leave empty to use the site's format."
+msgstr ""
+
+#. translators: %s: number of comments
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:181
+#, php-format
+msgid "%s comment"
+msgid_plural "%s comments"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: minutes it takes to read the post
+#: src/Modules/LoopBuilder/PostCard/Parts/MetaPart.php:194
+#, php-format
+msgid "%s min read"
+msgid_plural "%s min read"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:64
+msgid "Automatic"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:77
+msgid "Automatic uses the first public taxonomy of each post's own type."
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:85
+msgid "Maximum Terms"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/TermsPart.php:106
+msgid "Link to Archives"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/Parts/TitlePart.php:72
+#: src/Modules/ThemeBuilder/Documents/ChromeDocument.php:117
+msgid "HTML Tag"
+msgstr ""
+
+#: src/Modules/LoopBuilder/PostCard/PostCardPresenter.php:89
+msgid "This widget's card settings could not be read."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:29
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:37
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:28
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:156
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:160
 msgid "Pagination"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:244
-msgid "Carousel"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:252
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:290
-msgid "Space Between"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:275
-msgid "Navigation Arrows"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:286
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:365
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:82
-#: src/Widgets/Search/Search.php:112
-#: src/Widgets/Search/Search.php:521
-msgid "Size"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:436
-msgid "Active Color"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:453
-msgid "Please select a template for the Loop Carousel."
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:462
-msgid "The selected data source for this Loop Carousel is not available."
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:112
-msgid "Columns"
-msgstr ""
-
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:193
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:42
 msgid "Numbers"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:194
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:43
 msgid "Previous/Next"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:195
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:44
 msgid "Numbers + Previous/Next"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:197
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:46
 msgid "Infinite Scroll"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:207
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:56
 msgid "AJAX Pagination"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:211
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:60
 msgid "Fetch the next page without reloading the entire page."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:223
-#: src/Widgets/Search/Search.php:139
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:72
+#: src/Widgets/Search/Search.php:196
 msgid "Button Text"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:233
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:82
 msgid "Loading Text"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:243
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:92
 msgid "End Message"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:245
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:94
 msgid "Shown after the last page has loaded. Leave empty to show nothing."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:292
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:102
+msgid "Page Limit"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:106
+msgid "The most pages this list offers. Leave empty for no limit."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:118
+msgid "Previous Label"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationSection.php:129
+msgid "Next Label"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:62
 msgid "Top Spacing"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:309
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:79
 msgid "Items Gap"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:410
-#: src/Modules/Popups/Documents/PopupDocument.php:739
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:106
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:338
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:112
+#: src/Modules/LoopBuilder/Widgets/Controls/PaginationStyleSection.php:180
+#: src/Modules/Popups/Documents/PopupDocument.php:792
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:135
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:373
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:131
 msgid "Active"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:494
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:28
+msgid "Slides Per View"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:46
+msgid "Slides to Scroll"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:64
+msgid "Equal Height"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:86
+msgid "Carousel Settings"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:94
+msgid "Autoplay"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:104
+msgid "Autoplay Speed"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:117
+msgid "Pause on Hover"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:130
+msgid "Infinite Loop"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:140
+msgid "Transition Speed (ms)"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:150
+msgid "Navigation"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:154
+msgid "Arrows and Pagination"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderSection.php:155
+msgid "Arrows"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:40
+msgid "Carousel"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:48
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:323
+msgid "Space Between"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:76
+msgid "Navigation Arrows"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:87
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:171
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:92
+#: src/Widgets/Search/Search.php:169
+#: src/Widgets/Search/Search.php:598
+msgid "Size"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php:242
+msgid "Active Color"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:109
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:109
+#: src/Modules/LoopBuilder/Widgets/PostCarousel/PostCarousel.php:119
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:116
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:124
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:29
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:98
+msgid "Layout"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:117
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:117
+msgid "Choose Template"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:122
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:122
+msgid "Select a loop template from the Template Library."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:133
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:133
+msgid "No loop templates yet"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:134
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:134
+msgid "Create a loop template in the Template Library, then select it here."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:136
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:136
+msgid "Open Template Library →"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:155
+msgid "Posts Count"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:179
+msgid "Please select a template for the Loop Carousel."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopCarousel/LoopCarousel.php:188
+msgid "The selected data source for this Loop Carousel is not available."
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:146
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:138
+msgid "Columns"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:230
 msgid "Please select a template for the Loop Grid."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:503
+#: src/Modules/LoopBuilder/Widgets/LoopGrid/LoopGrid.php:239
 msgid "The selected data source for this Loop Grid is not available."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:66
+#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:121
 msgid "Select Template"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:81
+#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:151
+msgid "Posts Per Page"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:221
 msgid "Query"
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:96
+#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:236
 msgid "Data Source"
 msgstr ""
 
 #. translators: %d: the maximum number of loops inside one another
-#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:171
+#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:323
 #, php-format
 msgid "This loop is nested more than %d levels deep, so it is not shown."
 msgstr ""
 
-#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:198
+#: src/Modules/LoopBuilder/Widgets/LoopWidget.php:643
 msgid "No items found matching this query."
 msgstr ""
 
-#: src/Modules/Popups/Controllers/PopupController.php:40
-msgid "Popups retrieved successfully"
+#: src/Modules/LoopBuilder/Widgets/PostCarousel/PostCarousel.php:91
+msgid "Posts to Show"
 msgstr ""
 
-#: src/Modules/Popups/Controllers/PopupController.php:50
-msgid "Popup retrieved successfully"
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:128
+msgid "Grid"
 msgstr ""
 
-#: src/Modules/Popups/Controllers/PopupController.php:59
-msgid "Popup created successfully"
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:129
+msgid "List"
 msgstr ""
 
-#: src/Modules/Popups/Controllers/PopupController.php:69
-msgid "Popup updated successfully"
+#: src/Modules/LoopBuilder/Widgets/PostGrid/PostGrid.php:130
+msgid "Masonry"
 msgstr ""
 
-#: src/Modules/Popups/Controllers/PopupController.php:79
-msgid "Popup duplicated successfully"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:88
+msgid "Also the most picks a Manual Selection shows."
 msgstr ""
 
-#: src/Modules/Popups/Controllers/PopupController.php:89
-msgid "Popup deleted successfully"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:108
+msgid "The number of posts follows the archive's own setting (Settings > Reading)."
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:49
-#: src/Modules/Popups/Documents/PopupDocument.php:136
-#: src/Modules/Popups/Popups.php:149
-msgid "Popup"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:135
+msgid "The selected data source for this widget is not available."
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:54
-#: src/Modules/Popups/Popups.php:169
-#: src/Modules/Popups/Popups.php:170
-msgid "Popups"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:142
+msgid "Add at least one part to the card."
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:110
-#: src/Modules/Popups/Documents/PopupDocument.php:117
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:184
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:401
+msgid "Card"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:192
+msgid "Parts"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:203
+msgid "Image Position"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:207
+#: src/Modules/Popups/Documents/PopupDocument.php:151
+#: src/Modules/Popups/Documents/PopupDocument.php:158
 msgid "Top"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:111
-#: src/Modules/Popups/Documents/PopupDocument.php:118
-msgid "Bottom"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:221
+msgid "Link the Whole Card"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:119
-#: src/Widgets/SiteLogo/SiteLogo.php:294
-msgid "Top Left"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:231
+msgid "Open Links in a New Tab"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:120
-#: src/Widgets/SiteLogo/SiteLogo.php:295
-msgid "Top Right"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:241
+msgid "Nothing Found Message"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:121
-#: src/Widgets/SiteLogo/SiteLogo.php:297
-msgid "Bottom Left"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:245
+msgid "Shown to visitors when the list is empty. Leave empty to show nothing."
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:122
-#: src/Widgets/SiteLogo/SiteLogo.php:298
-msgid "Bottom Right"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:264
+msgid "Part"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:146
-msgid "Position"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:274
+msgid "Place In"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:172
-msgid "Please note!"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:277
+msgid "Over Image, Top"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:173
-msgid "Custom positioning is not recommended for responsive layouts. Use sparingly, and check how it looks on smaller screens."
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:278
+msgid "Over Image, Bottom"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:184
-msgid "Offset X"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:279
+msgid "Card Body"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:213
-msgid "Offset Y"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:280
+msgid "Card Footer"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:245
-msgid "Sticky"
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:313
+msgid "Style This Row"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:251
-msgid "Keep the bar visible while scrolling."
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:343
+msgid "Hide On"
 msgstr ""
 
-#: src/Modules/Popups/Documents/PopupDocument.php:262
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:186
-#: src/Widgets/SiteLogo/SiteLogo.php:195
-msgid "Width"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:297
-msgid "Screen Gap"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:329
-msgid "Space between the popup and the screen edges. Set 0, Width 100% and a container Min Height of 100dvh for a full-screen popup. A close button placed outside the popup may need its offset adjusted."
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:330
-msgid "Distance from the screen edges the popup is positioned against. Custom position ignores it."
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:345
-msgid "Content Overflow"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:349
-msgid "Auto"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:351
-msgid "Visible"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:363
-msgid "Z-Index"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:376
-msgid "Animation In"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:382
-#: src/Modules/Popups/Documents/PopupDocument.php:397
-msgid "Fade"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:383
-#: src/Modules/Popups/Documents/PopupDocument.php:398
-msgid "Slide Down"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:384
-#: src/Modules/Popups/Documents/PopupDocument.php:399
-msgid "Slide Up"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:392
-msgid "Animation Out"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:407
-#: src/Modules/Popups/Documents/PopupDocument.php:546
-msgid "Close Button"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:409
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:156
-#: assets/admin/js/admin.js:8340
-msgid "On"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:410
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:155
-#: assets/admin/js/admin.js:8340
-msgid "Off"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:423
-msgid "Auto Close (seconds)"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:427
-msgid "0 disables auto close."
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:435
-msgid "Close on Overlay Click"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:447
-msgid "Close on Esc"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:459
-msgid "Prevent Body Scroll"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:483
-msgid "Overlay Color"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:496
-msgid "Overlay Opacity"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:517
-msgid "Background Blur"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:531
-msgid "Blur the page behind the overlay. Lower values usually feel more natural and render faster."
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:557
-msgid "Button Size"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:579
-#: src/Widgets/Search/Search.php:317
-#: src/Widgets/Search/Search.php:439
-msgid "Icon Size"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:601
-msgid "Distance From Edge"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:602
-msgid "Negative values place the button outside the popup."
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:674
-#: src/Modules/Popups/Documents/PopupDocument.php:705
-#: src/Modules/Popups/Documents/PopupDocument.php:745
-msgid "Icon Color"
-msgstr ""
-
-#: src/Modules/Popups/Documents/PopupDocument.php:686
-#: src/Modules/Popups/Documents/PopupDocument.php:716
-#: src/Modules/Popups/Documents/PopupDocument.php:756
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:135
-msgid "Background"
-msgstr ""
-
-#: src/Modules/Popups/DTO/RuleDTO.php:75
-msgid "One or more rules has an unsupported shape."
-msgstr ""
-
-#: src/Modules/Popups/DTO/TriggerDTO.php:74
-msgid "One or more triggers has an unsupported shape."
-msgstr ""
-
-#: src/Modules/Popups/Popups.php:53
-msgid "Popups & Floating Elements"
-msgstr ""
-
-#: src/Modules/Popups/Popups.php:63
-msgid "Build popups, top/bottom bars, banners and floating elements with display conditions and triggers."
-msgstr ""
-
-#: src/Modules/Popups/Popups.php:150
-msgid "Top / Bottom Bar"
-msgstr ""
-
-#: src/Modules/Popups/Popups.php:151
-msgid "Banner"
-msgstr ""
-
-#: src/Modules/Popups/Popups.php:152
-msgid "Floating Element"
-msgstr ""
-
-#: src/Modules/Popups/Rules/FrequencyCap.php:21
-msgid "Show up to X times"
-msgstr ""
-
-#: src/Modules/Popups/Rules/FrequencyCap.php:29
-msgid "Maximum displays"
-msgstr ""
-
-#: src/Modules/Popups/Rules/LoggedInUsers.php:25
-msgid "Hide for logged-in users"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Browser.php:20
-msgid "By browser"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Browser.php:28
-msgid "Browsers"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Browser.php:34
-msgid "Chrome"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Browser.php:38
-msgid "Firefox"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Browser.php:42
-msgid "Safari"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Browser.php:46
-msgid "Edge"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Devices.php:23
-msgid "Show on devices"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Devices.php:31
-#: assets/admin/js/admin.js:8340
-msgid "Show on"
-msgstr ""
-
-#: src/Modules/Popups/Rules/Placeholders/Devices.php:37
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:348
+#: src/Modules/Popups/Rules/Placeholders/Devices.php:52
 msgid "Desktop"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Devices.php:41
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:349
+#: src/Modules/Popups/Rules/Placeholders/Devices.php:56
 msgid "Tablet"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Devices.php:45
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:350
+#: src/Modules/Popups/Rules/Placeholders/Devices.php:60
 msgid "Mobile"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/OncePer.php:23
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:436
+msgid "Content Padding"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:446
+msgid "Minimum Height"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:470
+msgid "On Hover"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:487
+msgid "Lift"
+msgstr ""
+
+#: src/Modules/LoopBuilder/Widgets/PostWidget.php:502
+#: src/Widgets/SiteLogo/SiteLogo.php:410
+msgid "Transition Duration"
+msgstr ""
+
+#: src/Modules/Popups/Controllers/PopupController.php:59
+msgid "Popups retrieved successfully"
+msgstr ""
+
+#: src/Modules/Popups/Controllers/PopupController.php:74
+msgid "Popup retrieved successfully"
+msgstr ""
+
+#: src/Modules/Popups/Controllers/PopupController.php:88
+msgid "Popup created successfully"
+msgstr ""
+
+#: src/Modules/Popups/Controllers/PopupController.php:103
+msgid "Popup updated successfully"
+msgstr ""
+
+#: src/Modules/Popups/Controllers/PopupController.php:118
+msgid "Popup duplicated successfully"
+msgstr ""
+
+#: src/Modules/Popups/Controllers/PopupController.php:133
+msgid "Popup deleted successfully"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:66
+#: src/Modules/Popups/Documents/PopupDocument.php:182
+#: src/Modules/Popups/Popups.php:197
+msgid "Popup"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:76
+#: src/Modules/Popups/Popups.php:222
+#: src/Modules/Popups/Popups.php:223
+msgid "Popups"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:152
+#: src/Modules/Popups/Documents/PopupDocument.php:159
+msgid "Bottom"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:160
+#: src/Widgets/SiteLogo/SiteLogo.php:348
+msgid "Top Left"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:161
+#: src/Widgets/SiteLogo/SiteLogo.php:349
+msgid "Top Right"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:162
+#: src/Widgets/SiteLogo/SiteLogo.php:351
+msgid "Bottom Left"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:163
+#: src/Widgets/SiteLogo/SiteLogo.php:352
+msgid "Bottom Right"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:192
+msgid "Position"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:218
+msgid "Please note!"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:219
+msgid "Custom positioning is not recommended for responsive layouts. Use sparingly, and check how it looks on smaller screens."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:230
+msgid "Offset X"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:259
+msgid "Offset Y"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:291
+msgid "Sticky"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:297
+msgid "Keep the bar visible while scrolling."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:308
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:214
+#: src/Widgets/SiteLogo/SiteLogo.php:249
+msgid "Width"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:343
+msgid "Screen Gap"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:375
+msgid "Space between the popup and the screen edges. Set 0, Width 100% and a container Min Height of 100dvh for a full-screen popup. A close button placed outside the popup may need its offset adjusted."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:376
+msgid "Distance from the screen edges the popup is positioned against. Custom position ignores it."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:391
+msgid "Content Overflow"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:395
+msgid "Auto"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:397
+msgid "Visible"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:409
+msgid "Z-Index"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:422
+msgid "Animation In"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:428
+#: src/Modules/Popups/Documents/PopupDocument.php:443
+msgid "Fade"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:429
+#: src/Modules/Popups/Documents/PopupDocument.php:444
+msgid "Slide Down"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:430
+#: src/Modules/Popups/Documents/PopupDocument.php:445
+msgid "Slide Up"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:438
+msgid "Animation Out"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:453
+#: src/Modules/Popups/Documents/PopupDocument.php:599
+msgid "Close Button"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:455
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:184
+msgid "On"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:456
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:183
+msgid "Off"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:469
+msgid "Auto Close (seconds)"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:473
+msgid "0 disables auto close."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:481
+msgid "Close on Overlay Click"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:493
+msgid "Close on Esc"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:505
+msgid "Prevent Body Scroll"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:544
+msgid "Overlay Opacity"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:565
+msgid "Background Blur"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:579
+msgid "Blur the page behind the overlay. Lower values usually feel more natural and render faster."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:610
+msgid "Button Size"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:632
+#: src/Widgets/Search/Search.php:384
+#: src/Widgets/Search/Search.php:511
+msgid "Icon Size"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:654
+msgid "Distance From Edge"
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:655
+msgid "Negative values place the button outside the popup."
+msgstr ""
+
+#: src/Modules/Popups/Documents/PopupDocument.php:727
+#: src/Modules/Popups/Documents/PopupDocument.php:758
+#: src/Modules/Popups/Documents/PopupDocument.php:798
+msgid "Icon Color"
+msgstr ""
+
+#: src/Modules/Popups/DTO/RuleDTO.php:101
+msgid "One or more rules has an unsupported shape."
+msgstr ""
+
+#: src/Modules/Popups/DTO/TriggerDTO.php:100
+msgid "One or more triggers has an unsupported shape."
+msgstr ""
+
+#: src/Modules/Popups/Popups.php:70
+msgid "Popups & Floating Elements"
+msgstr ""
+
+#: src/Modules/Popups/Popups.php:90
+msgid "Build popups, top/bottom bars, banners and floating elements with display conditions and triggers."
+msgstr ""
+
+#: src/Modules/Popups/Popups.php:198
+msgid "Top / Bottom Bar"
+msgstr ""
+
+#: src/Modules/Popups/Popups.php:199
+msgid "Banner"
+msgstr ""
+
+#: src/Modules/Popups/Popups.php:200
+msgid "Floating Element"
+msgstr ""
+
+#: src/Modules/Popups/Rules/FrequencyCap.php:33
+msgid "Show up to X times"
+msgstr ""
+
+#: src/Modules/Popups/Rules/FrequencyCap.php:46
+msgid "Maximum displays"
+msgstr ""
+
+#: src/Modules/Popups/Rules/LoggedInUsers.php:35
+msgid "Hide for logged-in users"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Browser.php:32
+msgid "By browser"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Browser.php:45
+msgid "Browsers"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Browser.php:51
+msgid "Chrome"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Browser.php:55
+msgid "Firefox"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Browser.php:59
+msgid "Safari"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Browser.php:63
+msgid "Edge"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Devices.php:33
+msgid "Show on devices"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/Devices.php:46
+#: assets/admin/js/admin.js:372
+msgid "Show on"
+msgstr ""
+
+#: src/Modules/Popups/Rules/Placeholders/OncePer.php:33
 msgid "Show once per"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/OncePer.php:31
+#: src/Modules/Popups/Rules/Placeholders/OncePer.php:46
 msgid "Period"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/OncePer.php:37
+#: src/Modules/Popups/Rules/Placeholders/OncePer.php:52
 msgid "Session"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/OncePer.php:41
+#: src/Modules/Popups/Rules/Placeholders/OncePer.php:56
 msgid "Day"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/OncePer.php:45
+#: src/Modules/Popups/Rules/Placeholders/OncePer.php:60
 msgid "Week"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/OncePer.php:49
+#: src/Modules/Popups/Rules/Placeholders/OncePer.php:64
 msgid "Forever"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/PageViews.php:20
+#: src/Modules/Popups/Rules/Placeholders/PageViews.php:32
 msgid "After X page views"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/PageViews.php:28
+#: src/Modules/Popups/Rules/Placeholders/PageViews.php:45
 msgid "Page views"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Referrer.php:20
+#: src/Modules/Popups/Rules/Placeholders/Referrer.php:32
 msgid "Arriving from URL"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Referrer.php:28
+#: src/Modules/Popups/Rules/Placeholders/Referrer.php:45
 msgid "Referrer URL"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Roles.php:20
+#: src/Modules/Popups/Rules/Placeholders/Roles.php:32
 msgid "By user role"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Roles.php:28
+#: src/Modules/Popups/Rules/Placeholders/Roles.php:45
 msgid "User roles"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Schedule.php:20
+#: src/Modules/Popups/Rules/Placeholders/Schedule.php:32
 msgid "Between dates"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Schedule.php:28
+#: src/Modules/Popups/Rules/Placeholders/Schedule.php:45
 msgid "Start date"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Schedule.php:34
+#: src/Modules/Popups/Rules/Placeholders/Schedule.php:51
 msgid "End date"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Sessions.php:20
+#: src/Modules/Popups/Rules/Placeholders/Sessions.php:32
 msgid "After X sessions"
 msgstr ""
 
-#: src/Modules/Popups/Rules/Placeholders/Sessions.php:28
+#: src/Modules/Popups/Rules/Placeholders/Sessions.php:45
 msgid "Sessions"
 msgstr ""
 
-#: src/Modules/Popups/Services/PopupManager.php:220
-#: src/Modules/Popups/Services/PopupRenderer.php:197
+#: src/Modules/Popups/Services/PopupManager.php:275
+#: src/Modules/Popups/Services/PopupRenderer.php:219
 msgid "Close"
 msgstr ""
 
-#: src/Modules/Popups/Services/PopupService.php:147
+#: src/Modules/Popups/Services/PopupService.php:211
 msgid "Popup not found."
 msgstr ""
 
 #. translators: 1: "trigger" or "rule", 2: the unknown type.
-#: src/Modules/Popups/Support/RuleTriggerParams.php:49
+#: src/Modules/Popups/Support/RuleTriggerParams.php:56
 #, php-format
 msgid "Unknown %1$s type \"%2$s\"."
 msgstr ""
 
-#: src/Modules/Popups/Support/RuleTriggerParams.php:50
+#: src/Modules/Popups/Support/RuleTriggerParams.php:57
 msgid "trigger"
 msgstr ""
 
-#: src/Modules/Popups/Support/RuleTriggerParams.php:50
+#: src/Modules/Popups/Support/RuleTriggerParams.php:57
 msgid "rule"
 msgstr ""
 
 #. translators: %s: the reserved parameter key.
-#: src/Modules/Popups/Support/RuleTriggerParams.php:101
+#: src/Modules/Popups/Support/RuleTriggerParams.php:114
 #, php-format
 msgid "Parameter \"%s\" is reserved and cannot be set."
 msgstr ""
 
-#: src/Modules/Popups/Support/RuleTriggerParams.php:114
-#: src/Modules/Popups/Support/RuleTriggerParams.php:121
+#: src/Modules/Popups/Support/RuleTriggerParams.php:127
+#: src/Modules/Popups/Support/RuleTriggerParams.php:134
 msgid "One or more parameters has an unsupported shape."
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Click.php:21
+#: src/Modules/Popups/Triggers/Click.php:33
 msgid "On Click"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Click.php:29
-#: src/Modules/Popups/Triggers/Placeholders/ScrollToElement.php:28
+#: src/Modules/Popups/Triggers/Click.php:46
+#: src/Modules/Popups/Triggers/Placeholders/ScrollToElement.php:45
 msgid "CSS selector"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/PageLoad.php:21
+#: src/Modules/Popups/Triggers/PageLoad.php:33
 msgid "On Page Load"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/PageLoad.php:29
+#: src/Modules/Popups/Triggers/PageLoad.php:46
 msgid "Delay (seconds)"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/ExitIntent.php:20
+#: src/Modules/Popups/Triggers/Placeholders/ExitIntent.php:32
 msgid "On Exit Intent"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/Inactivity.php:20
+#: src/Modules/Popups/Triggers/Placeholders/Inactivity.php:32
 msgid "After Inactivity"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/Inactivity.php:28
+#: src/Modules/Popups/Triggers/Placeholders/Inactivity.php:45
 msgid "Inactivity (seconds)"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/OnPopupClose.php:21
+#: src/Modules/Popups/Triggers/Placeholders/OnPopupClose.php:33
 msgid "After Another Popup Closes"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/OnPopupClose.php:33
+#: src/Modules/Popups/Triggers/Placeholders/OnPopupClose.php:47
 msgid "After this popup closes"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/OnPopupClose.php:36
+#: src/Modules/Popups/Triggers/Placeholders/OnPopupClose.php:50
 msgid "Any other popup"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/Scroll.php:23
+#: src/Modules/Popups/Triggers/Placeholders/Scroll.php:33
 msgid "On Scroll"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/Scroll.php:31
+#: src/Modules/Popups/Triggers/Placeholders/Scroll.php:46
 msgid "Scroll %"
 msgstr ""
 
-#: src/Modules/Popups/Triggers/Placeholders/ScrollToElement.php:20
+#: src/Modules/Popups/Triggers/Placeholders/ScrollToElement.php:32
 msgid "On Scroll To Element"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:48
-#: src/TemplateLibrary/Controllers/LibraryController.php:54
+#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:72
+#: src/TemplateLibrary/Controllers/LibraryController.php:78
 msgid "Templates retrieved successfully"
-msgstr ""
-
-#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:58
-#: src/TemplateLibrary/Controllers/LibraryController.php:64
-msgid "Template retrieved successfully"
-msgstr ""
-
-#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:67
-#: src/TemplateLibrary/Controllers/LibraryController.php:73
-msgid "Template created successfully"
-msgstr ""
-
-#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:77
-#: src/TemplateLibrary/Controllers/LibraryController.php:83
-msgid "Template updated successfully"
 msgstr ""
 
 #: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:87
 #: src/TemplateLibrary/Controllers/LibraryController.php:93
+msgid "Template retrieved successfully"
+msgstr ""
+
+#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:101
+#: src/TemplateLibrary/Controllers/LibraryController.php:107
+msgid "Template created successfully"
+msgstr ""
+
+#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:116
+#: src/TemplateLibrary/Controllers/LibraryController.php:122
+msgid "Template updated successfully"
+msgstr ""
+
+#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:131
+#: src/TemplateLibrary/Controllers/LibraryController.php:137
 msgid "Template duplicated successfully"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:97
-#: src/TemplateLibrary/Controllers/LibraryController.php:103
+#: src/Modules/ThemeBuilder/Controllers/ThemeBuilderController.php:146
+#: src/TemplateLibrary/Controllers/LibraryController.php:152
 msgid "Template deleted successfully"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:44
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:89
 msgid "Archives"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:63
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:118
 msgid "Preview Type"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:68
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:123
 msgid "Taxonomy Term (Category, Tag, ...)"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:69
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:110
-msgid "Author"
-msgstr ""
-
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:70
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:127
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:125
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:182
 msgid "Month"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:73
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:128
 msgid "Choose which kind of archive to preview this template as."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:85
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:140
 msgid "Choose a post type to preview this archive with."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:96
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:151
 msgid "Search for a category, tag or term"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:102
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:157
 msgid "The category, tag or other term whose archive to preview."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:113
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:168
 msgid "Search for an author"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:119
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:174
 msgid "The author whose archive to preview."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:131
+#: src/Modules/ThemeBuilder/Documents/ArchiveDocument.php:186
 msgid "Pick any day in the month to preview that monthly archive."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/ChromeDocument.php:93
-msgid "HTML Tag"
-msgstr ""
-
-#: src/Modules/ThemeBuilder/Documents/FooterDocument.php:26
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:114
+#: src/Modules/ThemeBuilder/Documents/FooterDocument.php:41
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:157
 msgid "Footer"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/FooterDocument.php:31
+#: src/Modules/ThemeBuilder/Documents/FooterDocument.php:51
 msgid "Footers"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/HeaderDocument.php:26
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:113
+#: src/Modules/ThemeBuilder/Documents/HeaderDocument.php:41
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:156
 msgid "Header"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/HeaderDocument.php:31
+#: src/Modules/ThemeBuilder/Documents/HeaderDocument.php:51
 msgid "Headers"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/NotFoundDocument.php:30
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:117
+#: src/Modules/ThemeBuilder/Documents/NotFoundDocument.php:45
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:160
 msgid "404 Page"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/NotFoundDocument.php:35
+#: src/Modules/ThemeBuilder/Documents/NotFoundDocument.php:55
 msgid "404 Pages"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:57
+#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:92
 msgid "Preview Search Term"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:61
+#: src/Modules/ThemeBuilder/Documents/SearchDocument.php:96
 msgid "A sample term to preview this search results template with."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/SingleDocument.php:30
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:115
+#: src/Modules/ThemeBuilder/Documents/SingleDocument.php:45
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:158
 msgid "Single"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Documents/SingleDocument.php:35
+#: src/Modules/ThemeBuilder/Documents/SingleDocument.php:55
 msgid "Singles"
 msgstr ""
 
 #. translators: %s: template type label, e.g. "404 Page".
-#: src/Modules/ThemeBuilder/Services/TemplateDisplaySummary.php:69
+#: src/Modules/ThemeBuilder/Services/TemplateDisplaySummary.php:119
 #, php-format
 msgid "Every %s"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Services/TemplateDisplaySummary.php:107
+#: src/Modules/ThemeBuilder/Services/TemplateDisplaySummary.php:165
 msgid "Unnamed condition"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/Services/TemplateService.php:144
-#: src/TemplateLibrary/Services/BlockTemplateService.php:165
+#: src/Modules/ThemeBuilder/Services/TemplateService.php:203
+#: src/TemplateLibrary/Services/BlockTemplateService.php:228
 msgid "Template not found."
 msgstr ""
 
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:44
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:189
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:190
-#: assets/admin/js/admin.js:8314
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:62
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:251
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:252
+#: assets/admin/js/admin.js:302
 msgid "Theme Builder"
 msgstr ""
 
-#: src/Modules/ThemeBuilder/ThemeBuilder.php:54
+#: src/Modules/ThemeBuilder/ThemeBuilder.php:82
 msgid "Design headers, footers, archives and other site-wide templates that apply across your theme."
 msgstr ""
 
 #. translators: %s: original item title.
-#: src/TemplateLibrary/DocumentDuplicator.php:61
+#: src/TemplateLibrary/DocumentDuplicator.php:88
 #, php-format
 msgid "%s (Copy)"
 msgstr ""
 
-#: src/TemplateLibrary/DocumentWriter.php:109
+#: src/TemplateLibrary/DocumentWriter.php:142
 msgid "Item not found."
 msgstr ""
 
-#: src/TemplateLibrary/DocumentWriter.php:146
+#: src/TemplateLibrary/DocumentWriter.php:187
 msgid "Invalid template type."
 msgstr ""
 
-#: src/TemplateLibrary/LibraryBootstrap.php:56
-msgid "Section"
-msgstr ""
-
-#: src/TemplateLibrary/LibraryPostType.php:30
+#: src/TemplateLibrary/LibraryPostType.php:50
 msgctxt "post type general name"
 msgid "Library"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:31
+#: src/TemplateLibrary/LibraryPostType.php:51
 msgctxt "post type singular name"
 msgid "Library Item"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:32
+#: src/TemplateLibrary/LibraryPostType.php:52
 msgctxt "admin menu"
 msgid "Library"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:33
+#: src/TemplateLibrary/LibraryPostType.php:53
 msgctxt "add new on admin bar"
 msgid "Library Item"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:34
+#: src/TemplateLibrary/LibraryPostType.php:54
 msgctxt "library item"
 msgid "Add New"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:35
+#: src/TemplateLibrary/LibraryPostType.php:55
 msgid "Add New Library Item"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:36
+#: src/TemplateLibrary/LibraryPostType.php:56
 msgid "New Library Item"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:37
+#: src/TemplateLibrary/LibraryPostType.php:57
 msgid "Edit Library Item"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:38
+#: src/TemplateLibrary/LibraryPostType.php:58
 msgid "View Library Item"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:39
+#: src/TemplateLibrary/LibraryPostType.php:59
 msgid "All Library Items"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:40
+#: src/TemplateLibrary/LibraryPostType.php:60
 msgid "Search Library"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:41
+#: src/TemplateLibrary/LibraryPostType.php:61
 msgid "Parent Items:"
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:42
+#: src/TemplateLibrary/LibraryPostType.php:62
 msgid "No library items found."
 msgstr ""
 
-#: src/TemplateLibrary/LibraryPostType.php:43
+#: src/TemplateLibrary/LibraryPostType.php:63
 msgid "No library items found in Trash."
 msgstr ""
 
-#: src/TemplateLibrary/LibraryRepository.php:91
+#: src/TemplateLibrary/LibraryRepository.php:122
 msgid "Failed to delete item."
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:27
-#: src/Widgets/Config/widgets.php:37
+#: src/Widgets/AcfAccordion/AcfAccordion.php:37
+#: src/Widgets/Config/widgets.php:45
 msgid "ACF Accordion"
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:88
-#: src/Widgets/AcfIconList/AcfIconList.php:62
+#: src/Widgets/AcfAccordion/AcfAccordion.php:130
+#: src/Widgets/AcfIconList/AcfIconList.php:97
 msgid "Repeater Field Name"
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:89
+#: src/Widgets/AcfAccordion/AcfAccordion.php:131
 msgid "Enter the name of your ACF repeater field (e.g., faq_items)."
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:92
+#: src/Widgets/AcfAccordion/AcfAccordion.php:134
 msgid "e.g. faq_items"
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:96
+#: src/Widgets/AcfAccordion/AcfAccordion.php:138
 msgid "Title Sub-Field Name"
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:97
+#: src/Widgets/AcfAccordion/AcfAccordion.php:139
 msgid "Name of the sub-field inside the repeater that holds the accordion title."
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:100
+#: src/Widgets/AcfAccordion/AcfAccordion.php:142
 msgid "e.g. question"
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:104
+#: src/Widgets/AcfAccordion/AcfAccordion.php:146
 msgid "Content Sub-Field Name"
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:105
+#: src/Widgets/AcfAccordion/AcfAccordion.php:147
 msgid "Name of the sub-field inside the repeater that holds the accordion content."
 msgstr ""
 
-#: src/Widgets/AcfAccordion/AcfAccordion.php:109
+#: src/Widgets/AcfAccordion/AcfAccordion.php:151
 msgid "e.g. answer"
 msgstr ""
 
-#: src/Widgets/AcfGallery/AcfGallery.php:26
-#: src/Widgets/Config/widgets.php:51
+#: src/Widgets/AcfGallery/AcfGallery.php:42
+#: src/Widgets/Config/widgets.php:63
 msgid "ACF Gallery"
 msgstr ""
 
-#: src/Widgets/AcfGallery/AcfGallery.php:59
+#: src/Widgets/AcfGallery/AcfGallery.php:101
 msgid "Gallery Field Name"
 msgstr ""
 
-#: src/Widgets/AcfGallery/AcfGallery.php:60
+#: src/Widgets/AcfGallery/AcfGallery.php:102
 msgid "Enter the name of the ACF gallery field that holds the images (e.g., gallery)."
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:26
-#: src/Widgets/Config/widgets.php:44
+#: src/Widgets/AcfIconList/AcfIconList.php:36
+#: src/Widgets/Config/widgets.php:54
 msgid "ACF Icon List"
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:63
+#: src/Widgets/AcfIconList/AcfIconList.php:98
 msgid "Enter the name of your ACF repeater field (e.g., features)."
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:66
+#: src/Widgets/AcfIconList/AcfIconList.php:101
 msgid "e.g. features"
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:70
+#: src/Widgets/AcfIconList/AcfIconList.php:105
 msgid "Text Sub-Field Name"
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:71
+#: src/Widgets/AcfIconList/AcfIconList.php:106
 msgid "Name of the sub-field inside the repeater that holds each item's text."
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:75
+#: src/Widgets/AcfIconList/AcfIconList.php:110
 msgid "e.g. label"
 msgstr ""
 
-#: src/Widgets/AcfIconList/AcfIconList.php:79
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:389
-#: src/Widgets/Search/Search.php:130
-#: src/Widgets/Search/Search.php:150
-#: src/Widgets/Search/Search.php:433
-msgid "Icon"
-msgstr ""
-
-#: src/Widgets/AcfIconList/AcfIconList.php:80
+#: src/Widgets/AcfIconList/AcfIconList.php:115
 msgid "Applied to every item in the list."
 msgstr ""
 
-#: src/Widgets/Config/widgets.php:25
-#: src/Widgets/NavMenu/NavMenu.php:48
+#: src/Widgets/Config/widgets.php:26
+msgid "Display your site logo anywhere on the page, linked to your homepage by default."
+msgstr ""
+
+#: src/Widgets/Config/widgets.php:31
+#: src/Widgets/NavMenu/NavMenu.php:86
 msgid "Elemacy Nav Menu"
 msgstr ""
 
-#: src/Widgets/Controllers/WidgetController.php:37
+#: src/Widgets/Config/widgets.php:33
+msgid "A responsive navigation menu with dropdown submenus and a mobile toggle button."
+msgstr ""
+
+#: src/Widgets/Config/widgets.php:40
+msgid "A search box or icon that opens a full-screen search overlay for your visitors."
+msgstr ""
+
+#: src/Widgets/Config/widgets.php:47
+msgid "Turn any ACF repeater field into collapsible accordion panels for FAQs and more."
+msgstr ""
+
+#: src/Widgets/Config/widgets.php:56
+msgid "Show an ACF repeater field as a tidy list with a custom icon beside every item."
+msgstr ""
+
+#: src/Widgets/Config/widgets.php:65
+msgid "Show any ACF gallery field as a clean, responsive image gallery on your pages."
+msgstr ""
+
+#: src/Widgets/Controllers/WidgetController.php:53
 msgid "Widgets retrieved successfully"
 msgstr ""
 
-#: src/Widgets/Controllers/WidgetController.php:55
+#: src/Widgets/Controllers/WidgetController.php:73
 msgid "Invalid action"
 msgstr ""
 
-#: src/Widgets/Controllers/WidgetController.php:63
+#: src/Widgets/Controllers/WidgetController.php:81
 msgid "Widget toggled successfully"
 msgstr ""
 
-#: src/Widgets/NavMenu/BreakpointStyles.php:33
+#: src/Widgets/NavMenu/BreakpointStyles.php:43
 msgid "Mobile Portrait"
 msgstr ""
 
-#: src/Widgets/NavMenu/BreakpointStyles.php:37
+#: src/Widgets/NavMenu/BreakpointStyles.php:47
 msgid "Tablet Portrait"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:34
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:89
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:58
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:104
 msgid "Dropdown"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:39
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:63
 msgid "On desktop, this will affect the submenu. On mobile, this will affect the entire menu."
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:169
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:262
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:208
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:295
 msgid "Horizontal Padding"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:185
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:276
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:224
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:309
 msgid "Vertical Padding"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:203
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:153
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:242
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:181
 msgid "Divider"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:230
+#: src/Widgets/NavMenu/Controls/DropdownStyleSection.php:269
 msgid "Distance"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:40
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:50
 msgid "Menu Name"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:42
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:65
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:52
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:75
 msgid "Menu"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:51
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:61
 msgid "There are no menus in your site."
 msgstr ""
 
 #. translators: 1: Link opening tag, 2: Link closing tag.
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:54
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:64
 #, php-format
 msgid "Go to the %1$sMenus screen%2$s to create one."
 msgstr ""
 
 #. translators: 1: Link opening tag, 2: Link closing tag.
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:73
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:83
 #, php-format
 msgid "Go to the %1$sMenus screen%2$s to manage your menus."
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:87
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:102
 msgid "Horizontal"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:88
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:103
 msgid "Vertical"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:102
-#: src/Widgets/Search/Search.php:168
-#: src/Widgets/SiteLogo/SiteLogo.php:172
-#: src/Widgets/SiteLogo/SiteLogo.php:413
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:117
+#: src/Widgets/Search/Search.php:225
+#: src/Widgets/SiteLogo/SiteLogo.php:226
+#: src/Widgets/SiteLogo/SiteLogo.php:472
 msgid "Start"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:110
-#: src/Widgets/Search/Search.php:176
-#: src/Widgets/SiteLogo/SiteLogo.php:180
-#: src/Widgets/SiteLogo/SiteLogo.php:421
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:125
+#: src/Widgets/Search/Search.php:233
+#: src/Widgets/SiteLogo/SiteLogo.php:234
+#: src/Widgets/SiteLogo/SiteLogo.php:480
 msgid "End"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:114
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:129
 msgid "Stretch"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:126
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:146
 msgid "Pointer"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:131
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:151
 msgid "Underline"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:132
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:152
 msgid "Overline"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:133
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:153
 msgid "Double Line"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:134
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:154
 msgid "Framed"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:203
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:223
 msgid "Animation"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:218
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:243
 msgid "Submenu Indicator"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:238
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:268
 msgid "Mobile Dropdown"
 msgstr ""
 
 #. translators: 1: Breakpoint label, 2: Comparison operator, 3: Breakpoint value in pixels.
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:249
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:279
 #, php-format
 msgid "%1$s (%2$s %3$dpx)"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:259
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:289
 msgid "Breakpoint"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:268
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:298
 msgid "Full Width"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:270
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:300
 msgid "Stretch the dropdown of the menu to full width."
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:278
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:308
 msgid "Text Align"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:282
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:312
 msgid "Aside"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:293
-#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:22
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:328
+#: src/Widgets/NavMenu/Controls/ToggleStyleSection.php:32
 msgid "Toggle Button"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:298
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:333
 msgid "Hamburger"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:328
-#: src/Widgets/SiteLogo/SiteLogo.php:369
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:363
+#: src/Widgets/SiteLogo/SiteLogo.php:423
 msgid "Hover Animation"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/LayoutSection.php:352
+#: src/Widgets/NavMenu/Controls/LayoutSection.php:387
 msgid "Toggle Align"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:31
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:45
 msgid "Main Menu"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:101
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:125
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:120
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:144
 msgid "Pointer Color"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:170
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:198
 msgid "Style"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:204
-#: src/Widgets/SiteLogo/SiteLogo.php:247
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:232
+#: src/Widgets/SiteLogo/SiteLogo.php:301
 msgid "Height"
 msgstr ""
 
-#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:239
+#: src/Widgets/NavMenu/Controls/MainMenuStyleSection.php:272
 msgid "Pointer Width"
 msgstr ""
 
-#: src/Widgets/NavMenu/MenuRenderer.php:121
+#: src/Widgets/NavMenu/MenuRenderer.php:157
 msgid "Menu Toggle"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:69
+#: src/Widgets/Search/Search.php:126
 msgid "Search Form"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:73
+#: src/Widgets/Search/Search.php:130
 msgid "Skin"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:77
+#: src/Widgets/Search/Search.php:134
 msgid "Classic"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:78
+#: src/Widgets/Search/Search.php:135
 msgid "Minimal"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:79
+#: src/Widgets/Search/Search.php:136
 msgid "Full Screen"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:88
-#: assets/admin/js/admin.js:8340
+#: src/Widgets/Search/Search.php:145
+#: assets/admin/js/admin.js:372
 msgid "Search…"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:96
+#: src/Widgets/Search/Search.php:153
 msgid "Type to search…"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:102
+#: src/Widgets/Search/Search.php:159
 msgid "Scope by Post Type"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:108
+#: src/Widgets/Search/Search.php:165
 msgid "Leave empty to use the default WordPress search across all post types."
 msgstr ""
 
-#: src/Widgets/Search/Search.php:116
+#: src/Widgets/Search/Search.php:173
 msgid "Extra Small"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:117
+#: src/Widgets/Search/Search.php:174
 msgid "Small"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:118
+#: src/Widgets/Search/Search.php:175
 msgid "Medium"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:119
+#: src/Widgets/Search/Search.php:176
 msgid "Large"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:120
+#: src/Widgets/Search/Search.php:177
 msgid "Extra Large"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:126
+#: src/Widgets/Search/Search.php:183
 msgid "Button Type"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:164
+#: src/Widgets/Search/Search.php:221
 msgid "Toggle Alignment"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:198
+#: src/Widgets/Search/Search.php:260
 msgid "Input"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:248
-#: src/Widgets/Search/Search.php:493
+#: src/Widgets/Search/Search.php:310
+#: src/Widgets/Search/Search.php:565
 msgid "Focus"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:304
-msgid "Button"
-msgstr ""
-
-#: src/Widgets/Search/Search.php:515
+#: src/Widgets/Search/Search.php:592
 msgid "Toggle"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:621
-#: src/Widgets/SiteLogo/SiteLogo.php:146
+#: src/Widgets/Search/Search.php:703
+#: src/Widgets/SiteLogo/SiteLogo.php:195
 msgid "Lightbox"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:636
+#: src/Widgets/Search/Search.php:718
 msgid "Input Text Color"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:652
+#: src/Widgets/Search/Search.php:734
 msgid "Close Button Color"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:662
+#: src/Widgets/Search/Search.php:744
 msgid "Close Button Size"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:741
+#: src/Widgets/Search/Search.php:838
 msgid "Close search"
 msgstr ""
 
-#: src/Widgets/Search/Search.php:781
+#: src/Widgets/Search/Search.php:888
 msgid "Open search"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:67
+#: src/Widgets/SiteLogo/SiteLogo.php:116
 msgid "Logo"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:71
+#: src/Widgets/SiteLogo/SiteLogo.php:120
 msgid "Source"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:75
+#: src/Widgets/SiteLogo/SiteLogo.php:124
 msgid "Custom Logo (Customizer)"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:76
+#: src/Widgets/SiteLogo/SiteLogo.php:125
 msgid "Custom Image"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:85
+#: src/Widgets/SiteLogo/SiteLogo.php:134
 msgid "Edit Site Identity →"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:92
+#: src/Widgets/SiteLogo/SiteLogo.php:141
 msgid "Choose Image"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:105
-#: src/Widgets/SiteLogo/SiteLogo.php:403
+#: src/Widgets/SiteLogo/SiteLogo.php:154
+#: src/Widgets/SiteLogo/SiteLogo.php:462
 msgid "Caption"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:110
+#: src/Widgets/SiteLogo/SiteLogo.php:159
 msgid "Attachment Caption"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:111
-#: src/Widgets/SiteLogo/SiteLogo.php:117
+#: src/Widgets/SiteLogo/SiteLogo.php:160
+#: src/Widgets/SiteLogo/SiteLogo.php:166
 msgid "Custom Caption"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:119
+#: src/Widgets/SiteLogo/SiteLogo.php:168
 msgid "Enter caption text"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:129
+#: src/Widgets/SiteLogo/SiteLogo.php:178
 msgid "Homepage"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:130
+#: src/Widgets/SiteLogo/SiteLogo.php:179
 msgid "Image File"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:131
+#: src/Widgets/SiteLogo/SiteLogo.php:180
 msgid "Custom URL"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:163
-msgid "Image"
-msgstr ""
-
-#: src/Widgets/SiteLogo/SiteLogo.php:221
+#: src/Widgets/SiteLogo/SiteLogo.php:275
 msgid "Max Width"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:266
+#: src/Widgets/SiteLogo/SiteLogo.php:320
 msgid "Object Fit"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:271
+#: src/Widgets/SiteLogo/SiteLogo.php:325
 msgid "Fill"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:272
-msgid "Cover"
-msgstr ""
-
-#: src/Widgets/SiteLogo/SiteLogo.php:273
-msgid "Contain"
-msgstr ""
-
-#: src/Widgets/SiteLogo/SiteLogo.php:274
+#: src/Widgets/SiteLogo/SiteLogo.php:328
 msgid "Scale Down"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:283
+#: src/Widgets/SiteLogo/SiteLogo.php:337
 msgid "Object Position"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:290
+#: src/Widgets/SiteLogo/SiteLogo.php:344
 msgid "Center Center"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:291
+#: src/Widgets/SiteLogo/SiteLogo.php:345
 msgid "Center Left"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:292
+#: src/Widgets/SiteLogo/SiteLogo.php:346
 msgid "Center Right"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:293
+#: src/Widgets/SiteLogo/SiteLogo.php:347
 msgid "Top Center"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:296
+#: src/Widgets/SiteLogo/SiteLogo.php:350
 msgid "Bottom Center"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:316
-#: src/Widgets/SiteLogo/SiteLogo.php:338
+#: src/Widgets/SiteLogo/SiteLogo.php:370
+#: src/Widgets/SiteLogo/SiteLogo.php:392
 msgid "Opacity"
 msgstr ""
 
-#: src/Widgets/SiteLogo/SiteLogo.php:356
-msgid "Transition Duration"
-msgstr ""
-
-#: src/Widgets/WidgetRegistry.php:133
+#: src/Widgets/WidgetRegistry.php:175
 msgid "Widget not found"
 msgstr ""
 
-#: src/Widgets/WidgetsBootstrap.php:53
-#: src/Widgets/WidgetsBootstrap.php:54
-#: assets/admin/js/admin.js:8340
+#: src/Widgets/WidgetsBootstrap.php:79
+#: src/Widgets/WidgetsBootstrap.php:80
+#: assets/admin/js/admin.js:372
 msgid "Widgets"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Elemacy Logo"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Docs"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Advanced Display Conditions"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Front page, blog, 404, search, author, taxonomy and date archives, and more."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Advanced Popup Triggers"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Scroll, exit intent, inactivity, scroll-to-element and on-popup-close."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Advanced Popup Rules"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Once-per period, devices, schedule, page views, sessions, referrer, roles and browser."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Popup Analytics"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Track popup impressions and conversions."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Updates & Priority Support"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "One-click updates and priority support from the Elemacy team."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Elemacy Pro"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Do more with Elemacy Pro"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Unlock advanced display conditions, smarter popups and analytics. Pro only adds capabilities — nothing in the free plugin is limited."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "All-in-one Elementor toolkit"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Welcome to Elemacy"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Theme builder, popups, loop & form builders, dynamic tags and more — all in one place. Works with the free version of Elementor."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Manage Modules"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Documentation"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Getting started with Elemacy"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "A quick tour of the plugin and its features."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Video coming soon"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Everything included for free"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "A complete website-building suite — enable only the modules you need."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Headers, footers, single, archive, 404 and search templates for any theme."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:302
+#: assets/admin/js/admin.js:372
 msgid "Display Conditions"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Assign templates anywhere with include and exclude rules."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Popups & Floating"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Popups, top/bottom bars, banners and floating elements."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Dynamic grids and carousels with AJAX pagination."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Custom forms with email notifications, built in Elementor."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Post, site, archive, author, WooCommerce and ACF data."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Per widget, section, column or page — no child theme needed."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Widgets Library"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Nav Menu, Site Logo, Search and ACF widgets including ACF Repeater."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Resources & support"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Learn faster and get help when you need it."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Guides, tutorials and references for every feature."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Video Tutorials"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Step-by-step walkthroughs on our YouTube channel."
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Community & Support"
 msgstr ""
 
-#: assets/admin/js/admin.js:8314
+#: assets/admin/js/admin.js:302
 msgid "Join the community and reach the team for help."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Pro"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "This saved value is currently unavailable."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Unavailable"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "All"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Choose a post…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 #, js-format
 msgid "#%s (unavailable)"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Search for a value"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Values"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Searching…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No results"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Choose a post for this condition."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Show or hide"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Hide on"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Condition"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select condition…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Provided by an extension that is not active"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Remove condition"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "1 condition removed (not applicable to this type)"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "conditions removed (not applicable to this type)"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Add Condition"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No conditions — displays everywhere."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Choose a condition for each row, or remove it."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Choose a post for each \"Specific Post / Page\" condition."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Title is required"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Type is required"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
-msgid "Published"
-msgstr ""
-
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Draft"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Pending Review"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Private"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Scheduled"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create Template"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Save & Edit with Elementor"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "My New Template"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select a template type"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Status"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select a template status"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "A 404 template has no display conditions: once published, it is used for every page that is not found."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No conditions — this template is not displayed anywhere. Add one to choose where it appears."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Saving..."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create New Template"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Enter the details for your new theme template."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create & Edit with Elementor"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Module settings updated."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Reload the page to apply the changes and update menus."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Reload"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Dismiss"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Not displayed — add a condition to choose where it appears."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 #, js-format
 msgid "Suspended — unavailable condition: %s"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 #, js-format
 msgid "%d exclusion"
 msgid_plural "%d exclusions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 #, js-format
 msgid "Overridden by “%s” where they share a condition."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Actions"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Edit"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Edit with Elementor"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Duplicate"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Delete"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Unknown"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Edit Template"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Update the details for this template."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Update Template"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Delete Template"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 #, js-format
 msgid "Are you sure you want to delete %s? This action cannot be undone."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Cancel"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Deleting..."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Search templates…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Elementor Pro's Theme Builder is active. Wherever one of its templates applies, it is used for that location (header, footer, single or archive) and the Elemacy template is skipped there."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Templates could not be loaded"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Something went wrong while loading your templates. They have not been changed."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Try again"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No Templates Yet"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "You haven't created any templates yet. Get started by creating your first template."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No templates match your search or filter."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Module is inactive"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Module is inactive. Get started by enabling the module from the "
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Modules page"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Title is required."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "A classic centered modal popup."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "A sticky bar at the top or bottom of the screen."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "A floating element anchored to a corner."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "A floating banner you can place anywhere on screen."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Loading types…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Pick a date"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Minutes"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "MM"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Hours"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "HH"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "AM/PM"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "--"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "AM"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "PM"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select trigger…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Available in Elemacy Pro"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Remove trigger"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Triggers"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Add Trigger"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No triggers — the popup opens only from links to it or the JavaScript API."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select rule…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Remove rule"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Advanced Rules"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Add Rule"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "This popup will never display: \"Hide for logged-in users\" and a \"User roles\" rule cannot both be satisfied."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No rules — the popup has no extra display restrictions."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create Popup"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "My New Popup"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Select a status"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
-msgid "Conditions"
-msgstr ""
-
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Layout & style — overlay, size, position, animation and close button — are configured in the Elementor editor via “Edit with Elementor”."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create New Popup"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Configure the details for your new popup."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Impressions"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Conversions"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Edit Popup"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Update the configuration for this popup."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Update Popup"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Delete Popup"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Search popups…"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No Popups Yet"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "You haven't created any popups yet. Get started by creating your first popup."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No popups match your search or filter."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
-msgid "Enabled"
+#: assets/admin/js/admin.js:372
+msgid "An Elemacy widget for Elementor."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
-msgid "Disabled"
+#: assets/admin/js/admin.js:372
+msgid "Active in Elementor"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
+msgid "Hidden from Elementor"
+msgstr ""
+
+#: assets/admin/js/admin.js:372
 #, js-format
-msgid "Toggle to %s this widget in Elementor."
+msgid "Enable %s"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
-msgid "hide"
-msgstr ""
-
-#: assets/admin/js/admin.js:8340
-msgid "show"
-msgstr ""
-
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No Data"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No data found"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "No widgets found!"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Switch each Elemacy widget on or off. Widgets that belong to a module appear here while that module is active."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create a reusable template, then design it with Elementor."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "You haven't created any loop templates yet. Get started by creating your first template."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Create, manage, and reuse templates across your site to design faster with Elementor."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
+msgid "No template type is available"
+msgstr ""
+
+#: assets/admin/js/admin.js:372
+msgid "Turn on the Loop Builder module to create Loop Item templates."
+msgstr ""
+
+#: assets/admin/js/admin.js:372
 msgid "Toggle Module"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Manage settings and features for this module."
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Learn more"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Manage"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Not available yet"
 msgstr ""
 
-#: assets/admin/js/admin.js:8340
+#: assets/admin/js/admin.js:372
 msgid "Manage all the modules provided by Elemacy for your Elementor editor."
 msgstr ""

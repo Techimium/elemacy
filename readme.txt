@@ -57,6 +57,8 @@ Your latest stories should appear without rebuilding a row of cards. Your team d
 **Free loop data sources:**
 
 * **Posts** — display posts, pages or public custom post types. Set the item count, order, offset and whether to exclude the current post.
+* **Manual Selection** — pick the posts yourself and show them in the order you choose.
+* **Related Posts** — show posts that share categories, tags or other terms with the current post.
 * **Current Query** — follow the content WordPress is already showing on an archive, search results, blog or shop page.
 * **Terms** — create grids of categories, tags or other public taxonomy terms, with ordering and an option to hide empty terms.
 * **Users** — build author or team directories, filter by role, set the order and optionally exclude the current user.
@@ -185,7 +187,7 @@ No. Elemacy's builders and widgets work with the free version of Elementor, vers
 
 = What is free, and what needs Elemacy Pro? =
 
-Free includes Theme Builder, the basic display conditions, Popup Builder with page-load/click triggers and the two free visibility rules, Form Builder, Loop Grid, Loop Carousel, all nine Elemacy widgets, Dynamic Tags, Custom CSS and the Template Library. Pro adds advanced conditions, popup triggers and rules, popup analytics, and ACF Repeater loop sources. The Pro addon is a separate purchase.
+Free includes Theme Builder, the basic display conditions, Popup Builder with page-load/click triggers and the two free visibility rules, Form Builder, all eleven Elemacy widgets (including Loop Grid, Loop Carousel, Post Grid and Post Carousel), Dynamic Tags, Custom CSS and the Template Library. Pro adds advanced conditions, popup triggers and rules, popup analytics, and ACF Repeater loop sources. The Pro addon is a separate purchase.
 
 = Can I build a header and footer with free Elementor? =
 
@@ -193,7 +195,7 @@ Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them 
 
 = How do I build a post grid or carousel? =
 
-Create a Loop Item in the Template Library and design one card with dynamic tags. Add Loop Grid or Loop Carousel to a page, choose that template and select a data source. Posts, Current Query, Terms and Users are included free. ACF Repeater rows require Elemacy Pro and ACF repeater support.
+Create a Loop Item in the Template Library and design one card with dynamic tags. Add Loop Grid or Loop Carousel to a page, choose that template and select a data source. Posts, Manual Selection, Related Posts, Current Query, Terms and Users are included free. ACF Repeater rows require Elemacy Pro and ACF repeater support. If you don't need a custom card, use Post Grid or Post Carousel instead; neither needs a template.
 
 = How do display conditions work? =
 
