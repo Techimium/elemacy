@@ -66,7 +66,7 @@ final class EmailAction implements FormActionInterface
     public function settings(): array
     {
         $admin_email = (string) get_option('admin_email');
-        $site_name = (string) get_bloginfo('name');
+        $site_name = self::site_name();
 
         return [
             Setting::text('email_to', __('To', 'elemacy'))->with_default($admin_email)->with_placeholder($admin_email)
@@ -77,8 +77,8 @@ final class EmailAction implements FormActionInterface
                 ->with_description(__('Use [all-fields] for every field, or [field id="name"] for one field by its ID.', 'elemacy')),
             Setting::text('email_from_name', __('From Name', 'elemacy'))->with_default($site_name),
             Setting::text('email_from', __('From Email', 'elemacy'))->with_default($admin_email),
-            Setting::text('email_reply_to', __('Reply-To', 'elemacy'))->with_placeholder('email')
-                ->with_description(__('A field ID (such as email) or an email address.', 'elemacy')),
+            Setting::text('email_reply_to', __('Reply-To', 'elemacy'))->with_default('email')
+                ->with_description(__('A field ID (such as email) or an email address. Leave empty for none.', 'elemacy')),
         ];
     }
 
@@ -104,7 +104,7 @@ final class EmailAction implements FormActionInterface
 
         $subject = sanitize_text_field(str_replace(["\r", "\n"], '', self::setting($form->setting('email_subject'), __('New Form Submission', 'elemacy'))));
         // Angle brackets would break the structured "From: Name <email>" header.
-        $from_name = sanitize_text_field(str_replace(["\r", "\n", '<', '>'], '', wp_strip_all_tags(self::setting($form->setting('email_from_name'), (string) get_bloginfo('name')))));
+        $from_name = sanitize_text_field(str_replace(["\r", "\n", '<', '>'], '', wp_strip_all_tags(self::setting($form->setting('email_from_name'), self::site_name()))));
         $from_email = sanitize_email(self::setting($form->setting('email_from'), $admin_email));
 
         $headers = [
@@ -141,6 +141,16 @@ final class EmailAction implements FormActionInterface
         $candidate = null !== $submission->field($setting) ? $submission->value($setting, '') : $setting;
 
         return is_string($candidate) && '' !== $candidate && is_email($candidate) && sanitize_email($candidate) === $candidate ? $candidate : '';
+    }
+
+    /**
+     * The site name as its owner typed it, without HTML codes.
+     *
+     * @since 1.0.0
+     */
+    private static function site_name(): string
+    {
+        return wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
     }
 
     /**

@@ -264,7 +264,7 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         $this->register_meta_condition_control($widget, $condition);
 
         $this->add_heading($widget, 'posts_advanced_heading', esc_html__('Advanced', 'elemacy'), $condition);
-        $this->add_switch($widget, PostsSettings::IGNORE_STICKY, esc_html__('Ignore Sticky Posts', 'elemacy'), '', $condition);
+        $this->add_switch($widget, PostsSettings::IGNORE_STICKY, esc_html__('Ignore Sticky Posts', 'elemacy'), esc_html__('Turn off to show sticky posts first. They are then shown even when they do not match the filters above.', 'elemacy'), $condition, 'yes');
         $this->add_switch($widget, PostsSettings::AVOID_DUPLICATES, esc_html__('Avoid Duplicates', 'elemacy'), esc_html__('Skips posts earlier lists on this page already showed. Has no effect on a paginated list. After you change this widget in the editor, its preview shows them until the page reloads.', 'elemacy'), $condition);
 
         $widget->add_control(
@@ -386,11 +386,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
     }
 
     /**
-     * Adds a yes or no switch that is off by default.
+     * Adds a yes or no switch.
      *
      * @since 1.0.0
      */
-    private function add_switch(BaseWidget $widget, string $id, string $label, string $description, array $condition): void
+    private function add_switch(BaseWidget $widget, string $id, string $label, string $description, array $condition, string $initial = ''): void
     {
         $widget->add_control(
             $id,
@@ -398,7 +398,7 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
                 'label' => $label,
                 'type' => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
-                'default' => '',
+                'default' => $initial,
                 'description' => $description,
                 'condition' => $condition,
             ]

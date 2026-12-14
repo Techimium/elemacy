@@ -81,14 +81,6 @@
     fill: currentColor;
 }
 
-/* ── Size modifiers ──────────────────────────────────────────────────────── */
-
-.elemacy-search-form--size-xs { --elemacy-search-input-height: 34px; --elemacy-search-font-size: 12px; }
-.elemacy-search-form--size-sm { --elemacy-search-input-height: 40px; --elemacy-search-font-size: 13px; }
-.elemacy-search-form--size-md { --elemacy-search-input-height: 50px; --elemacy-search-font-size: 15px; }
-.elemacy-search-form--size-lg { --elemacy-search-input-height: 60px; --elemacy-search-font-size: 17px; }
-.elemacy-search-form--size-xl { --elemacy-search-input-height: 72px; --elemacy-search-font-size: 19px; }
-
 /* ──────────────────────────────────────────────────────────────────────────
    Skin: classic
    Input + Submit button glued together (border-radius adjustments).

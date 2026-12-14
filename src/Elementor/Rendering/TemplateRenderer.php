@@ -64,12 +64,15 @@ class TemplateRenderer
     }
 
     /**
-     * Returns the Elementor content of the document, or an empty string.
+     * Returns the Elementor content of the document, or an empty string. When
+     * rendering fails, the state from before it is restored and the error is
+     * passed on for the caller to handle and log.
      *
      * @since 1.0.0
      *
      * @param int $id The post ID to render.
      * @return string
+     * @throws \Throwable Whatever the document's content threw.
      */
     public function render(int $id): string
     {
@@ -77,7 +80,15 @@ class TemplateRenderer
             return '';
         }
 
-        return \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($id);
+        $state = $this->snapshot_state();
+
+        try {
+            return \Elementor\Plugin::instance()->frontend->get_builder_content_for_display($id);
+        } catch (\Throwable $error) {
+            $this->restore_state($state);
+
+            throw $error;
+        }
     }
 
     /**

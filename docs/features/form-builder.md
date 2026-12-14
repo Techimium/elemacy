@@ -38,7 +38,7 @@ src/Modules/FormBuilder/          Elemacy\Modules\FormBuilder
 4. The form source resolves the saved form, after `OwnerAccessPolicy`: a published owner, or a private one the visitor may read; not password-locked; publicly viewable, or a library template of a registered type (400 "unavailable", one message for every reason).
 5. `SubmissionValidator` rejects unknown field IDs and lets each field's type validate its value (a type no longer registered is skipped), then `Hooks::FORM_VALIDATION_FILTER` may add errors (422).
 6. Every saved action must be registered (400).
-7. The rate limiter counts the attempt against the filtered client IP (429).
+7. The rate limiter counts the attempt against the filtered client IP, an IPv6 client by its /64 network (429).
 8. The actions run in saved order; the first failure stops the rest and its own message reaches the visitor (400). `FORM_ACTION_RUN_ACTION` fires after each, `FORM_SUBMITTED_ACTION` once after all succeed.
 
 **Adding a field type or an action** is one class and one registration, with no edit to Free and no migration. A field type extends `AbstractFieldType` (single-line text rules, the required check) or `AbstractChoiceFieldType` (`Label|value` options), declares a key, a label, its `Setting`s and a layout, renders only its control through `RenderContext` (the engine renders the wrapper, label or legend and error slot), validates the raw value into a `FieldResult` and formats a value for email.

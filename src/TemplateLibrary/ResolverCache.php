@@ -112,7 +112,7 @@ class ResolverCache
         // best-effort optimization for the *next* request, applied only if
         // no concurrent write landed while this build ran (the same
         // generation guard as invalidate()'s own scheduled rebuild below).
-        $generation = (int) get_option(self::GENERATION_OPTION, 0);
+        $generation = static::current_generation();
         $index = $this->build_index();
 
         if ($this->acquire_lock()) {
@@ -139,22 +139,21 @@ class ResolverCache
     {
         static::$memo = null;
         delete_option(self::OPTION);
-        $generation = ((int) get_option(self::GENERATION_OPTION, 0)) + 1;
-        update_option(self::GENERATION_OPTION, $generation, true);
+        update_option(self::GENERATION_OPTION, static::current_generation() + 1, true);
 
         if (!static::$rebuild_scheduled) {
             static::$rebuild_scheduled = true;
-            add_action('shutdown', static function () use ($generation): void {
+            add_action('shutdown', static function (): void {
                 static::$memo = null;
                 static::$rebuild_scheduled = false;
-                (new static())->rebuild_if_still_current($generation);
+                (new static())->rebuild_if_still_current(static::current_generation());
             });
         }
     }
 
     /**
      * Rebuilds and persists the index only if no later invalidate() has
-     * bumped the generation since this rebuild was scheduled — checked both
+     * bumped the generation since this rebuild started — checked both
      * before and after the (potentially slow) candidate query, since a
      * concurrent request's write can land at any point during it.
      *
@@ -191,7 +190,20 @@ class ResolverCache
      */
     protected function generation_changed(int $expected_generation): bool
     {
-        return ((int) get_option(self::GENERATION_OPTION, 0)) !== $expected_generation;
+        return static::current_generation() !== $expected_generation;
+    }
+
+    /**
+     * The stored generation, read from the database: get_option() would return
+     * what this request loaded at its start, hiding another request's change.
+     *
+     * @since 1.0.0
+     */
+    protected static function current_generation(): int
+    {
+        global $wpdb;
+
+        return (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::GENERATION_OPTION));
     }
 
     /**

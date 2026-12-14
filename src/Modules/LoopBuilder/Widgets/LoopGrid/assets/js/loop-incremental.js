@@ -20,7 +20,9 @@
 (function ($) {
     'use strict';
 
-    var NEXT_LINK = 'a.elemacy-load-more';
+    // A list's own "next page" link: its items can hold other lists, so the
+    // link is looked for in the pagination that is the list's direct child.
+    var NEXT_LINK = '> .elemacy-pagination a.elemacy-load-more';
 
     function sameOrigin(url) {
         try {
@@ -87,7 +89,7 @@
         }
 
         function nextUrl(root, baseUrl) {
-            var link = root.querySelector(NEXT_LINK);
+            var link = root.querySelector(':scope ' + NEXT_LINK);
             return link ? new URL(link.getAttribute('href'), baseUrl).href : null;
         }
 
@@ -125,7 +127,7 @@
                         if (!grid) {
                             throw new Error('loop not found in the page');
                         }
-                        var pagination = loop.querySelector('.elemacy-pagination');
+                        var pagination = loop.querySelector(':scope > .elemacy-pagination');
                         return {
                             html: grid.innerHTML,
                             pagination: pagination ? pagination.outerHTML : '',
@@ -163,9 +165,9 @@
     // ---- The loader --------------------------------------------------------
 
     function IncrementalLoop($container, transport, infinite) {
-        var grid = $container.find('.elemacy-loop-grid')[0];
-        var status = $container.find('.elemacy-load-more-status')[0];
-        var end = $container.find('.elemacy-load-more-end')[0];
+        var grid = $container.children('.elemacy-loop-grid')[0];
+        var status = $container.children('.elemacy-load-more-status')[0];
+        var end = $container.children('.elemacy-load-more-end')[0];
         var next = transport.first();
         var busy = false;
         var observer = null;
@@ -313,10 +315,7 @@
     // ---- Entry -------------------------------------------------------------
 
     function init($scope) {
-        // The loop's own container, not one of a nested loop's.
-        var $container = $scope.find('.elemacy-ajax-pagination[data-elemacy-loop-style]').filter(function () {
-            return $(this).closest('[data-widget_type]')[0] === $scope[0];
-        }).first();
+        var $container = window.elemacyLoop.ownContainer($scope);
         var style = $container.attr('data-elemacy-loop-style');
 
         if ((style !== 'load_more' && style !== 'infinite_scroll') || $container.data('elemacyIncremental')) {

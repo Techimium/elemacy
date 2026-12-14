@@ -249,7 +249,7 @@ final class PostsSettings
             self::DATE_AFTER => '',
             self::DATE_BEFORE => '',
             self::ORDER_META_KEY => '',
-            self::IGNORE_STICKY => '',
+            self::IGNORE_STICKY => 'yes',
             self::AVOID_DUPLICATES => '',
             self::QUERY_ID => '',
         ];

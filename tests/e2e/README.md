@@ -16,6 +16,8 @@ Runners that need the disposable WordPress site (set `ELEMACY_TEST_ENV`) include
 
 - `npm run test:search-overlay` (`run-search-overlay.mjs`): the Search widget's
   full-screen overlay as a dialog (focus trap, Escape, no listener build-up).
+- `npm run test:responsive-settings` (`run-responsive-settings.mjs`): Form
+  button alignment and Search size on desktop, tablet and mobile.
 - `npm run test:elementor-lifecycle` (`run-elementor-lifecycle.mjs`): the
   lifecycle adapter on a static fixture, plus, with `ELEMACY_TEST_ENV`, a real
   popup with a Nav Menu and a form after a late lifecycle script.

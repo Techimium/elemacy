@@ -3601,7 +3601,7 @@ check('Migrator schedules its sync after every library-type registration, never 
 check('Free (SiteInstaller) and ElemacyPro both schedule their schema sync instead of running it during plugins_loaded', static function () {
     $free = elemacy_code_without_comments(ELEMACY_PATH . 'src/Core/SiteInstaller.php');
 
-    if (false !== strpos($free, '->sync(') || false === strpos($free, '->schedule($is_fresh_install)')) {
+    if (false !== strpos($free, '->sync(') || false === strpos($free, '->schedule($this->migrator->is_fresh_install())')) {
         return false;
     }
 
@@ -4143,6 +4143,7 @@ check('runs due migrations in ascending version order', static function () {
 
 check('stamps SCHEMA version (not DB_VERSION/release version) after the last completed step', static function () {
     delete_option(OptionKeys::SCHEMA_VERSION);
+    delete_option(OptionKeys::DB_VERSION);
     $migrator = new RecordingMigrator();
     $migrator->run('1.0.0', '2.0.0');
 

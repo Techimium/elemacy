@@ -42,8 +42,8 @@ async function pickColor(page, control, hex) {
 }
 
 test('elemacy:journey:widget:carousel-dots @widgets', async ({ page, author, browser, checkpoint }) => {
-  // The run author's own post, so the carousel has something to show on the site.
-  fixture('seed-archive', author.manifest);
+  // More posts than the slides on screen: a carousel whose slides all fit has no dots.
+  fixture('seed-posts', author.manifest, 4);
   await createTemplate(page, { title: `Journey carousel dots ${author.user}`, type: 'Header', edit: true });
 
   let frame = await addWidget(page, 'Post Carousel', WIDGET);

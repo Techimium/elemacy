@@ -146,6 +146,8 @@ class LoopGrid extends LoopWidget
                 'label' => esc_html__('Columns', 'elemacy'),
                 'type' => Controls_Manager::SELECT,
                 'default' => '3',
+                'tablet_default' => '2',
+                'mobile_default' => '1',
                 'options' => [
                     '1' => '1',
                     '2' => '2',

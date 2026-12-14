@@ -170,20 +170,24 @@ class SiteInstaller
     }
 
     /**
-     * Two independent concerns: which release the site last saw (DB_VERSION —
-     * diagnostics/the fired hook's own args only) and which data migrations
-     * have actually applied (SCHEMA_VERSION — Migrator's own marker, advanced
-     * only inside Migrator::run itself, one completed step at a time).
+     * Two independent concerns: which release the site last ran (DB_VERSION —
+     * stored here from the first request on, and announced when it changes)
+     * and which data migrations have actually applied (SCHEMA_VERSION —
+     * Migrator's own marker, advanced only inside Migrator::run itself, one
+     * completed step at a time).
      *
      * @since 1.0.0
      */
     public function sync_version(): void
     {
-        $is_fresh_install  = get_option(OptionKeys::DB_VERSION, false) === false;
-        $installed_version = $is_fresh_install ? ELEMACY_VERSION : get_option(OptionKeys::DB_VERSION);
+        $installed_version = get_option(OptionKeys::DB_VERSION, false);
 
-        if ($installed_version !== ELEMACY_VERSION) {
-            update_option(OptionKeys::DB_VERSION, ELEMACY_VERSION);
+        // Only the request that really changed the stored value announces it.
+        if (
+            $installed_version !== ELEMACY_VERSION
+            && update_option(OptionKeys::DB_VERSION, ELEMACY_VERSION, true)
+            && $installed_version !== false
+        ) {
             /**
              * Fires when the stored plugin version changes, with old and new versions.
              *
@@ -196,7 +200,7 @@ class SiteInstaller
         // stored identifier asks the registry that owns it what it means, and
         // no registry is populated yet at `plugins_loaded` — they register on
         // `init`. Migrator owns that scheduling.
-        $this->migrator->schedule($is_fresh_install);
+        $this->migrator->schedule($this->migrator->is_fresh_install());
     }
 
     /**

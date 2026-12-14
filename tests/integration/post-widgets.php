@@ -36,6 +36,8 @@ final class PostWidgetsTest extends IntegrationTestCase
     private array $posts = [];
     /** @var int[] */
     private array $terms = [];
+    /** @var int[] */
+    private array $users = [];
 
     protected function setUp(): void
     {
@@ -53,6 +55,10 @@ final class PostWidgetsTest extends IntegrationTestCase
             }
             foreach ($this->terms as $id) {
                 wp_delete_term($id, 'category');
+            }
+            require_once ABSPATH . 'wp-admin/includes/user.php';
+            foreach ($this->users as $id) {
+                wp_delete_user($id);
             }
             unregister_post_type(self::TYPE);
         } finally {
@@ -141,6 +147,30 @@ final class PostWidgetsTest extends IntegrationTestCase
         self::assertCount(2, $classic);
         self::assertSame($classic, $this->itemHtml($endpoint['items']), 'A later page renders the same cards as the same page opened directly.');
         self::assertSame(0, $endpoint['next_page']);
+    }
+
+    public function testANewListLimitedToAnAuthorNeverShowsAnotherAuthorsStickyPost(): void
+    {
+        $shown = [$this->author(), $this->author()];
+        $own = [];
+        foreach (range(1, 4) as $i) {
+            $own[] = $this->listing('Own ' . $i, ['post_type' => 'post', 'post_author' => $shown[0], 'post_date' => sprintf('2024-02-%02d 10:00:00', 10 - $i)]);
+        }
+        $sticky = $this->listing('Sticky', ['post_type' => 'post', 'post_author' => $shown[1], 'post_date' => '2024-01-01 10:00:00']);
+        $owner = $this->host([
+            'data_source' => 'posts', 'post_type' => 'post', 'posts_include_authors' => [$shown[0]],
+            'pagination_type' => 'load_more', 'posts_per_page' => 2,
+        ]);
+        stick_post($sticky);
+
+        try {
+            $this->request->visit(get_permalink($owner));
+
+            self::assertSame(array_slice($own, 0, 2), $this->itemIds($this->renderWidget($owner)));
+            self::assertSame(array_slice($own, 2, 2), $this->itemIds($this->endpointPage($owner, 2)['items']));
+        } finally {
+            unstick_post($sticky);
+        }
     }
 
     public function testPerRowOverridesAreKeptOnLaterPages(): void
@@ -668,6 +698,16 @@ final class PostWidgetsTest extends IntegrationTestCase
         }
 
         return ['post_type' => 'post', 'posts_include_terms' => [(int) $term['term_id']]];
+    }
+
+    private function author(): int
+    {
+        $login = 'elemacy_pw_' . bin2hex(random_bytes(4));
+        $id = wp_insert_user(['user_login' => $login, 'user_pass' => wp_generate_password(32), 'user_email' => $login . '@example.invalid', 'role' => 'author']);
+        self::assertIsInt($id);
+        $this->users[] = $id;
+
+        return $id;
     }
 
     private function listing(string $title, array $post = []): int

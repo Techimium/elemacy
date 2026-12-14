@@ -37,7 +37,7 @@ class FrontendAssets
         // logic inline.
         WidgetAssets::register_script('src/Modules/LoopBuilder/Widgets/LoopGrid', 'loop-grid', ['elemacy-elementor-lifecycle']);
         // Load More / Infinite Scroll append pages through the same adapter.
-        WidgetAssets::register_script('src/Modules/LoopBuilder/Widgets/LoopGrid', 'loop-incremental', ['elemacy-elementor-lifecycle']);
+        WidgetAssets::register_script('src/Modules/LoopBuilder/Widgets/LoopGrid', 'loop-incremental', ['elemacy-elementor-lifecycle', 'elemacy-loop-grid']);
 
         // Where the two scripts above request later pages. Nothing per visitor
         // or time-bound goes here: the endpoint checks no nonce, so a page

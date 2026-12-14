@@ -46,6 +46,8 @@ Elementor Pro's fallback instead replaces both sides whenever either is configur
 
 Those parts are rendered before `wp_head()`, because a block theme prints block-support styles only while the head is assembled.
 
+**A Single template renders inside the main loop.** `SingleDocument` runs the template's elements within `have_posts()` / `the_post()` when it shows the viewed post, so `in_the_loop()` is true for the code it calls and `loop_start` and `loop_end` fire once, as on any single post page. It leaves the loop alone in the editor preview, inside another loop and on a request that is not a single post, and puts the query back at its start if a widget fails.
+
 **A page layout other than Default decides what the visitor sees, as in Elementor Pro.** Elementor stores the layout an author picks in `_wp_page_template`, and `ThemeBuilderManager::override_template()` reads it in this order. (1) A singular post with its own non-default layout (Canvas, Elementor Full Width, a theme page template) is returned untouched: Elementor's page-templates module, or WordPress, has already chosen its file, and the Single template is not applied to it.
 
 (2) A location template set to Canvas is served through Elementor's own Canvas file: the manager asks the page-templates module for it and sets the module's print callback to render the location, which is what Pro's Theme Builder does. That file is what `is_canvas_template()` recognizes, so no header or footer renders and no adapter needs to know. If the module or file is missing the wrapper is used rather than a blank page.

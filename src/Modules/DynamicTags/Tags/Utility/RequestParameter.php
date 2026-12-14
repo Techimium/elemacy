@@ -1,6 +1,7 @@
 <?php
 namespace Elemacy\Modules\DynamicTags\Tags\Utility;
 
+use Elemacy\Modules\DynamicTags\Support\VisitorText;
 use Elementor\Controls_Manager;
 use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
@@ -118,6 +119,6 @@ class RequestParameter extends Tag
             return;
         }
 
-        echo esc_html(sanitize_text_field(wp_unslash($source[$param])));
+        echo VisitorText::without_shortcodes(esc_html(sanitize_text_field(wp_unslash($source[$param])))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
     }
 }

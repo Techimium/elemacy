@@ -24,6 +24,7 @@ import { DeletePopupDialog } from './delete-popup-dialog';
 import Spinner from '@/components/spinner';
 import { ListToolbar, type FilterOption } from '@/components/list/list-toolbar';
 import { InfiniteScrollSentinel } from '@/components/list/infinite-scroll-sentinel';
+import { LoadError } from '@/components/load-error';
 import { useDebounce } from '@/hooks/use-debounce';
 
 const ALL_FILTER = 'all';
@@ -47,6 +48,8 @@ function PopupList({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
     const {
         data,
         isLoading,
+        isLoadingError,
+        refetch,
         fetchNextPage,
         hasNextPage,
         isFetchingNextPage,
@@ -86,6 +89,14 @@ function PopupList({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
                 <div className="flex justify-center items-center h-64">
                     <Spinner />
                 </div>
+            ) : isLoadingError ? (
+                <Card>
+                    <LoadError
+                        title={__('Popups could not be loaded', 'elemacy')}
+                        description={__('Something went wrong while loading your popups. They have not been changed.', 'elemacy')}
+                        onRetry={() => refetch()}
+                    />
+                </Card>
             ) : popups.length > 0 ? (
                 <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

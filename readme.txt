@@ -48,7 +48,7 @@ Use **display conditions** to choose where each template belongs. Free includes 
 
 The template list shows where designs apply and flags missing include rules or templates overridden by a newer design. Keep your Loop Item templates in the **Template Library**, ready for the next layout.
 
-Classic and block themes are supported, with dedicated compatibility for Hello Elementor, Astra, Blocksy, GeneratePress, Kadence, Neve, OceanWP, Storefront, Genesis and Beaver Builder Theme.
+Classic and block themes are supported, with dedicated compatibility for Hello Elementor, Astra, Blocksy, GeneratePress, Kadence, Neve, OceanWP and Storefront. Support for Genesis and Beaver Builder Theme is included but has not been tested on the real themes yet.
 
 = Design one card. Let your content do the rest: Loop Builder =
 

@@ -105,7 +105,8 @@ final class ThemeHookCleaner
             if ($handler instanceof \Closure || (is_string($handler) && false === strpos($handler, '::'))) {
                 $file = (new \ReflectionFunction($handler))->getFileName();
             } elseif (is_string($handler)) {
-                $file = (new \ReflectionMethod($handler))->getFileName();
+                [$class, $method] = explode('::', $handler, 2);
+                $file = (new \ReflectionMethod($class, $method))->getFileName();
             } elseif (is_array($handler) && 2 === count($handler)) {
                 $file = (new \ReflectionMethod($handler[0], $handler[1]))->getFileName();
             } elseif (is_object($handler)) {

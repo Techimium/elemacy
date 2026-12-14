@@ -2,10 +2,10 @@
 
 namespace Elemacy\Modules\FormBuilder\Controllers;
 
-use Elemacy\Core\Hooks;
 use Elemacy\Modules\FormBuilder\Services\Registry;
 use Elemacy\Modules\FormBuilder\Services\SubmissionService;
 use Elemacy\Modules\FormBuilder\Submission\SubmissionMeta;
+use Elemacy\Http\ClientAddress;
 use Elemacy\Http\Exceptions\ValidationException;
 use Elemacy\Http\SiteRequest as Request;
 use Elemacy\Http\SiteResponse;
@@ -138,21 +138,9 @@ final class SubmissionController
         }
 
         $meta = new SubmissionMeta((string) wp_get_referer(), get_current_user_id(), time());
-        $connecting = sanitize_text_field(wp_unslash((string) ($_SERVER['REMOTE_ADDR'] ?? '')));
-        /**
-         * Filters the client IP address that the form rate limit counts against.
-         *
-         * @since 1.0.0
-         */
-        $ip = apply_filters(Hooks::CLIENT_IP_FILTER, $connecting);
-
-        // A filter that returns something other than an address must not open a new rate-limit bucket.
-        if (!is_string($ip) || false === filter_var($ip, FILTER_VALIDATE_IP)) {
-            $ip = $connecting;
-        }
 
         return SiteResponse::instance()->json(
-            $this->submissions->submit($source, (int) $owner, $form, $request->input(self::VALUES_FIELD, $raw, []), $meta, $ip)
+            $this->submissions->submit($source, (int) $owner, $form, $request->input(self::VALUES_FIELD, $raw, []), $meta, ClientAddress::current())
         );
     }
 }

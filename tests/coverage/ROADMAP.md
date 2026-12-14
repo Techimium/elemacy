@@ -164,6 +164,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:runner:run-nested-repeater-load-more` | native-browser | `tests/e2e/run-nested-repeater-load-more.mjs` |
 | `elemacy:runner:run-popup-assets` | native-browser | `tests/e2e/run-popup-assets.mjs` |
 | `elemacy:runner:run-post-widgets` | native-browser | `tests/e2e/run-post-widgets.mjs` |
+| `elemacy:runner:run-responsive-settings` | native-browser | `tests/e2e/run-responsive-settings.mjs` |
 | `elemacy:runner:run-search-overlay` | native-browser | `tests/e2e/run-search-overlay.mjs` |
 | `elemacy:runner:run-topbar-prerender` | native-browser | `tests/e2e/run-topbar-prerender.mjs` |
 | `elemacy:runner:run` | logic | `tests/php/run.php` |
@@ -210,6 +211,8 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:native-chrome-replacement` | native-integration | `tests/integration/native-chrome-replacement.php` |
 | `elemacy:integration:real-theme-chrome` | native-integration | `tests/integration/real-theme-chrome.php` |
 | `elemacy:integration:location-layouts` | native-integration | `tests/integration/location-layouts.php` |
+| `elemacy:integration:single-template-loop` | native-integration | `tests/integration/single-template-loop.php` |
+| `elemacy:integration:release-version` | native-integration | `tests/integration/release-version.php` |
 | `elemacy:integration:elementor-pro-coexistence` | native-integration | `tests/integration/elementor-pro-coexistence.php` |
 | `elemacy:integration:elementor-pro-mixed-chrome` | native-integration | `tests/integration/elementor-pro-mixed-chrome.php` |
 | `elemacy:integration:theme-hook-cleaner` | native-integration | `tests/integration/theme-hook-cleaner.php` |
@@ -241,6 +244,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:migration-leases` | native-integration | `tests/integration/migration-leases.php` |
 | `elemacy:integration:dynamic-tags-registration` | native-integration | `tests/integration/dynamic-tags-registration.php` |
 | `elemacy:integration:post-excerpt-tag` | native-integration | `tests/integration/post-excerpt-tag.php` |
+| `elemacy:integration:dynamic-tag-safety` | native-integration | `tests/integration/dynamic-tag-safety.php` |
 | `elemacy:integration:php-extension-contract` | native-integration | `tests/integration/php-extension-contract.php` |
 | `elemacy:integration:posts-source-filters` | native-integration | `tests/integration/posts-source-filters.php` |
 | `elemacy:integration:posts-manual-related-sources` | native-integration | `tests/integration/posts-manual-related-sources.php` |

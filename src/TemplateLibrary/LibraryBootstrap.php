@@ -181,7 +181,7 @@ class LibraryBootstrap
      */
     protected function exclude_from_conditions(): void
     {
-        add_filter(Hooks::CONDITIONS_EXCLUDED_POST_TYPES_FILTER, static function ($excluded) {
+        add_filter(Hooks::EXCLUDED_POST_TYPES_FILTER, static function ($excluded) {
             $excluded = is_array($excluded) ? $excluded : [];
 
             if (!in_array(LibraryPostType::POST_TYPE, $excluded, true)) {

@@ -377,7 +377,9 @@
       "source": "src/Modules/FormBuilder/Actions/EmailAction.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:form-submissions"
+      ],
       "journey": {
         "id": "elemacy:journey:form-action:email",
         "status": "pending",
@@ -974,7 +976,8 @@
       "implementation": "real",
       "prerequisites": [],
       "coverage": [
-        "elemacy:integration:registered-settings"
+        "elemacy:integration:registered-settings",
+        "elemacy:integration:dynamic-tag-safety"
       ],
       "journey": {
         "id": "elemacy:journey:module:dynamic-tags",
@@ -1699,7 +1702,8 @@
       "prerequisites": [],
       "coverage": [
         "elemacy:runner:run",
-        "elemacy:integration:archive-title-preview"
+        "elemacy:integration:archive-title-preview",
+        "elemacy:integration:dynamic-tag-safety"
       ],
       "journey": {
         "id": "elemacy:journey:tag:elemacy-archive-title",
@@ -1850,7 +1854,9 @@
       "source": "src/Modules/DynamicTags/Tags/Base/CommentsNumber.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:dynamic-tag-safety"
+      ],
       "journey": {
         "id": "elemacy:journey:tag:elemacy-comments-number",
         "status": "pending",
@@ -1925,7 +1931,9 @@
       "source": "src/Modules/DynamicTags/Tags/Base/PageTitle.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:dynamic-tag-safety"
+      ],
       "journey": {
         "id": "elemacy:journey:tag:elemacy-page-title",
         "status": "pending",
@@ -1975,7 +1983,9 @@
       "source": "src/Modules/DynamicTags/Tags/Base/PostCustomField.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:dynamic-tag-safety"
+      ],
       "journey": {
         "id": "elemacy:journey:tag:elemacy-post-custom-field",
         "status": "pending",
@@ -2346,7 +2356,9 @@
       "source": "src/Modules/DynamicTags/Tags/Utility/RequestParameter.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:dynamic-tag-safety"
+      ],
       "journey": {
         "id": "elemacy:journey:tag:elemacy-request-parameter",
         "status": "pending",
@@ -2371,7 +2383,9 @@
       "source": "src/Modules/DynamicTags/Tags/Utility/Shortcode.php",
       "implementation": "real",
       "prerequisites": [],
-      "coverage": [],
+      "coverage": [
+        "elemacy:integration:dynamic-tag-safety"
+      ],
       "journey": {
         "id": "elemacy:journey:tag:elemacy-shortcode",
         "status": "pending",
@@ -2983,7 +2997,8 @@
         "elemacy:integration:location-layouts",
         "elemacy:runner:run",
         "elemacy:integration:query-pickers",
-        "elemacy:integration:elementor-pro-coexistence"
+        "elemacy:integration:elementor-pro-coexistence",
+        "elemacy:integration:single-template-loop"
       ],
       "journey": {
         "id": "elemacy:journey:template:single",
@@ -3269,7 +3284,8 @@
       "prerequisites": [],
       "coverage": [
         "elemacy:runner:run",
-        "elemacy:integration:form-submissions"
+        "elemacy:integration:form-submissions",
+        "elemacy:runner:run-responsive-settings"
       ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-form",
@@ -3457,7 +3473,8 @@
       "prerequisites": [],
       "coverage": [
         "elemacy:runner:run-search-overlay",
-        "elemacy:integration:widget-platform"
+        "elemacy:integration:widget-platform",
+        "elemacy:runner:run-responsive-settings"
       ],
       "journey": {
         "id": "elemacy:journey:widget:elemacy-search",
@@ -3586,6 +3603,11 @@
       "id": "elemacy:runner:run-post-widgets",
       "layer": "native-browser",
       "path": "tests/e2e/run-post-widgets.mjs"
+    },
+    {
+      "id": "elemacy:runner:run-responsive-settings",
+      "layer": "native-browser",
+      "path": "tests/e2e/run-responsive-settings.mjs"
     },
     {
       "id": "elemacy:runner:run-search-overlay",
@@ -3818,6 +3840,16 @@
       "path": "tests/integration/location-layouts.php"
     },
     {
+      "id": "elemacy:integration:single-template-loop",
+      "layer": "native-integration",
+      "path": "tests/integration/single-template-loop.php"
+    },
+    {
+      "id": "elemacy:integration:release-version",
+      "layer": "native-integration",
+      "path": "tests/integration/release-version.php"
+    },
+    {
       "id": "elemacy:integration:elementor-pro-coexistence",
       "layer": "native-integration",
       "path": "tests/integration/elementor-pro-coexistence.php"
@@ -3971,6 +4003,11 @@
       "id": "elemacy:integration:post-excerpt-tag",
       "layer": "native-integration",
       "path": "tests/integration/post-excerpt-tag.php"
+    },
+    {
+      "id": "elemacy:integration:dynamic-tag-safety",
+      "layer": "native-integration",
+      "path": "tests/integration/dynamic-tag-safety.php"
     },
     {
       "id": "elemacy:integration:php-extension-contract",

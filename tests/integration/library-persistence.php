@@ -548,11 +548,11 @@ final class LibraryPersistenceTest extends IntegrationTestCase
 
     public function testDuplicatingAPopupDoesNotCopyAnExtensionDeclaredAnalyticsCounter(): void
     {
-        // A fixture contribution to the *existing* POPUP_DUPLICATE_EXCLUDED_META_FILTER
-        // — exactly how elemacy-pro's own AnalyticsService declares its two real
+        // A fixture contribution to LIBRARY_DUPLICATE_EXCLUDED_META_FILTER —
+        // exactly how elemacy-pro's own AnalyticsService declares its two real
         // counters — so this Free test does not depend on whether elemacy-pro
         // is installed in this environment.
-        add_filter(Hooks::POPUP_DUPLICATE_EXCLUDED_META_FILTER, static function (array $keys): array {
+        add_filter(Hooks::LIBRARY_DUPLICATE_EXCLUDED_META_FILTER, static function (array $keys): array {
             $keys[] = '_elemacy_fixture_popup_impressions';
 
             return $keys;
@@ -572,7 +572,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         self::assertSame(
             '',
             get_post_meta($duplicate->id, '_elemacy_fixture_popup_impressions', true),
-            'The duplicate must not inherit a meta key an extension declared excluded through the existing popup duplicate-exclusion filter.'
+            'The duplicate must not inherit a meta key an extension declared excluded through the library duplicate-exclusion filter.'
         );
     }
 
@@ -658,7 +658,7 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         self::assertSame('', get_post_meta($duplicate_id, '_elementor_element_cache', true));
     }
 
-    public function testDocumentDuplicatorHonorsExtraExcludedMetaAndTheSharedFilter(): void
+    public function testDocumentDuplicatorHonorsTheSharedExclusionFilter(): void
     {
         add_filter(Hooks::LIBRARY_DUPLICATE_EXCLUDED_META_FILTER, static function (array $keys, string $group): array {
             if ($group === 'block') {
@@ -672,15 +672,13 @@ final class LibraryPersistenceTest extends IntegrationTestCase
         $id = $writer->create('block', ['post_title' => 'DD extra exclusions', 'post_status' => 'publish'], 'fixture_section');
         $this->own($id);
 
-        update_post_meta($id, '_elemacy_fixture_caller_excluded', 'x');
         update_post_meta($id, '_elemacy_fixture_shared_filter_excluded', 'y');
         update_post_meta($id, '_elemacy_fixture_kept', 'z');
 
         $duplicator = Container::instance()->make(DocumentDuplicator::class);
-        $duplicate_id = $duplicator->duplicate($id, 'block', ['_elemacy_fixture_caller_excluded']);
+        $duplicate_id = $duplicator->duplicate($id, 'block');
         $this->own($duplicate_id);
 
-        self::assertSame('', get_post_meta($duplicate_id, '_elemacy_fixture_caller_excluded', true), 'A caller-supplied exclusion must be honored.');
         self::assertSame('', get_post_meta($duplicate_id, '_elemacy_fixture_shared_filter_excluded', true), 'The shared LIBRARY_DUPLICATE_EXCLUDED_META_FILTER contribution must be honored.');
         self::assertSame('z', get_post_meta($duplicate_id, '_elemacy_fixture_kept', true), 'An ordinary authoring meta key must still be copied.');
     }

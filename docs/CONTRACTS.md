@@ -42,7 +42,7 @@ The same holds for a module's `Module::is_default_active()`: `elemacy_active_mod
 | `_elemacy_popup_impressions` | Pro `Extensions/Popups/Services/AnalyticsService.php`; impression counter |
 | `_elemacy_popup_conversions` | Same Pro owner; conversion counter |
 | `elemacy_active_modules` | `src/Core/Constants/OptionKeys.php`; `slug => bool` map of explicit administrator choices only; an absent module follows its declared default, and a stored list of slugs (pre-release shape) reads as that active set |
-| `elemacy_db_version` | Same owner; currently a release-version string, despite its schema-oriented name |
+| `elemacy_db_version` | Same owner; the release version this site last ran, stored from the first request on (the name predates `elemacy_schema_version`) |
 | `elemacy_schema_version` | `src/Core/Constants/OptionKeys.php`; completed Free data migrations, advanced only by `Core\Migrator` |
 | `elemacy_library_index` | `src/TemplateLibrary/ResolverCache.php`; rebuildable published candidate index, **non-autoloaded in code**, stored as `{shape, index}`; any `shape` other than `ResolverCache::SHAPE` is a miss and is rebuilt |
 | `elemacy_widgets` | `src/Widgets/Services/WidgetSettings.php`; widget status map, built through `Utils::with_prefix('widgets')` |
@@ -333,7 +333,7 @@ An add-on never constructs a Free service, never calls `Core\Container::instance
 
 ### Data migrations
 
-An add-on can extend `Core\Migrator` to keep its own schema stream, as Pro does (`P/src/Core/Migrator.php`). Its extension points are exactly two protected methods: `migrations()` (the map of schema version to callback) and `option_key()` (the option the add-on's own marker is stored in, autoloaded). An add-on calls `schedule($is_fresh_install)` from its bootstrap and may read `latest_version()`. Everything else in the class (the lock, the lease, how the stored marker is read, `run()` and `sync()` themselves) is internal and is never overridden.
+An add-on can extend `Core\Migrator` to keep its own schema stream, as Pro does (`P/src/Core/Migrator.php`). Its extension points are exactly two protected methods: `migrations()` (the map of schema version to callback) and `option_key()` (the option the add-on's own marker is stored in, autoloaded). An add-on calls `schedule($migrator->is_fresh_install())` from its bootstrap (fresh means its own marker was never stored) and may read `latest_version()`. Everything else in the class (the lock, the lease, how the stored marker is read, `run()` and `sync()` themselves) is internal and is never overridden.
 
 Every step is safe to run again, including after a half-finished attempt. A step returns `false` while it has work left, and is called again on a later request; long work is split that way so no call comes near `Migrator::LOCK_TTL`, after which a second request may run the same step alongside the first. A step that fails throws: the error is logged, the marker stays where it was and the step is retried after the lock expires.
 
@@ -439,13 +439,12 @@ Every `Core\Hooks` constant. New hooks are added there; a consumer never uses a 
 | `LOOP_POSTS_QUERY_ARGS_FILTER` | `elemacy/filter/loop/posts_query_args` |
 | `QUERY_RESOLVERS_REGISTER_ACTION` | `elemacy/action/query_control/resolvers/register` |
 | `PREVIEW_QUERY_ARGS_FILTER` | `elemacy/filter/preview/query_args` |
-| `CONDITIONS_EXCLUDED_POST_TYPES_FILTER` | `elemacy/filter/conditions/excluded_post_types` |
+| `EXCLUDED_POST_TYPES_FILTER` | `elemacy/filter/excluded_post_types` |
 | `CONDITIONS_EXCLUDED_TAXONOMIES_FILTER` | `elemacy/filter/conditions/excluded_taxonomies` |
 | `CONDITIONS_REGISTER_ACTION` | `elemacy/action/conditions/register` |
 | `POPUP_DISPLAY_SETTINGS_FILTER` | `elemacy/filter/popups/display_settings` |
 | `POPUP_FRONTEND_CONFIG_FILTER` | `elemacy/filter/popups/frontend_config` |
 | `POPUP_MATCHED_FILTER` | `elemacy/filter/popups/matched` |
-| `POPUP_DUPLICATE_EXCLUDED_META_FILTER` | `elemacy/filter/popups/duplicate_excluded_meta` |
 | `POPUP_TRIGGERS_REGISTER_ACTION` | `elemacy/action/popups/triggers/register` |
 | `POPUP_RULES_REGISTER_ACTION` | `elemacy/action/popups/rules/register` |
 | `FORM_FIELD_TYPES_REGISTER_ACTION` | `elemacy/action/forms/field_types/register` |
@@ -457,7 +456,7 @@ Every `Core\Hooks` constant. New hooks are added there; a consumer never uses a 
 | `FORM_RATE_LIMIT_FILTER` | `elemacy/filter/forms/rate_limit` |
 | `DYNAMIC_TAGS_REGISTER_ACTION` | `elemacy/action/dynamic_tags/register` |
 
-`CLIENT_IP_FILTER` is the one client address every rate limit counts against: the form submission limit and Pro's tracking limit. It receives the connecting address (`REMOTE_ADDR`) and returns the real client address, for a site behind a reverse proxy or CDN that does not rewrite it. Forwarding headers are never trusted unless the site returns them here. Pro counts an IPv6 client by its /64 network.
+`CLIENT_IP_FILTER` is the one client address every rate limit counts against: the form submission limit and Pro's tracking limit. It receives the connecting address (`REMOTE_ADDR`) and returns the real client address, for a site behind a reverse proxy or CDN that does not rewrite it. Forwarding headers are never trusted unless the site returns them here. Every limit counts an IPv6 client by its /64 network (`Http\ClientAddress`).
 
 Pro's license SDK fires `elemacy-pro/license/status_changed` (new state, old state, status), `elemacy-pro/license/activated` (status) and `elemacy-pro/license/deactivated` (result) (`P/src/Core/License/Sdk/Events.php`).
 

@@ -7,6 +7,7 @@ use Elemacy\Core\Hooks;
 use Elemacy\Modules\FormBuilder\Services\SubmissionRateLimiter;
 use Elemacy\Modules\FormBuilder\Services\SubmissionService;
 use Elemacy\Modules\FormBuilder\Submission\SubmissionMeta;
+use Elemacy\Http\ClientAddress;
 use Elemacy\Http\Exceptions\HttpException;
 use Elemacy\Http\Exceptions\ValidationException;
 use Elemacy\Tests\Integration\Fixtures\RequestSimulator;
@@ -422,6 +423,61 @@ final class FormSubmissionsTest extends IntegrationTestCase
         }
     }
 
+    /** @dataProvider defaultEmails */
+    public function testDefaultEmailSettingsNameTheSiteAsTypedAndReplyToTheVisitor(array $fields, array $values, ?string $reply_to): void
+    {
+        $previous = get_option('blogname');
+        $evidence = dirname($GLOBALS['elemacy_test_environment']['root']) . '/form-native-mail.jsonl';
+        $id = $this->page();
+        $this->set_settings($id, ['form_fields' => $fields, 'submit_actions' => ['email']]);
+        @unlink($evidence);
+        update_option('blogname', "Joe's Cafe & Bar");
+
+        try {
+            $response = $this->native(['form_source' => 'elementor', 'form_owner' => (string) $id, 'form_id' => 'form123', 'form_fields' => $values]);
+            self::assertTrue($response['success'], wp_json_encode($response));
+            $mail = json_decode((string) file_get_contents($evidence), true);
+        } finally {
+            update_option('blogname', $previous);
+            @unlink($evidence);
+            @unlink(dirname($evidence) . '/form-native-users.jsonl');
+        }
+
+        self::assertSame("New message from Joe's Cafe & Bar", $mail['subject']);
+        self::assertContains("From: Joe's Cafe & Bar <" . get_option('admin_email') . '>', $mail['headers']);
+        self::assertSame(null === $reply_to ? [] : ['Reply-To: ' . $reply_to], array_values(preg_grep('/^Reply-To:/', $mail['headers'])));
+    }
+
+    /** @return array<string, array{0: array, 1: array, 2: string|null}> Fields, submitted values, expected reply address. */
+    public static function defaultEmails(): array
+    {
+        $name = ['_id' => 'nam0001', 'type' => 'text', 'label' => 'Name', 'custom_id' => 'name'];
+        $email = ['_id' => 'ema0002', 'type' => 'email', 'label' => 'Email', 'custom_id' => 'email'];
+
+        return [
+            'a visitor who left an address' => [[$name, $email], ['name' => 'Ada', 'email' => 'ada@example.invalid'], 'ada@example.invalid'],
+            'a visitor who left none' => [[$name, $email], ['name' => 'Ada', 'email' => ''], null],
+            'a form without an email field' => [[$name], ['name' => 'Ada'], null],
+            'a text field with that ID holding no address' => [[$name, ['type' => 'text'] + $email], ['name' => 'Ada', 'email' => 'call me'], null],
+        ];
+    }
+
+    public function testAnEmptiedSenderNameFallsBackToTheSiteNameAsTyped(): void
+    {
+        $previous = get_option('blogname');
+        $id = $this->page();
+        $this->set_settings($id, ['email_from_name' => ' '] + $this->settings());
+        update_option('blogname', "Joe's Cafe & Bar");
+
+        try {
+            $this->submit($id);
+        } finally {
+            update_option('blogname', $previous);
+        }
+
+        self::assertContains("From: Joe's Cafe & Bar <" . get_option('admin_email') . '>', $this->mail[0]['headers']);
+    }
+
     public function testExtensionFieldAndActionRegisterThroughHooksRenderAndRun(): void
     {
         $fields = array_merge($this->fields(), [
@@ -783,5 +839,55 @@ final class FormSubmissionsTest extends IntegrationTestCase
         self::assertTrue($this->native($base, false, null, '198.51.100.7')['success'], 'Another visitor behind the same proxy was limited.');
         @unlink($directory . '/form-native-mail.jsonl');
         @unlink($directory . '/form-native-users.jsonl');
+    }
+
+    public function testAddressesOfOneIpv6NetworkShareASubmissionLimit(): void
+    {
+        $id = $this->page();
+        $directory = dirname($GLOBALS['elemacy_test_environment']['root']);
+        $base = ['form_source' => 'elementor', 'form_owner' => (string) $id, 'form_id' => 'form123', 'form_fields' => $this->values()];
+        $network = '2001:db8:' . dechex(wp_rand(1, 65535)) . ':2';
+
+        try {
+            for ($i = 1; $i <= 5; ++$i) {
+                self::assertTrue($this->native($base, false, null, "$network::$i")['success']);
+            }
+            self::assertFalse($this->native($base, false, null, "$network:aaaa:bbbb:cccc:dddd")['success'], 'Another address of the same /64 opened its own bucket.');
+            self::assertTrue($this->native($base, false, null, str_replace(':2', ':3', $network) . '::1')['success'], 'Another /64 was limited.');
+        } finally {
+            @unlink($directory . '/form-native-mail.jsonl');
+            @unlink($directory . '/form-native-users.jsonl');
+        }
+    }
+
+    /** @dataProvider clientAddresses */
+    public function testTheClientAddressGroupsIpv6AndIgnoresAnUnusableFilterAnswer(string $connecting, $filtered, string $expected): void
+    {
+        $previous = $_SERVER['REMOTE_ADDR'] ?? null;
+        $filter = static fn () => $filtered;
+        $_SERVER['REMOTE_ADDR'] = $connecting;
+        if (null !== $filtered) {
+            add_filter(Hooks::CLIENT_IP_FILTER, $filter);
+        }
+
+        try {
+            self::assertSame($expected, ClientAddress::current());
+        } finally {
+            remove_filter(Hooks::CLIENT_IP_FILTER, $filter);
+            $_SERVER['REMOTE_ADDR'] = $previous;
+        }
+    }
+
+    /** @return array<string, array{0: string, 1: mixed, 2: string}> Connecting address, filter answer (null for no filter), counted address. */
+    public static function clientAddresses(): array
+    {
+        return [
+            'IPv4' => ['203.0.113.9', null, '203.0.113.9'],
+            'IPv6' => ['2001:db8:1:2:aaaa:bbbb:cccc:dddd', null, 'v6:20010db800010002'],
+            'IPv4 on a dual-stack socket' => ['::ffff:203.0.113.9', null, '203.0.113.9'],
+            'filtered' => ['203.0.113.9', '2001:db8:1:2::1', 'v6:20010db800010002'],
+            'filtered to something else' => ['203.0.113.9', 'not-an-address', '203.0.113.9'],
+            'filtered to a list' => ['203.0.113.9', ['198.51.100.7'], '203.0.113.9'],
+        ];
     }
 }

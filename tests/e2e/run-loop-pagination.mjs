@@ -309,6 +309,90 @@ try {
   assert.ok(await allThirdPartyWidgetsHydrated(nestedGrid), 'The nested grid\'s AJAX-loaded page-2 items must be hydrated too.');
   results.push('PASS: a nested Loop Grid (inside another Loop Grid\'s item template) paginates via AJAX in a real browser, and hydrates its Elementor widgets at every level');
 
+  // --- Columns follow the screen without any setup ---
+  const viewport = page.viewportSize();
+  await page.goto(fixture.nested_url, { waitUntil: 'networkidle' });
+  const columns = {};
+  for (const width of [1280, 800, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    columns[width] = await page.locator('.elemacy-loop-grid').first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  }
+  await page.setViewportSize(viewport);
+  assert.deepEqual(columns, { 375: 1, 800: 2, 1280: 3 }, 'A new grid shows 3 columns on desktop, 2 on tablet and 1 on mobile.');
+  results.push('PASS: a new Loop Grid shows 3, 2 and 1 columns on desktop, tablet and mobile');
+
+  // --- A list only ever changes itself ---
+  // Two outer items, each with its own inner list over the same posts.
+  const lists = async () => {
+    await page.locator('.elemacy-loop-builder-grid .elemacy-loop-builder-grid').nth(1).waitFor();
+    const outer = page.locator('.elemacy-loop-builder-grid').first();
+    const inner = outer.locator('.elemacy-loop-builder-grid');
+    return { outer, first: inner.nth(0), second: inner.nth(1) };
+  };
+  const ownItems = list => list.evaluate(el => [...el.querySelector(':scope > .elemacy-loop-grid').children]
+    .filter(child => child.matches('.elemacy-loop-item'))
+    .map(child => child.dataset.elemacyItem));
+  const ownPage = list => list.evaluate(el => el.querySelector(':scope > .elemacy-pagination .page-numbers.current')?.textContent.trim() ?? null);
+  const ownLink = (list, text) => list.locator('xpath=./*[contains(concat(" ", @class, " "), " elemacy-pagination ")]').locator('a.page-numbers', { hasText: text }).first();
+  let requests = 0;
+  page.on('request', request => { if (request.url().includes('admin-ajax.php') && request.method() === 'POST') requests++; });
+
+  await page.goto(fixture.nested_url, { waitUntil: 'networkidle' });
+  let { outer, first, second } = await lists();
+  let before = { outer: await ownItems(outer), first: await ownItems(first) };
+  assert.equal(before.outer.length, 2, 'The outer list shows two items.');
+  requests = 0;
+  await waitForAjaxSuccess(page, second, () => ownLink(second, '2').click());
+  await delay(300);
+  assert.equal(requests, 1, 'One click sends one request.');
+  assert.equal(await ownPage(second), '2', 'The clicked list is on its page 2.');
+  assert.equal(await ownPage(first), '1', 'The neighbouring list keeps its page.');
+  assert.deepEqual(await ownItems(first), before.first, 'The neighbouring list keeps its items.');
+  assert.notDeepEqual(await ownItems(second), before.first, 'The clicked list shows other items.');
+  assert.deepEqual(await ownItems(outer), before.outer, 'The outer list keeps its items.');
+  results.push('PASS: paging one of two inner lists in an unpaginated outer list changes only that list');
+
+  await page.goto(fixture.nested_paged_url, { waitUntil: 'networkidle' });
+  ({ outer, first, second } = await lists());
+  before = { outer: await ownItems(outer), first: await ownItems(first) };
+  requests = 0;
+  await waitForAjaxSuccess(page, second, () => ownLink(second, '2').click());
+  await delay(300);
+  assert.equal(requests, 1, 'An inner click reaches no outer handler.');
+  assert.deepEqual([await ownPage(outer), await ownPage(first), await ownPage(second)], ['1', '1', '2']);
+  assert.deepEqual(await ownItems(outer), before.outer, 'The outer list keeps its items.');
+  results.push('PASS: with both levels paginated, an inner page change leaves the outer list alone');
+  await waitForAjaxSuccess(page, outer, () => ownLink(outer, '2').click());
+  ({ outer, first, second } = await lists());
+  assert.notDeepEqual(await ownItems(outer), before.outer, 'The outer list shows its page 2.');
+  assert.deepEqual([await ownPage(outer), await ownPage(first), await ownPage(second)], ['2', '1', '1'], 'New inner lists keep their own pagination.');
+  requests = 0;
+  await waitForAjaxSuccess(page, first, () => ownLink(first, '2').click());
+  await delay(300);
+  assert.equal(requests, 1);
+  assert.deepEqual([await ownPage(outer), await ownPage(first), await ownPage(second)], ['2', '2', '1'], 'Lists loaded by AJAX page on their own too.');
+  results.push('PASS: paging the outer list brings new inner lists that page independently');
+
+  await page.goto(fixture.nested_load_more_url, { waitUntil: 'networkidle' });
+  const loadMoreUrl = page.url();
+  ({ outer, first, second } = await lists());
+  before = { outer: await ownItems(outer), first: await ownItems(first), second: await ownItems(second) };
+  for (let press = 0; press < 2; press++) {
+    requests = 0;
+    await Promise.all([
+      page.waitForResponse(res => res.url().includes('admin-ajax.php') && res.request().method() === 'POST'),
+      second.locator('a.elemacy-load-more').first().click(),
+    ]);
+    await page.waitForLoadState('networkidle');
+    await delay(300);
+    assert.equal(requests, 1, 'One press sends one request.');
+  }
+  assert.equal(page.url(), loadMoreUrl, 'The visitor stays on the page.');
+  assert.ok((await ownItems(second)).length > before.second.length, 'The pressed list grows.');
+  assert.deepEqual(await ownItems(first), before.first, 'The neighbouring list does not grow.');
+  assert.deepEqual(await ownItems(outer), before.outer, 'The outer list does not grow.');
+  results.push('PASS: Load More inside Load More grows only the pressed list');
+
   assert.deepEqual(errors, [], 'Browser console/network failures are recorded in loop-pagination-report.json');
   results.push('PASS: no browser JavaScript or console failures across all scenarios');
 } catch (error) {

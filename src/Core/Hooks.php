@@ -69,8 +69,7 @@ final class Hooks
     // Lets extensions declare additional meta keys DocumentDuplicator must
     // exclude from a duplicate — their own generated caches/analytics beyond
     // the base exclusions it already applies (passes the excluded-keys array,
-    // the library group, and the source WP_Post). Popups additionally still
-    // honor the pre-existing POPUP_DUPLICATE_EXCLUDED_META_FILTER below.
+    // the library group, and the source WP_Post).
     public const LIBRARY_DUPLICATE_EXCLUDED_META_FILTER = 'elemacy/filter/library/duplicate_excluded_meta';
 
     /**
@@ -240,12 +239,14 @@ final class Hooks
     public const PREVIEW_QUERY_ARGS_FILTER = 'elemacy/filter/preview/query_args';
 
     /**
-     * Name of the filter for post types left out of conditions and pickers.
+     * Name of the filter for post types Elemacy leaves out everywhere it lists
+     * them: conditions, list sources and pickers.
      *
      * @since 1.0.0
      */
+    public const EXCLUDED_POST_TYPES_FILTER = 'elemacy/filter/excluded_post_types';
+
     // Theme Builder — display conditions.
-    public const CONDITIONS_EXCLUDED_POST_TYPES_FILTER = 'elemacy/filter/conditions/excluded_post_types';
     /**
      * Name of the filter for taxonomies left out of conditions and pickers.
      *
@@ -281,12 +282,6 @@ final class Hooks
      * @since 1.0.0
      */
     public const POPUP_MATCHED_FILTER              = 'elemacy/filter/popups/matched';
-    /**
-     * Name of the filter for meta keys skipped when duplicating popups.
-     *
-     * @since 1.0.0
-     */
-    public const POPUP_DUPLICATE_EXCLUDED_META_FILTER = 'elemacy/filter/popups/duplicate_excluded_meta';
 
     /**
      * Name of the action that registers popup triggers.

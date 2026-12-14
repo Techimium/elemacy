@@ -6,10 +6,10 @@ import { useState } from "react";
 import { CreateBlockTemplateModal } from "../components/create-block-template-modal";
 import BlockTemplateList from "../components/block-template-list";
 import { useBlockTemplateTypes } from "../services/block-template";
+import { LoadError } from "@/components/load-error";
 import Spinner from "@/components/spinner";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { LayoutTemplateIcon } from "lucide-react";
 
 function Library() {
@@ -36,15 +36,11 @@ function Library() {
         // Render the error here instead of mounting the list: a failed query with no data goes back to
         // "pending" on refetch, so the list's own observers would flip isLoading and remount in a loop.
         <Card>
-          <Empty>
-            <EmptyHeader>
-              <EmptyTitle>{__('Templates could not be loaded', 'elemacy')}</EmptyTitle>
-              <EmptyDescription>{__('Something went wrong while loading your templates. They have not been changed.', 'elemacy')}</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button className="cursor-pointer" onClick={() => refetch()}>{__('Try again', 'elemacy')}</Button>
-            </EmptyContent>
-          </Empty>
+          <LoadError
+            title={__('Templates could not be loaded', 'elemacy')}
+            description={__('Something went wrong while loading your templates. They have not been changed.', 'elemacy')}
+            onRetry={() => refetch()}
+          />
         </Card>
       ) : noTypes ? (
         <Card>

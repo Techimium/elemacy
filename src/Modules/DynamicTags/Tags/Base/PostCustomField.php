@@ -150,7 +150,7 @@ class PostCustomField extends Tag
 
         $value = $this->get_custom_field_value($key);
 
-        if (empty($value)) {
+        if ('' === $value) {
             return;
         }
 

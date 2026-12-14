@@ -1,6 +1,7 @@
 <?php
 namespace Elemacy\Modules\DynamicTags\Tags\Archive;
 
+use Elemacy\Modules\DynamicTags\Support\VisitorText;
 use Elementor\Controls_Manager;
 use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
@@ -86,7 +87,7 @@ class ArchiveTitle extends Tag
         // kind's prefix) does not apply. get_search_query() is already escaped.
         if (is_search()) {
             /* translators: %s: the visitor's search term. */
-            echo wp_kses_post(sprintf(esc_html__('Search Results for: %s', 'elemacy'), get_search_query()));
+            echo VisitorText::without_shortcodes(wp_kses_post(sprintf(esc_html__('Search Results for: %s', 'elemacy'), get_search_query()))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
 
             return;
         }

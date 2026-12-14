@@ -166,17 +166,26 @@ class Search extends BaseWidget
         ]);
 
         $this->add_responsive_control('size', [
-            'label'        => esc_html__('Size', 'elemacy'),
-            'type'         => Controls_Manager::SELECT,
-            'default'      => 'md',
-            'options'      => [
+            'label'                => esc_html__('Size', 'elemacy'),
+            'type'                 => Controls_Manager::SELECT,
+            'default'              => 'md',
+            'options'              => [
                 'xs' => esc_html__('Extra Small', 'elemacy'),
                 'sm' => esc_html__('Small', 'elemacy'),
                 'md' => esc_html__('Medium', 'elemacy'),
                 'lg' => esc_html__('Large', 'elemacy'),
                 'xl' => esc_html__('Extra Large', 'elemacy'),
             ],
-            'prefix_class' => 'elemacy-search-form--size%s-',
+            'selectors_dictionary' => [
+                'xs' => '--elemacy-search-input-height: 34px; --elemacy-search-font-size: 12px;',
+                'sm' => '--elemacy-search-input-height: 40px; --elemacy-search-font-size: 13px;',
+                'md' => '--elemacy-search-input-height: 50px; --elemacy-search-font-size: 15px;',
+                'lg' => '--elemacy-search-input-height: 60px; --elemacy-search-font-size: 17px;',
+                'xl' => '--elemacy-search-input-height: 72px; --elemacy-search-font-size: 19px;',
+            ],
+            'selectors'            => [
+                '{{WRAPPER}} .elemacy-search-form' => '{{VALUE}}',
+            ],
         ]);
 
         $this->add_control('button_type', [

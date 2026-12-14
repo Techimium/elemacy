@@ -154,7 +154,7 @@ run_integration_checks() {
 run_browser_checks() {
     local runners=(run-builders run-popup-assets run-loop-pagination run-current-query-pagination
         run-current-query-editor run-loop-load-more run-loop-load-more-editor run-nested-repeater-load-more
-        run-post-widgets run-form-submissions run-editor-template-styles run-search-overlay
+        run-post-widgets run-form-submissions run-editor-template-styles run-search-overlay run-responsive-settings
         run-topbar-prerender run-nav-menu)
     if has_pro; then runners+=(run-admin-contract); fi
     for runner in "${runners[@]}"; do

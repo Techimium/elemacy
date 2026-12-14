@@ -161,7 +161,7 @@
             },
             "posts_ignore_sticky": {
                 "type": "switcher",
-                "default": ""
+                "default": "yes"
             },
             "posts_include_authors": {
                 "type": "elemacy_query",
@@ -307,11 +307,11 @@
             },
             "columns_mobile": {
                 "type": "select",
-                "default": ""
+                "default": "1"
             },
             "columns_tablet": {
                 "type": "select",
-                "default": ""
+                "default": "2"
             },
             "data_source": {
                 "type": "select",
@@ -560,7 +560,7 @@
             },
             "posts_ignore_sticky": {
                 "type": "switcher",
-                "default": ""
+                "default": "yes"
             },
             "posts_include_authors": {
                 "type": "elemacy_query",
@@ -1981,7 +1981,7 @@
             },
             "posts_ignore_sticky": {
                 "type": "switcher",
-                "default": ""
+                "default": "yes"
             },
             "posts_include_authors": {
                 "type": "elemacy_query",
@@ -3513,7 +3513,7 @@
             },
             "posts_ignore_sticky": {
                 "type": "switcher",
-                "default": ""
+                "default": "yes"
             },
             "posts_include_authors": {
                 "type": "elemacy_query",

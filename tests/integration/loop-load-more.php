@@ -223,6 +223,21 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         self::assertStringContainsString('data-elemacy-loop-page="2"', $html);
     }
 
+    public function testANewGridLimitedToAnAuthorNeverShowsAnotherAuthorsStickyPost(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('load_more', ['posts_per_page' => 1, 'posts_include_authors' => [$this->users[0], $this->users[1]]]));
+        stick_post($this->posts[4]);
+
+        try {
+            $this->request->visit(get_permalink($owner));
+            $shown = array_merge($this->itemIds($this->renderWidget($owner)), $this->itemIds($this->endpointPage($owner, 2)['items']));
+        } finally {
+            unstick_post($this->posts[4]);
+        }
+
+        self::assertEqualsCanonicalizing([(string) $this->posts[0], (string) $this->posts[1]], $shown);
+    }
+
     public function testAGridWithoutPaginationShowsTheSameItemsOnEveryUrl(): void
     {
         $owner = $this->hostPage($this->postsGrid(''));

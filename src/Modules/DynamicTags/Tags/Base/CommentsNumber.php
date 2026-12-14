@@ -117,7 +117,7 @@ class CommentsNumber extends Tag
         } elseif (1 === $count) {
             $value = $this->get_settings('one_text');
         } else {
-            $value = sprintf($this->get_settings('many_text'), number_format_i18n($count));
+            $value = str_replace('%s', number_format_i18n($count), (string) $this->get_settings('many_text'));
         }
 
         echo esc_html($value);

@@ -97,7 +97,7 @@ class PopupDisplayResolver implements PopupEligibilityInterface
             // popup is handed to the frontend, then server-evaluable advanced
             // rules (logged-in, etc.) gate it; client-side rules (frequency,
             // devices, …) are enforced in engine.js.
-            if (!$this->passes_required_capabilities($popup)) {
+            if (!$this->has_available_triggers($popup) || !$this->has_available_rules($popup) || !$this->passes_server_rules($popup)) {
                 continue;
             }
 
@@ -115,7 +115,9 @@ class PopupDisplayResolver implements PopupEligibilityInterface
     }
 
     /**
-     * Server-side eligibility independent of frontend display orchestration/query matching.
+     * Whether the popup can be shown to anyone: published, without a password,
+     * with content, and with every trigger, rule and condition available. Says
+     * nothing about the current page or visitor.
      *
      * @since 1.0.0
      */
@@ -123,7 +125,7 @@ class PopupDisplayResolver implements PopupEligibilityInterface
     {
         if (
             $popup->status !== 'publish' || post_password_required((int) $popup->id)
-            || !$this->has_content($popup) || !$this->passes_required_capabilities($popup)
+            || !$this->has_content($popup) || !$this->has_available_triggers($popup) || !$this->has_available_rules($popup)
         ) {
             return false;
         }
@@ -156,31 +158,31 @@ class PopupDisplayResolver implements PopupEligibilityInterface
     }
 
     /**
-     * Drop the popup if any attached rule or trigger is unavailable, or if any
-     * server-evaluable rule fails.
+     * Whether every rule attached to the popup is available.
      *
      * @since 1.0.0
      */
-    protected function passes_required_capabilities(PopupDTO $popup): bool
+    protected function has_available_rules(PopupDTO $popup): bool
     {
-        if (!$this->has_available_triggers($popup)) {
-            return false;
-        }
-
-        $rules = is_array($popup->rules) ? $popup->rules : [];
-
-        if (empty($rules)) {
-            return true;
-        }
-
-        $manager = RuleManager::instance();
-
-        foreach (RuleDTO::collection($rules) as $dto) {
-            if ($manager->get_availability($dto->type)->is_unavailable()) {
+        foreach ($this->rules($popup) as $rule) {
+            if (RuleManager::instance()->get_availability($rule->type)->is_unavailable()) {
                 return false;
             }
+        }
 
-            $rule = $manager->get($dto->type);
+        return true;
+    }
+
+    /**
+     * Whether the current visitor passes every rule the server can check. Every
+     * rule must be available.
+     *
+     * @since 1.0.0
+     */
+    protected function passes_server_rules(PopupDTO $popup): bool
+    {
+        foreach ($this->rules($popup) as $dto) {
+            $rule = RuleManager::instance()->get($dto->type);
 
             if ($rule->is_server_evaluable() && !$rule->check($dto)) {
                 return false;
@@ -188,6 +190,18 @@ class PopupDisplayResolver implements PopupEligibilityInterface
         }
 
         return true;
+    }
+
+    /**
+     * The popup's saved rules.
+     *
+     * @since 1.0.0
+     *
+     * @return RuleDTO[]
+     */
+    private function rules(PopupDTO $popup): array
+    {
+        return RuleDTO::collection(is_array($popup->rules) ? $popup->rules : []);
     }
 
     /**

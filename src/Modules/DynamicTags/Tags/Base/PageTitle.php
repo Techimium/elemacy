@@ -1,6 +1,7 @@
 <?php
 namespace Elemacy\Modules\DynamicTags\Tags\Base;
 
+use Elemacy\Modules\DynamicTags\Support\VisitorText;
 use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
 
@@ -62,6 +63,7 @@ class PageTitle extends Tag
      */
     public function render()
     {
-        echo wp_kses_post(wp_get_document_title());
+        // On a search page the title contains the visitor's search term.
+        echo VisitorText::without_shortcodes(wp_kses_post(wp_get_document_title())); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
     }
 }

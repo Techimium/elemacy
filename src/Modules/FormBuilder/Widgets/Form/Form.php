@@ -312,7 +312,15 @@ class Form extends BaseWidget
                     ],
                 ],
                 'default' => 'stretch',
-                'prefix_class' => 'elemacy-form-button-align%s-',
+                'selectors_dictionary' => [
+                    'start' => 'width: auto; margin-left: 0; margin-right: auto;',
+                    'center' => 'width: auto; margin-left: auto; margin-right: auto;',
+                    'end' => 'width: auto; margin-left: auto; margin-right: 0;',
+                    'stretch' => 'width: 100%; margin-left: 0; margin-right: 0;',
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} .elemacy-form-button' => '{{VALUE}}',
+                ],
             ]
         );
 

@@ -196,6 +196,8 @@ $retired_names = [
     '/\bElemacyElementorLifecycle\b/' => 'ElemacyElementorLifecycle (the global is elemacyElementorLifecycle)',
     '/\belemacy_widgets_form_submit\b/' => 'elemacy_widgets_form_submit (the form endpoint is elemacy_form_submit)',
     '/\belemacy_form_context\b/' => 'elemacy_form_context (forms carry no placement token)',
+    '#elemacy/filter/conditions/excluded_post_types#' => 'elemacy/filter/conditions/excluded_post_types (the filter is elemacy/filter/excluded_post_types)',
+    '#elemacy/filter/popups/duplicate_excluded_meta#' => 'elemacy/filter/popups/duplicate_excluded_meta (use elemacy/filter/library/duplicate_excluded_meta)',
     '/\belemacy_widgets_loop_grid_pagination\b/' => 'elemacy_widgets_loop_grid_pagination (the loop pagination action is elemacy_loop_builder_pagination)',
 ];
 // REST namespaces, URLs and route literals that leave out the version.

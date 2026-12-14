@@ -2,6 +2,22 @@
     'use strict';
 
     /**
+     * The in-place paginated list a widget printed itself. A list's items can
+     * hold other lists, each with its own widget, so a match belongs to the
+     * widget only when that widget is the closest one around it. For the same
+     * reason everything below reaches a list's items and pagination as its
+     * direct children, never by searching inside it.
+     */
+    function ownContainer($scope) {
+        return $scope.find('.elemacy-ajax-pagination').filter(function () {
+            return $(this).closest('[data-widget_type]')[0] === $scope[0];
+        }).first();
+    }
+
+    // Links of the list the handler is bound to, for delegated clicks.
+    var OWN_PAGE_LINK = '> .elemacy-pagination a.page-numbers';
+
+    /**
      * What both numbered-pagination transports do around a page change, so a
      * keyboard or screen-reader visitor gets the same result from either: the
      * loop is marked busy while the page loads, and once the new page is in,
@@ -114,8 +130,8 @@
 
             $(liveGrid).html(fetchedGrid.innerHTML);
 
-            var livePagination = live.querySelector('.elemacy-pagination');
-            var fetchedPagination = fetched.querySelector('.elemacy-pagination');
+            var livePagination = live.querySelector(':scope > .elemacy-pagination');
+            var fetchedPagination = fetched.querySelector(':scope > .elemacy-pagination');
             if (fetchedPagination) {
                 var copy = document.importNode(fetchedPagination, true);
                 if (livePagination) {
@@ -241,7 +257,7 @@
                     return;
                 }
                 bindHistory();
-                $container.off('click.elemacyLoopPage').on('click.elemacyLoopPage', '.elemacy-pagination a.page-numbers', onClick);
+                $container.off('click.elemacyLoopPage').on('click.elemacyLoopPage', OWN_PAGE_LINK, onClick);
             }
         };
     })();
@@ -251,7 +267,7 @@
      * Handles the AJAX pagination logic for the loop grid widget.
      */
     var WidgetLoopGridHandler = function ($scope, $) {
-        var $targetContainer = $scope.find('.elemacy-ajax-pagination');
+        var $targetContainer = ownContainer($scope);
 
         // If AJAX pagination is not enabled for this widget, do nothing
         if (!$targetContainer.length) {
@@ -270,7 +286,7 @@
             return;
         }
 
-        var $loopGrid = $targetContainer.find('.elemacy-loop-grid');
+        var $loopGrid = $targetContainer.children('.elemacy-loop-grid');
         var requestRaw = $targetContainer.attr('data-elemacy-loop-request');
         var paginateBase = $targetContainer.attr('data-elemacy-loop-base') || '';
         var pageArg = $targetContainer.attr('data-elemacy-loop-page-arg') || '';
@@ -322,7 +338,7 @@
         }
 
         // Delegate pagination clicks
-        $targetContainer.on('click.elemacyLoopGrid', '.elemacy-pagination a.page-numbers', function (e) {
+        $targetContainer.on('click.elemacyLoopGrid', OWN_PAGE_LINK, function (e) {
             e.preventDefault();
 
             var $btn = $(this);
@@ -354,7 +370,7 @@
                         }
 
                         // Update or replace pagination HTML
-                        var $oldPagination = $targetContainer.find('.elemacy-pagination');
+                        var $oldPagination = $targetContainer.children('.elemacy-pagination');
                         if (response.data.pagination) {
                             if ($oldPagination.length) {
                                 $oldPagination.replaceWith(response.data.pagination);
@@ -408,6 +424,7 @@
     };
 
     window.elemacyLoop = window.elemacyLoop || {};
+    window.elemacyLoop.ownContainer = ownContainer;
     window.elemacyLoop.pagination = WidgetLoopGridHandler;
 
     $(window).on('elementor/frontend/init', function () {

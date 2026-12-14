@@ -7,6 +7,7 @@
         "test:builders": "node run-builders.mjs",
         "test:popup-assets": "node run-popup-assets.mjs",
         "test:search-overlay": "node run-search-overlay.mjs",
+        "test:responsive-settings": "node run-responsive-settings.mjs",
         "test:elementor-lifecycle": "node run-elementor-lifecycle.mjs",
         "test:editor-template-styles": "node run-editor-template-styles.mjs",
         "test:journeys": "node run-journeys.mjs",

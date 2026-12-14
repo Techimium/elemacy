@@ -70,14 +70,11 @@ class DocumentDuplicator
      *
      * @param int         $id The library item to duplicate.
      * @param string      $group The library group it must belong to.
-     * @param string[]    $extra_excluded_meta Additional keys this specific caller already knows to
-     *      exclude on top of this class's own base exclusions and the shared filter below — e.g.
-     *      PopupService merging in the pre-existing Hooks::POPUP_DUPLICATE_EXCLUDED_META_FILTER result.
      * @param string|null $document_type See {@see DocumentWriter::create()} — an explicit override
      *   for a group whose Elementor document type is a group-wide constant rather than per type.
      * @throws \Elemacy\Http\Exceptions\NotFoundException When $id is not an item of $group.
      */
-    public function duplicate(int $id, string $group, array $extra_excluded_meta = [], ?string $document_type = null): int
+    public function duplicate(int $id, string $group, ?string $document_type = null): int
     {
         $source = $this->writer->owned_or_fail($id, $group);
 
@@ -92,7 +89,7 @@ class DocumentDuplicator
         ]);
 
         try {
-            $this->copy_meta($source, $new_id, $this->excluded_meta($group, $source, $extra_excluded_meta));
+            $this->copy_meta($source, $new_id, $this->excluded_meta($group, $source));
 
             // Re-derive the document type fresh rather than trust whatever the
             // source's own _elementor_template_type happened to contain — a
@@ -122,7 +119,7 @@ class DocumentDuplicator
      *
      * @return string[]
      */
-    protected function excluded_meta(string $group, WP_Post $source, array $extra_excluded_meta): array
+    protected function excluded_meta(string $group, WP_Post $source): array
     {
         /**
          * Filters extra meta keys to skip when a library item is duplicated.
@@ -131,7 +128,6 @@ class DocumentDuplicator
          */
         return array_values(array_unique(array_merge(
             self::EXCLUDED_KEYS,
-            $extra_excluded_meta,
             (array) apply_filters(Hooks::LIBRARY_DUPLICATE_EXCLUDED_META_FILTER, [], $group, $source)
         )));
     }

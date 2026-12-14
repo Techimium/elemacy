@@ -36,9 +36,7 @@ class PostTypes
          *
          * @since 1.0.0
          */
-        // CONDITIONS_EXCLUDED_POST_TYPES_FILTER is the canonical "post types Elemacy
-        // ignores" hook; named for conditions, but shared by every consumer here.
-        $excluded   = apply_filters(Hooks::CONDITIONS_EXCLUDED_POST_TYPES_FILTER, static::EXCLUDED);
+        $excluded   = apply_filters(Hooks::EXCLUDED_POST_TYPES_FILTER, static::EXCLUDED);
         $post_types = get_post_types(['public' => true], 'objects');
         $values     = [];
 
@@ -82,7 +80,7 @@ class PostTypes
     public static function hierarchical_names(): array
     {
         /** This filter is documented in elemacy/src/Support/PostTypes.php */
-        $excluded = apply_filters(Hooks::CONDITIONS_EXCLUDED_POST_TYPES_FILTER, static::EXCLUDED);
+        $excluded = apply_filters(Hooks::EXCLUDED_POST_TYPES_FILTER, static::EXCLUDED);
         $types    = get_post_types(
             [
                 'public'       => true,

@@ -297,17 +297,7 @@ class PopupService implements PopupRepositoryInterface
      */
     public function duplicate(int $id)
     {
-        /**
-         * Filters the extra meta keys not copied when a popup is duplicated.
-         *
-         * @since 1.0.0
-         */
-        // Meta keys add-ons own and should not carry over to the copy (e.g. pro
-        // resets analytics counters for the new popup) — merged with the
-        // shared LIBRARY_DUPLICATE_EXCLUDED_META_FILTER inside DocumentDuplicator.
-        $extra_excluded_meta = (array) apply_filters(Hooks::POPUP_DUPLICATE_EXCLUDED_META_FILTER, []);
-
-        $new_id = $this->duplicator->duplicate($id, self::GROUP, $extra_excluded_meta, self::DOCUMENT_TYPE);
+        $new_id = $this->duplicator->duplicate($id, self::GROUP, self::DOCUMENT_TYPE);
 
         $this->apply_editor_defaults($new_id);
         $this->notify($new_id, LibraryChanged::DUPLICATED);

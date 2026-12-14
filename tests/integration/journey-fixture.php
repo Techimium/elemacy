@@ -84,6 +84,27 @@ try {
             'reader' => ['id' => (int) $reader, 'name' => 'Journey Reader ' . $run],
             'post' => ['id' => (int) $post, 'title' => 'Journey Post ' . $run],
         ]);
+    } elseif ($command === 'seed-posts') {
+        // As many published posts as argument 3 says, for journeys that need a list of that length. They belong to
+        // the run author, so cleanup removes them.
+        $path = realpath($argv[2] ?? '');
+        elemacy_test_assert($path && dirname($path) === $directory
+            && preg_match('/\Ajourney-fixture-[a-f0-9-]+\.json\z/', basename($path)), 'Refusing an unrelated journey manifest.');
+        $fixture = json_decode(file_get_contents($path), true);
+        elemacy_test_assert(($fixture['environment_token'] ?? '') === ELEMACY_INTEGRATION_TOKEN, 'Wrong journey environment.');
+        $run = substr(basename($path, '.json'), strlen('journey-fixture-'), 8);
+        $posts = [];
+        for ($number = 1; $number <= (int) ($argv[3] ?? 0); $number++) {
+            $post = wp_insert_post([
+                'post_title' => "Journey Post {$run} {$number}",
+                'post_content' => 'Journey body',
+                'post_status' => 'publish',
+                'post_author' => (int) $fixture['user'],
+            ]);
+            elemacy_test_assert(!is_wp_error($post) && $post > 0, 'Cannot create journey post.');
+            $posts[] = (int) $post;
+        }
+        echo wp_json_encode(['posts' => $posts]);
     } elseif ($command === 'seed-menu') {
         // A menu for the Nav Menu journey: Home, Services > Design, About. Recorded so cleanup deletes it and its items.
         $path = realpath($argv[2] ?? '');

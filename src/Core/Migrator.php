@@ -78,6 +78,18 @@ class Migrator
     }
 
     /**
+     * Whether this Migrator's schema marker was never stored on this site,
+     * i.e. its stored data already has the shape of current code and needs no
+     * migration.
+     *
+     * @since 1.0.0
+     */
+    public function is_fresh_install(): bool
+    {
+        return get_option($this->option_key(), false) === false;
+    }
+
+    /**
      * Returns the migration callbacks keyed by schema version.
      *
      * @since 1.0.0
@@ -186,12 +198,12 @@ class Migrator
      *
      * @since 1.0.0
      *
-     * @param bool $is_fresh_install True only when the plugin has genuinely
-     *                               never run on this site before (no prior
-     *                               DB_VERSION at all) — such a site already
-     *                               matches current code and is seeded at
-     *                               latest_version(), never run through the
-     *                               migrations meant for upgrading sites.
+     * @param bool $is_fresh_install What is_fresh_install() answered before
+     *                               this request stored anything — such a
+     *                               site already matches current code and is
+     *                               seeded at latest_version(), never run
+     *                               through the migrations meant for
+     *                               upgrading sites.
      */
     public function sync(bool $is_fresh_install): void
     {
