@@ -248,6 +248,46 @@ try {
   await page.emulateMedia({ reducedMotion: null });
   results.push('PASS: under reduced motion the view returns to the loop without an animated scroll');
 
+  // --- Fast clicks: the last page clicked is the one shown ---
+  // Page 2's answer is held until page 3 is on screen, then let go.
+  await page.goto(fixture.flat_url, { waitUntil: 'networkidle' });
+  const fastGrid = page.locator('.elemacy-ajax-pagination').first();
+  await fastGrid.waitFor();
+  const fastUrl = page.url();
+  const currentPage = () => fastGrid.locator('.elemacy-pagination .page-numbers.current').textContent();
+  let releasePageTwo;
+  const pageTwoHeld = new Promise(resolve => { releasePageTwo = resolve; });
+  let pageTwoDone;
+  const pageTwoAnswered = new Promise(resolve => { pageTwoDone = resolve; });
+  const holdPageTwo = async route => {
+    const sent = JSON.parse(new URLSearchParams(route.request().postData() || '').get('request') || '{}');
+    if (sent.page !== 2) return route.fallback();
+    await pageTwoHeld;
+    // The browser may already have dropped the replaced request.
+    await route.continue().catch(() => {});
+    pageTwoDone();
+  };
+  await page.route('**/admin-ajax.php', holdPageTwo);
+  try {
+    await fastGrid.locator('.elemacy-pagination a.page-numbers', { hasText: '2' }).first().click();
+    await fastGrid.locator('.elemacy-pagination a.page-numbers', { hasText: '3' }).first().click();
+    await page.waitForFunction(el => !el.hasAttribute('aria-busy')
+      && el.querySelector('.elemacy-pagination .page-numbers.current')?.textContent.trim() === '3',
+    await fastGrid.elementHandle(), { timeout: 8000 });
+    const lastClicked = await itemIds(fastGrid);
+    releasePageTwo();
+    await pageTwoAnswered;
+    await page.waitForLoadState('networkidle');
+    await delay(500);
+    assert.equal((await currentPage()).trim(), '3', 'The older request must not replace the page clicked last.');
+    assert.deepEqual(await itemIds(fastGrid), lastClicked, 'The items of the page clicked last stay.');
+    assert.equal(page.url(), fastUrl, 'A replaced request never navigates away.');
+  } finally {
+    releasePageTwo();
+    await page.unroute('**/admin-ajax.php', holdPageTwo);
+  }
+  results.push('PASS: after fast clicks on two page numbers the list shows the last one clicked');
+
   // --- No page-embedded token, and any failure falls back to the real link ---
   // A cached page may be days old, so the request must carry no nonce, and a
   // rejected or unsuccessful answer must end in an ordinary page load.

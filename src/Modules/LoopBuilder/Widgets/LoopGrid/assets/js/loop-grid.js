@@ -337,6 +337,9 @@
             }
         }
 
+        // The page request still on its way, if any.
+        var pageRequest = null;
+
         // Delegate pagination clicks
         $targetContainer.on('click.elemacyLoopGrid', OWN_PAGE_LINK, function (e) {
             e.preventDefault();
@@ -349,11 +352,17 @@
             // link with no argument at all.
             var paged = pageFromLink(href);
 
+            // Only the latest click counts. Cancelled before the list is
+            // marked busy, because a cancelled request clears that mark.
+            if (pageRequest) {
+                pageRequest.abort();
+            }
+
             PageSwap.busy($targetContainer[0], true);
 
             var requestPayload = $.extend({}, baseRequest, { page: paged });
 
-            $.ajax({
+            pageRequest = $.ajax({
                 url: window.elemacyLoopConfig.ajaxUrl,
                 type: 'POST',
                 data: {
@@ -409,6 +418,11 @@
                     }
                 },
                 error: function (xhr, status, error) {
+                    // Replaced by a newer click, which shows its own page.
+                    if (status === 'abort') {
+                        return;
+                    }
+
                     followLink(href);
                     if (elementorFrontend.isEditMode()) {
                         console.error('Elemacy Loop AJAX Request Failed:', error);
