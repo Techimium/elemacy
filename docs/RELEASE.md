@@ -146,7 +146,7 @@ Set repository secrets `WPORG_USERNAME` and `WPORG_PASSWORD` to the WordPress.or
 
 ## 7. Accepted Plugin Check warnings
 
-Plugin Check run on the built archive (report kept beside the archive as `build/plugin-check.txt`): **0 errors, 101 warnings** at the last recorded run (2026-11-28, Plugin Check 2.2.0), all in the groups below; the `load_plugin_textdomain` warning among them is gone, since Free no longer calls it (WordPress loads WordPress.org translations just in time). Rerun it on the final archive and record the new count here. Every group is accepted with a reason; a new warning outside these groups is fixed before release.
+Plugin Check run on the built archive (report kept beside the archive as `build/plugin-check.txt`): **0 errors, 104 warnings** at the last recorded run (2026-12-14), all in the groups below. Rerun it on the final archive and record the new count here. Every group is accepted with a reason; a new warning outside these groups is fixed before release.
 
 | Check | Where | Why it is accepted |
 | --- | --- | --- |
@@ -157,6 +157,7 @@ Plugin Check run on the built archive (report kept beside the archive as `build/
 | `WordPress.DB.SlowDBQuery.slow_db_query_meta_query` | `TemplateLibrary/Services/BlockTemplateService.php`, `Modules/ThemeBuilder/Services/TemplateService.php`, `Modules/Popups/Services/PopupService.php`, `Modules/Popups/Support/PopupChoices.php` | Listings of the single library post type filtered by its type discriminator meta, paginated or capped (the popup picker at `PopupChoices::LIMIT`) and bounded by the library's size. Frontend lookups go through `ResolverCache`, not these queries. |
 | `WordPress.DB.SlowDBQuery.slow_db_query_tax_query` | `Modules/ThemeBuilder/Services/ArchivePreviewQuery.php` | The editor preview of an Archive template must run the same query WordPress runs for a custom taxonomy archive, which is a single-term `tax_query`; categories and tags use `cat` / `tag_id` instead. It runs only in the editor preview, for the author, with the archive's normal page size. |
 | `WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_*` | `Loop/Sources/Posts/PostsQuery.php`, `Loop/Sources/Terms/TermsQuery.php`, `Loop/Sources/Users/UsersQuery.php`, `Widgets/SiteLogo/SiteLogo.php`, `Widgets/NavMenu/Controls/DropdownStyleSection.php` | "Exclude the current post / term / user" is an authored loop option with a single-id exclusion, and the public loop page size is capped at 100. In the widgets the `exclude` key is an Elementor group control's list of sub-controls to hide, not a query. |
+| `WordPress.DB.SlowDBQuery.slow_db_query_meta_value` | `Modules/LoopBuilder/DataSources/PostsDataSource.php` | A false positive: `meta_value` is the key of a sort choice in the Order By control, not a query argument. |
 | `mismatched_plugin_name` | `readme.txt` | The listing title carries the product description ("Elemacy – Theme Builder, Popups, Forms & Loops for Elementor") while the plugin header stays "Elemacy" for the Plugins screen, as Elementor itself does; WordPress.org shows the readme title. Change both together if the listing name should match exactly. |
 
 ## 8. Post-review steps
@@ -182,10 +183,16 @@ The 1.0 review fixes on `release/make-1-0-release-ready` (on top of Free `b76d35
 | Browser runners, free + Pro + ACF Pro | 17 of 17 pass; nav-menu parity skipped (needs Elementor Pro) |
 | Popup engine in the browser | F 162, P 65, no failures |
 | Browser journeys, free + Pro + ACF Pro | 71 of 73 in one run; the other 2 pass rerun on their own, see below |
+| Package build and `verify-package.py` | pass: F 605 files, P 100 files |
+| Plugin Check on the Free ZIP | 0 errors, 104 warnings (section 7) |
+| Integration suite on the installed ZIPs, free + Pro + free ACF | 784 tests, 0 failures, 18 skipped |
+| `verify-endpoints.py` against the license server | **fails**, see below |
 
 `elemacy:journey:widget:carousel-dots` failed, and failed the same way on `b76d356` without these fixes: since `5f5f531` a carousel whose slides all fit shows no dots, and the journey seeded only two posts. It now seeds more posts than fit and passes. `elemacy-pro:journey:condition:entire_site_except_page` timed out once while typing in the Elementor editor and passed when rerun.
 
-Not run for this state: CI, PHP 7.4, the SVN deployment regression (no `svn` here), the Elementor Pro and Elementor 3.35.9 profiles, free-only browser runners and journeys, the package build with `verify-package.py`, Plugin Check and the installed-archive runs, and `verify-endpoints.py` against the license server.
+**The Pro archive is not accepted yet:** `licenses.techimium.com` answers 404 "Product not found" for `elemacy-pro`. Create the product there with its current version, then rerun `verify-endpoints.py` until it passes. Free is not affected.
+
+Not run for this state: PHP 7.4 on this machine (CI covers it), the SVN deployment regression (no `svn` here), the Elementor Pro and Elementor 3.35.9 profiles, and free-only browser runners and journeys. CI's result is on the pull requests.
 
 ### Saved content on demo and test sites
 
