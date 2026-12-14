@@ -1,2 +1,0 @@
-// Elemacy Frontend Core
-

@@ -9,10 +9,15 @@ use Elemacy\Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility;
  * Astra prints its header and footer, classic or from its header/footer
  * builder, from callbacks on `astra_header` and `astra_footer`.
  *
- * @internal
+ * @since 1.0.0
  */
 class AstraCompatibility extends HookedThemeCompatibility
 {
+    /**
+     * Returns the Astra hooks where the header and footer templates render.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_locations(): array
     {
         return [
@@ -21,6 +26,11 @@ class AstraCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Returns the Astra hooks whose theme callbacks make up the header and footer.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_hooks(): array
     {
         return [

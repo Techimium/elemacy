@@ -9,10 +9,17 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Loads the custom CSS editor script in the Elementor editor.
+ *
+ * @since 1.0.0
  */
 class FrontendAssets
 {
+    /**
+     * Hooks the script loading into the Elementor editor.
+     *
+     * @since 1.0.0
+     */
     public function __construct()
     {
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'register_assets']);
@@ -21,6 +28,8 @@ class FrontendAssets
     /**
      * Register (not necessarily enqueue) frontend styles/scripts.
      * Widgets can declare dependencies by handle to keep loading tight and conflict‑free.
+     *
+     * @since 1.0.0
      */
     public function register_assets(): void
     {

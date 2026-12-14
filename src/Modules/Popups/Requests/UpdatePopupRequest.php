@@ -10,10 +10,17 @@ use Elemacy\Modules\Popups\Support\RuleTriggerParams;
 use Elemacy\TemplateLibrary\TypeRegistry;
 
 /**
- * @internal
+ * Validates and sanitizes a request to update a popup.
+ *
+ * @since 1.0.0
  */
 class UpdatePopupRequest extends Request
 {
+    /**
+     * Returns the validation rules for updating a popup.
+     *
+     * @since 1.0.0
+     */
     public function rules()
     {
         return [
@@ -26,6 +33,7 @@ class UpdatePopupRequest extends Request
             'conditions.*.type' => 'string',
             'conditions.*.operator' => 'required|string|in:include,exclude',
             'conditions.*.value' => 'string',
+            'conditions.*.params' => 'nullable|array',
             'triggers' => 'nullable|array',
             'triggers.*.id' => 'string',
             'triggers.*.type' => 'required|string',
@@ -37,6 +45,11 @@ class UpdatePopupRequest extends Request
         ];
     }
 
+    /**
+     * Returns the sanitizers for the update popup fields.
+     *
+     * @since 1.0.0
+     */
     public function filters()
     {
         return [
@@ -49,6 +62,7 @@ class UpdatePopupRequest extends Request
             'conditions.*.type' => Sanitizer::TEXT,
             'conditions.*.operator' => Sanitizer::TEXT,
             'conditions.*.value' => Sanitizer::TEXT,
+            'conditions.*.params' => Sanitizer::ARRAY_DEEP,
             'triggers' => Sanitizer::ARRAY,
             'triggers.*.id' => Sanitizer::TEXT,
             'triggers.*.type' => Sanitizer::TEXT,
@@ -68,6 +82,8 @@ class UpdatePopupRequest extends Request
      * RuleDTO/TriggerDTO::collection_or_fail() runs again at the write boundary
      * regardless of caller), and text parameters are cleaned without altering
      * percent-encoded sequences.
+     *
+     * @since 1.0.0
      */
     public function clean()
     {

@@ -13,16 +13,35 @@ use ReflectionNamedType;
  * Reflection container with explicit interface-to-factory bindings. Lifetime
  * is chosen explicitly: See docs/ARCHITECTURE.md § Composition and injection.
  *
- * @internal
+ * @since 1.0.0
  */
 class Container implements ContainerInterface
 {
+    /**
+     * Stores the single shared container.
+     *
+     * @since 1.0.0
+     *
+     * @var static
+     */
     protected static $instance = null;
 
-    /** @var array<class-string,object> */
+    /**
+     * Cached shared instances, keyed by class or contract name.
+     *
+     * @since 1.0.0
+     *
+     * @var array<class-string,object>
+     */
     protected array $shared = [];
 
-    /** @var array<class-string,array{factory: callable, lifetime: self::SHARED|self::FRESH}> */
+    /**
+     * Registered factories and their lifetimes, keyed by contract name.
+     *
+     * @since 1.0.0
+     *
+     * @var array<class-string,array{factory: callable, lifetime: self::SHARED|self::FRESH}>
+     */
     protected array $bindings = [];
 
     /**
@@ -31,6 +50,8 @@ class Container implements ContainerInterface
      * bound factory calling back into make()/singleton() is caught exactly
      * like one reached through plain constructor auto-wiring.
      *
+     * @since 1.0.0
+     *
      * @var string[]
      */
     protected array $resolving = [];
@@ -38,6 +59,8 @@ class Container implements ContainerInterface
     /**
      * Use instance(). Binds ContainerInterface to this container, so a
      * service that needs the container can type-hint the contract.
+     *
+     * @since 1.0.0
      */
     protected function __construct() {
         $this->bind(ContainerInterface::class, static fn (self $container) => $container);
@@ -45,6 +68,8 @@ class Container implements ContainerInterface
 
     /**
      * Returns the shared Container instance.
+     *
+     * @since 1.0.0
      *
      * @return self
      */
@@ -60,6 +85,8 @@ class Container implements ContainerInterface
     /**
      * Whether a shared instance of the class is already cached.
      *
+     * @since 1.0.0
+     *
      * @param string $class_name Fully-qualified class name.
      * @return bool
      */
@@ -72,6 +99,8 @@ class Container implements ContainerInterface
      * Registers an explicit factory for a contract — an interface name, or a
      * concrete class name whose construction a factory (rather than plain
      * reflection) should own.
+     *
+     * @since 1.0.0
      *
      * @param class-string             $contract
      * @param callable(self): object   $factory
@@ -94,6 +123,8 @@ class Container implements ContainerInterface
 
     /**
      * Whether a contract has an explicit factory registered.
+     *
+     * @since 1.0.0
      */
     public function bound(string $contract): bool
     {
@@ -105,6 +136,8 @@ class Container implements ContainerInterface
      * explicit 'shared' binding, in which case that binding's lifetime
      * governs instead (make() requesting freshness does not override an
      * explicit shared registration).
+     *
+     * @since 1.0.0
      *
      * @param string $class_name Fully-qualified class/interface name to resolve.
      * @return object The resolved instance.
@@ -120,6 +153,8 @@ class Container implements ContainerInterface
      * request — unless $class_name has an explicit 'fresh' binding, in
      * which case that binding's lifetime governs instead.
      *
+     * @since 1.0.0
+     *
      * @param string $class_name Fully-qualified class/interface name to resolve.
      * @return object The shared instance.
      * @throws Exception If the class/contract can't be resolved (see build()).
@@ -130,6 +165,10 @@ class Container implements ContainerInterface
     }
 
     /**
+     * Returns an instance of the class, using its binding or auto-wiring it.
+     *
+     * @since 1.0.0
+     *
      * @param string                   $class_name The class to build.
      * @param self::SHARED|self::FRESH $default_lifetime Lifetime to use when
      *   $class_name has no explicit binding: FRESH for make()'s own
@@ -160,6 +199,11 @@ class Container implements ContainerInterface
         return $this->shared[$class_name];
     }
 
+    /**
+     * Returns the instance from a bound factory, caching it if shared.
+     *
+     * @since 1.0.0
+     */
     protected function resolve_binding(string $class_name): object
     {
         $binding = $this->bindings[$class_name];
@@ -180,6 +224,8 @@ class Container implements ContainerInterface
     /**
      * Runs $build with $class_name pushed onto the cycle-detection stack for
      * its duration, guaranteeing it is popped again even if $build throws.
+     *
+     * @since 1.0.0
      */
     protected function tracked(string $class_name, callable $build): object
     {
@@ -197,6 +243,8 @@ class Container implements ContainerInterface
      * constructor's class-typed parameters (each through resolve(), so a
      * parameter type with its own binding is honored even here) and, for a
      * builtin-typed parameter, using its default value.
+     *
+     * @since 1.0.0
      *
      * @param string $class_name Fully-qualified class name to instantiate.
      * @return object The new instance.

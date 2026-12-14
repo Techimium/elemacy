@@ -13,15 +13,26 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
  * footer, so this adapter answers it for the side being asked about and renders
  * the Elemacy template through Hello's own `wp_body_open` and `get_footer`.
  * The side is marked only for Hello's own check, never earlier: see
- * docs/ARCHITECTURE.md § Native chrome replacement.
+ * docs/features/theme-builder.md.
  *
- * @internal
+ * @since 1.0.0
  */
 class HelloElementorCompatibility implements ThemeCompatibilityInterface
 {
-    /** @var string|null 'header'|'footer'|null — which side is currently loading. */
+    /**
+     * Side whose Hello theme check is running now, header, footer or null.
+     *
+     * @since 1.0.0
+     *
+     * @var string|null 'header'|'footer'|null — which side is currently loading.
+     */
     private $current = null;
 
+    /**
+     * Turns off Hello's own header and footer and renders the templates instead.
+     *
+     * @since 1.0.0
+     */
     public function register(ThemeChromeInterface $manager): void
     {
         $has_header = $manager->replaces_native_chrome('header');

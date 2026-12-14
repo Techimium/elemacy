@@ -73,6 +73,11 @@
     pointer-events: none;
 }
 
+/* Swiper locks the arrows when every slide already fits. */
+.elemacy-swiper-button.swiper-button-lock {
+    display: none;
+}
+
 /* Hide default swiper nav icons if using custom */
 .elemacy-swiper-button::after {
     display: none;

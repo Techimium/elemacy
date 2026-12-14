@@ -13,11 +13,17 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that outputs the full content of the current post.
+ *
+ * @since 1.0.0
  */
 class PostContent extends Tag
 {
     /**
+     * IDs of the posts this tag is rendering, used to stop recursion.
+     *
+     * @since 1.0.0
+     *
      * @var array<int, true> Post IDs currently being rendered by this tag,
      *                        keyed by ID. Guards against recursion: Elementor's
      *                        own document-switching (switch_to_document() /
@@ -31,6 +37,10 @@ class PostContent extends Tag
     protected static $rendering = [];
 
     /**
+     * Current nesting depth of this tag's renders.
+     *
+     * @since 1.0.0
+     *
      * @var int Nesting depth of the current render() call chain. $rendering is
      *          only cleared once this returns to 0, so a cycle is blocked while
      *          two separate, unrelated top-level uses of this tag targeting the
@@ -39,26 +49,51 @@ class PostContent extends Tag
      */
     protected static $level = 0;
 
+    /**
+     * Returns the Post Content tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-post-content';
     }
 
+    /**
+     * Returns the Post Content tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return __('Post Content', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the Post Content tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the Post Content tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::TEXT_CATEGORY];
     }
 
+    /**
+     * Prints the post's content or password form, guarding against recursion.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $post_id = get_the_ID();
@@ -100,6 +135,10 @@ class PostContent extends Tag
     }
 
     /**
+     * Prints the Elementor or classic content of a post, using the fallback if empty.
+     *
+     * @since 1.0.0
+     *
      * @param int $post_id
      * @return void
      */
@@ -147,6 +186,10 @@ class PostContent extends Tag
     }
 
     /**
+     * Returns the renderer for atomic widget CSS.
+     *
+     * @since 1.0.0
+     *
      * @return AtomicStylesRenderer
      */
     protected function atomic_styles_renderer()
@@ -155,6 +198,10 @@ class PostContent extends Tag
     }
 
     /**
+     * Returns the renderer for Elementor-built post content.
+     *
+     * @since 1.0.0
+     *
      * @return SameDocumentContentRenderer
      */
     protected function same_document_renderer()
@@ -163,6 +210,10 @@ class PostContent extends Tag
     }
 
     /**
+     * Returns the Elementor capability checker.
+     *
+     * @since 1.0.0
+     *
      * @return Capabilities
      */
     protected function capabilities()
@@ -175,6 +226,8 @@ class PostContent extends Tag
      * right now - i.e. this tag is embedded directly in a post's own design and
      * targets that same post (its natural, un-embedded render is already in
      * progress).
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return bool

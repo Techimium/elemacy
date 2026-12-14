@@ -12,7 +12,6 @@ use Elemacy\Http\Exceptions\AuthorizationException;
  * Middleware to ensure the user is authenticated.
  *
  * @since 1.0.0
- * @api
  */
 class AuthMiddleware implements MiddlewareInterface
 {

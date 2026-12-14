@@ -15,6 +15,7 @@ These are written into sites' databases and saved Elementor data. Renaming one s
 - **Elementor widget names and loop data-source keys**: every value in § Saved module, widget and data-source names, saved as `widgetType` and `data_source` in `_elementor_data`.
 - **Loop control IDs and their defaults**: every value-holding control of Loop Grid, Loop Carousel, Post Grid, Post Carousel, the Loop Item document's preview section and every Free and Pro data source, pinned with its type and default by `tests/integration/loop-control-defaults.php` against `tests/integration/fixtures/loop-control-defaults.json`: § Saved module, widget and data-source names.
 - **Dynamic tag names**: every value in § Dynamic tag names, saved inside `[elementor-tag name="..."]` references.
+- **Every setting either plugin registers with Elementor, and its default.** That is every widget's, library document type's and dynamic tag's settings, and the controls Elemacy adds to Elementor's own elements and page settings, such as `elemacy_custom_css` (an element's or a page's Custom CSS, declared in `Modules/CustomCss/Services/CustomCssManager.php`). Elementor saves these names inside every page and does not store a value equal to its default, so from 1.0 every registered setting name and default is permanent: a rename ships a migration, and a different default ships as a new control. `tests/integration/registered-settings.php` pins `{owner, setting name, default}` against `tests/integration/fixtures/registered-settings-free.json` and, for Pro, `registered-settings-pro.json`, and fails on a rename, a removal, a changed default or a new setting that is not pinned. A reviewed change regenerates both with `ELEMACY_WRITE_REGISTERED_SETTINGS=1 php tests/integration/run.php --filter RegisteredSettingsTest::testRegenerateFixtures`. The loop, popup, form and nav menu fixtures below stay, because they also pin select choices and row fields.
 - **Form Builder**: the built-in field type and submit action keys, the form source key `elementor`, the Form widget's control IDs and their defaults, and the field and action setting keys: § Form Builder.
 - **Popup trigger and rule identifiers and their parameter keys**, the **popup document setting names** (`DisplayKeys` and the close button style controls), the **position and animation option values**, and the browser storage key templates (`elemacy_{blog}_` and each popup's `elemacy_{blog}_popup_{id}`, declared in `Popups\Support\StorageKeys`): § Popup targeting and display settings. Pro's visit-counter storage keys (the site prefix followed by `pageviews`, `sessions` and `session_counted`) are pinned by `P/tests/php/run.php`, which also fails when a Pro trigger or rule differs from its Free placeholder in id or parameter keys.
 
@@ -35,19 +36,20 @@ The same holds for a module's `Module::is_default_active()`: `elemacy_active_mod
 | `elemacy_library` | `src/TemplateLibrary/LibraryPostType.php`; one shared CPT, publicly queryable, no core `wp/v2` controller; writes require `manage_options` |
 | `elemacy-library` | Library rewrite slug |
 | `_elemacy_template_type` | `src/TemplateLibrary/Constants/MetaKeys.php`; string type discriminator |
-| `_elemacy_conditions` | `src/Conditions/ConditionRepository.php`; array of `{id, type, operator, value}`; operator `include` or `exclude` |
+| `_elemacy_conditions` | `src/Conditions/ConditionRepository.php`; array of `{id, type, operator, value, params}`; operator `include` or `exclude`; `params` is an additive set kept through load and save even when no registered condition reads it, and a rule stored without it reads as an empty set |
 | `_elemacy_popup_triggers` | `src/Modules/Popups/Constants/MetaKeys.php`; array of `{id, type, params}` |
 | `_elemacy_popup_rules` | Same owner and shape as triggers, with rule-owned parameter values |
 | `_elemacy_popup_impressions` | Pro `Extensions/Popups/Services/AnalyticsService.php`; impression counter |
 | `_elemacy_popup_conversions` | Same Pro owner; conversion counter |
 | `elemacy_active_modules` | `src/Core/Constants/OptionKeys.php`; `slug => bool` map of explicit administrator choices only; an absent module follows its declared default, and a stored list of slugs (pre-release shape) reads as that active set |
-| `elemacy_db_version` | Same owner; currently a release-version string, despite its schema-oriented name |
+| `elemacy_db_version` | Same owner; the release version this site last ran, stored from the first request on (the name predates `elemacy_schema_version`) |
 | `elemacy_schema_version` | `src/Core/Constants/OptionKeys.php`; completed Free data migrations, advanced only by `Core\Migrator` |
 | `elemacy_library_index` | `src/TemplateLibrary/ResolverCache.php`; rebuildable published candidate index, **non-autoloaded in code**, stored as `{shape, index}`; any `shape` other than `ResolverCache::SHAPE` is a miss and is rebuilt |
 | `elemacy_widgets` | `src/Widgets/Services/WidgetSettings.php`; widget status map, built through `Utils::with_prefix('widgets')` |
 | `elemacy_pro_license` | Pro license SDK `Core/License/Sdk/Store.php` (`option_name()`, prefix from `License::SLUG`); the whole license record `{format, key, state, reason, site, verified_at, checked_at, info}`, defaults supplied on read; never include its key in fixtures/logs |
 | `elemacy_form_limit_*` | `src/Modules/FormBuilder/Services/SubmissionRateLimiter.php`; form submission rate-limit rows (options, non-autoloaded), `elemacy_form_limit_<HMAC of the client IP>` holding `<window end>:<count>` |
 | `elemacy_pro_schema_version` | Pro `Core/Migrator.php` (`option_key()`); completed Pro data migrations |
+| `elemacy_pro_popup_counting` | Pro `Extensions/Popups/Services/CountingRules.php` (`OPTION`); cached `'1'`/`'0'`: whether a published popup uses the Page Views or Sessions rule |
 | `elemacy_pro_track_limit_*`, `elemacy_pro_counter_lock_*` | Pro `Extensions/Popups/Services/TrackingRateLimiter.php`, `CounterLock.php`; temporary tracking rate-limit and counter-lease rows |
 | `elemacy_pro_license_update` | Pro license SDK `Store::update_name()`; update-check site transient |
 | `elemacy_pro_license_check` | Pro license SDK `Store::check_hook()`; daily verification cron hook |
@@ -74,6 +76,10 @@ Enabled Free module slugs: `theme-builder`, `loop-builder`, `form-builder`, `cus
 
 The catalog authorities are `src/Widgets/Config/widgets.php` and each module's `Config/widgets.php`. Every widget type is `elemacy-*` with hyphens only. A widget's name stays the same wherever its class lives, so moving a widget between owners changes no saved page.
 
+**Widget list entry.** Each entry of a catalog, and of the list `WIDGETS_REGISTER_FILTER` passes, is an array with `name` (the stored widget type), `title`, `icon` (an icon name the admin app knows), `description`, `class` (the widget class), and optionally `requires` (a plugin the widget needs; `acf` is the one value read) and `extends` (the fully qualified Elementor class the widget is built on). A widget whose `requires` plugin is inactive, or whose `extends` class does not exist, is neither registered with Elementor nor listed on the Widgets screen, and its class is never loaded. Source: `src/Widgets/WidgetRegistry.php`.
+
+ACF Gallery saves the name of its ACF field under its own `gallery_field` setting (default `gallery`), not under Elementor's `wp_gallery`, which it removes.
+
 Post Grid and Post Carousel cards keep these class names across releases, so sites can write custom CSS against them: `.elemacy-post-card` with the modifiers `--type-{post type}`, `--has-image` and `--linked`; `__media`; `__content`; `__zone--media-top`, `--media-bottom`, `--body` and `--footer`; `__part--{part key}`; `__group--meta`; `__title`; `__link`; `__overlay` (the click area of a linked whole card); `__term`; `__button`; `__separator`; and the list classes `.elemacy-post-grid--grid`, `--list` and `--masonry`. Each saved card row's `part` is one of `image`, `title`, `meta`, `excerpt`, `terms`, `author`, `button` and `custom_field`, and the saved `card_image_position` (per device) is one of `top`, `left`, `right` and `background`.
 
 The Nav Menu's saved setting names are the Elementor Pro Nav Menu's control IDs (`menu`, `layout`, `pointer`, `animation_line`, `dropdown`, `toggle` and the rest, checked against `tests/integration/fixtures/nav-menu-reference-controls.json`), so Paste Style works between the two widgets. Keep them. Everything the widget puts on the page is Elemacy's own and is not a public styling API: classes under `elemacy-nav-menu`, the custom properties `--elemacy-nav-menu-*`, and the script and style handle `elemacy-nav-menu`.
@@ -88,7 +94,9 @@ The Nav Menu's saved setting names are the Elementor Pro Nav Menu's control IDs 
 | Free `RelatedPostsDataSource` | `related_posts` |
 | Pro `AcfRepeaterDataSource` | `acf_repeater` |
 
-The ACF Repeater source's saved `source_type` values are `current_post`, `specific_post`, `options_page` and `parent_row` (a sub-repeater of the enclosing repeater row, named in `repeater_field`). A Loop Item template's `acf_repeater_preview_path` holds a chain of repeater field keys joined by `>`. Elemacy's ACF dynamic tags save `loop_level` (`0` current item, the default, to `3`).
+The ACF Repeater source's settings all start with its source key: `acf_repeater_field`, `acf_repeater_source`, `acf_repeater_post_id`, `acf_repeater_options_page`, `acf_repeater_number`, `acf_repeater_offset` (`P/src/Extensions/LoopBuilder/DataSources/AcfRepeater/AcfRepeaterSettings.php`). Its saved `acf_repeater_source` values are `current_post`, `specific_post`, `options_page` and `parent_row` (a sub-repeater of the enclosing repeater row, named in `acf_repeater_field`). A Loop Item template's `acf_repeater_preview_path` holds a chain of repeater field keys joined by `>`. Elemacy's ACF dynamic tags save `loop_level` (`0` current item, the default, to `3`).
+
+The carousel dots on Loop Carousel and Post Carousel are styled by their own settings, `section_dots_style`, `dots_size`, `dots_alignment`, `dots_offset`, `dots_color` and `dots_active_color` (`src/Modules/LoopBuilder/Widgets/Controls/SliderStyleSection.php`), so no setting name is shared with the pagination style section.
 
 The Posts, Manual Selection and Related Posts sources share one saved page size on every loop widget, `posts_per_page` (default 6; a whole number from 1 to 100, and an empty, zero, negative or non-numeric value means 6). The same registration contributes query controls and standalone preview. `template_id`, the Elementor element `id`, source query settings and `preview_data_source` are saved document values; public pagination requests never carry them. Loop Carousel has no AJAX pagination feature. A source that also implements `Loop\Contracts\PageUrlPaginatedSourceInterface` (Current Query) is paginated by the host page's own URLs instead of the endpoint, which refuses it.
 
@@ -162,7 +170,6 @@ Every built-in tag is registered under a name starting with `elemacy-`, because 
 
 | Library group | Stored library type | Elementor document type |
 | --- | --- | --- |
-| `block` | `section` | `wp-page` |
 | `block` | `loop` | `elemacy_loop` |
 | `theme` | `header` | `elemacy_header` |
 | `theme` | `footer` | `elemacy_footer` |
@@ -201,7 +208,7 @@ A trigger opens its popup automatically at most once per page view; click trigge
 
 The following `DisplayKeys` values are stored in Elementor page settings and consumed by `DocumentDisplay`. Their authority is `src/Modules/Popups/Support/DisplayKeys.php`; defaults are in `DisplayDefaults.php`:
 
-`elemacy_position`, `elemacy_sticky`, `elemacy_width`, `elemacy_z_index`, `elemacy_offset_x`, `elemacy_offset_y`, `elemacy_overlay_color`, `elemacy_overlay_opacity`, `elemacy_overlay_blur`, `elemacy_animation_in`, `elemacy_animation_out`, `elemacy_close_button`, `elemacy_auto_close`, `elemacy_close_on_overlay`, `elemacy_close_on_esc`, `elemacy_prevent_scroll`.
+`elemacy_position`, `elemacy_sticky`, `elemacy_width`, `elemacy_z_index`, `elemacy_offset_x`, `elemacy_offset_y`, `elemacy_screen_gap`, `elemacy_content_overflow`, `elemacy_overlay_color`, `elemacy_overlay_opacity`, `elemacy_overlay_blur`, `elemacy_animation_in`, `elemacy_animation_out`, `elemacy_close_button`, `elemacy_auto_close`, `elemacy_close_on_overlay`, `elemacy_close_on_esc`, `elemacy_prevent_scroll`.
 
 The animation values are `none`, `fade`, `slide-down` and `slide-up`, for both directions. Slide Down moves the popup downward and Slide Up upward, whether entering or leaving. The position values are `center`, `top`, `bottom`, `top-left`, `top-right`, `bottom-left`, `bottom-right` and `custom`.
 
@@ -217,7 +224,7 @@ Authors, themes and extensions use these on the page. They are permanent: from 1
 - **`window.elemacyPopups`** (the API): `open(id)`, `close(id)`, `closeAll()`, `destroy(id)`, `registerTrigger(type, handler)` and `registerRule(type, handler)`. Every function taking an id accepts a number or its string form. A trigger handler is `fn(id, params, api)`: `api.open()` opens the popup automatically (once per page view) and `api.onCleanup(fn)` registers what to release once the trigger can no longer fire. A rule handler is `fn(rule, config, store)` and returns `false` to block.
 - **`window.elemacyPopupsExtensions`**: an array to `push` a function onto, before or after the popup runtime loads; each is called once with `window.elemacyPopups`. This is how Pro registers, so it works under any script order. A popup's automatic and click triggers start only once every trigger and rule type it uses has a handler.
 - **Config**: `window.elemacyPopupsConfig` (`popups`, `storage_prefix`, `i18n`, and `debug` when `WP_DEBUG` is on, which makes the runtime name in the console a popup waiting for a missing handler). Pro adds `window.elemacyPopupsAnalyticsConfig` (`rest_url`) and `window.elemacyPopupsVisitCounts` (`pageViews`, `sessions`). Every global starts with `elemacy` in lower camel case, a global that only carries server data ends in `Config`, and no two differ only by letter case. The Elementor subtree helper is `window.elemacyElementorLifecycle`.
-- **Browser storage**: every key starts with the site prefix `elemacy_{blog}_` (`{blog}` is the site id, so sites of one network sharing a browser origin never share counts; Free passes it to the browser as `storage_prefix`). `localStorage[elemacy_{blog}_popup_{id}]` (`shown_count`, `last_shown_at`) and `sessionStorage[elemacy_{blog}_popup_{id}]` hold frequency; Pro's `elemacy_{blog}_pageviews`, `elemacy_{blog}_sessions` and `sessionStorage[elemacy_{blog}_session_counted]` hold visit counts. `StorageKeys` is `@api` for Pro.
+- **Browser storage**: every key starts with the site prefix `elemacy_{blog}_` (`{blog}` is the site id, so sites of one network sharing a browser origin never share counts; Free passes it to the browser as `storage_prefix`). `localStorage[elemacy_{blog}_popup_{id}]` (`shown_count`, `last_shown_at`) and `sessionStorage[elemacy_{blog}_popup_{id}]` hold frequency; Pro's `elemacy_{blog}_pageviews`, `elemacy_{blog}_sessions` and `sessionStorage[elemacy_{blog}_session_counted]` hold visit counts. Pro uses `StorageKeys`.
 - **Root markup**: `[data-elemacy-popup-id]` roots with the classes `elemacy-popup`, `elemacy-popup--{type}`, `is-open`, and the box and scroll elements `elemacy-popup__box`, `elemacy-popup__scroll`, plus `elemacy-popup__close`. A top bar that shows as soon as the page loads is printed already open (`data-elemacy-prerendered`); one printed late because the theme never calls `wp_body_open` carries `data-elemacy-relocate="top"`.
 
 Condition identifiers come from `src/Conditions/*/get_name()` and Pro's matching implementations: `general/entire_site`, `general/front_page`, `general/not_found`, `general/blog`, `singular/post_type`, `singular/by_author`, `singular/specific_post`, `singular/child_of`, `archive/post_type`, `archive/date`, `archive/author`, `search/all`, `search/post_type`, plus `singular/in_tax/{taxonomy}` and `archive/tax/{taxonomy}` for registered taxonomies. `tests/architecture/persisted-identifiers.php` guards each one. Each display check has exactly one identifier: every archive is `archive/post_type` with no value, every search results page is `search/all`, and `singular/specific_post` always names a post (`BaseCondition::requires_value()`). Preserve the full path when a predicate moves or is unavailable; do not replace an unknown condition with an empty list.
@@ -230,7 +237,7 @@ The forms engine lives in the Form Builder module, `src/Modules/FormBuilder/` (`
 
 - **Field type keys** (the `type` of each `form_fields` row), in the editor's order from `src/Modules/FormBuilder/Config/field_types.php`: `text`, `email`, `textarea`, `url`, `tel`, `number`, `date`, `time`, `select`, `radio`, `checkbox`, `acceptance`, `hidden`, `html`.
 - **Submit action keys** (`submit_actions`), from `src/Modules/FormBuilder/Config/actions.php`: `email`.
-- **Row keys** every field has: Elementor's `_id`, `type`, `label`, `custom_id` (shown as "ID") and `width`. Shared field settings with a fixed kind (`Settings\Setting::STANDARD`): `placeholder`, `required`, `options` (one option per line, `Label` or `Label|value`), `field_value`. Type settings: `field_min`, `field_max`, `field_step` (Number), `min_date`, `max_date` (Date, `YYYY-MM-DD`), `acceptance_text`, `checked_by_default` (Acceptance), `field_html` (HTML). An enabled switcher saves `yes`.
+- **Row keys** every field has: Elementor's `_id`, `type`, `label`, `custom_id` (shown as "ID") and `width` (the Column Width, a responsive control: `width`, `width_tablet`, `width_mobile`, and one more per custom Elementor breakpoint). Shared field settings with a fixed kind (`Settings\Setting::STANDARD`): `placeholder`, `required`, `options` (one option per line, `Label` or `Label|value`), `field_value`. Type settings: `field_min`, `field_max`, `field_step` (Number), `min_date`, `max_date` (Date, `YYYY-MM-DD`), `acceptance_text`, `checked_by_default` (Acceptance), `field_html` (HTML). An enabled switcher saves `yes`.
 - **Email action settings**: `email_to`, `email_subject`, `email_content`, `email_from_name`, `email_from`, `email_reply_to`. Every setting of an action starts with its key and `_`, and its editor section is `section_{key}`.
 - **Widget controls**: `form_fields`, `labels_display`, `button_text`, `button_align`, `button_width`, `submit_actions`, and the style controls listed in the identifier check. `submit_actions` and the row `type` declare `save_default`, so a saved form never follows a later default; every other default is frozen by the defaults snapshot in the identifier check. A new widget starts with the fields `name`, `email` and `message`.
 
@@ -258,7 +265,7 @@ Rendered markup holds nothing that expires or differs per visitor: no nonce, no 
 
 ### PHP extension points
 
-Register field types, actions and form sources on the three `FORM_*_REGISTER_ACTION` hooks (§ Public hook inventory); each receives its registrar interface (§ PHP extension contract), and a key that is already registered is refused with a `_doing_it_wrong` notice. The `@api` interfaces are `Modules\FormBuilder\Contracts\FieldTypeInterface`, `FormActionInterface` and `FormSourceInterface`. Extend `Modules\FormBuilder\Fields\AbstractFieldType` or `AbstractChoiceFieldType` rather than implementing the field interface directly, so later optional methods arrive with defaults. Settings are described with `Modules\FormBuilder\Settings\Setting` (kinds `text`, `textarea`, `number`, `switcher`, `select`), which the widget turns into Elementor controls. An action receives a `Submission` (the `FormDefinition`, values by field ID, and `SubmissionMeta`: page URL, verified user ID or 0, time) and returns an `ActionResult`. It never reads the request and never uses `get_current_user_id()`.
+Register field types, actions and form sources on the three `FORM_*_REGISTER_ACTION` hooks (§ Public hook inventory); each receives its registrar interface (§ PHP extension contract), and a key that is already registered is refused with a `_doing_it_wrong` notice. The interfaces are `Modules\FormBuilder\Contracts\FieldTypeInterface`, `FormActionInterface` and `FormSourceInterface`. Extend `Modules\FormBuilder\Fields\AbstractFieldType` or `AbstractChoiceFieldType` rather than implementing the field interface directly, so later optional methods arrive with defaults. Settings are described with `Modules\FormBuilder\Settings\Setting` (kinds `text`, `textarea`, `number`, `switcher`, `select`), which the widget turns into Elementor controls. An action receives a `Submission` (the `FormDefinition`, values by field ID, and `SubmissionMeta`: page URL, verified user ID or 0, time) and returns an `ActionResult`. It never reads the request and never uses `get_current_user_id()`.
 
 ### Browser runtime
 
@@ -268,7 +275,7 @@ Register field types, actions and form sources on the three `FORM_*_REGISTER_ACT
 
 ## HTTP endpoints
 
-Every route below, Free's and Pro's, lives under the versioned `elemacy/v1` REST namespace (`Route::set_namespace()` in `Core/Elemacy.php`); no route is registered under an unversioned `elemacy` namespace, and `tests/architecture/check.php` rejects an unversioned namespace, `rest_url('elemacy/...')` or route literal. The normal pretty-permalink base is `/wp-json/elemacy/v1`; clients must use WordPress's generated REST URL so plain permalinks and subdirectory installs work: the admin apps build every request from `api_base` (`rest_url('elemacy/v1/')`), and Pro's tracking URL is `rest_url('elemacy/v1/popups')`. An incompatible change ships as a new namespace such as `elemacy/v2`, alongside `elemacy/v1`. Braced parameters represent the existing registered parameter pattern, not a new URL version.
+Only one route below is a public contract: Pro's `POST /popups/{id}/track`, which cached pages call. Every other route serves Elemacy's own admin apps (Free's and Pro's); those routes, their parameters and their responses are internal and may change in any release together with the app that calls them, and an add-on never calls them. Every route, Free's and Pro's, lives under the versioned `elemacy/v1` REST namespace (`Route::set_namespace()` in `Core/Elemacy.php`); no route is registered under an unversioned `elemacy` namespace, and `tests/architecture/check.php` rejects an unversioned namespace, `rest_url('elemacy/...')` or route literal. The normal pretty-permalink base is `/wp-json/elemacy/v1`; clients must use WordPress's generated REST URL so plain permalinks and subdirectory installs work: the admin apps build every request from `api_base` (`rest_url('elemacy/v1/')`), and Pro's tracking URL is `rest_url('elemacy/v1/popups')`. An incompatible change ships as a new namespace such as `elemacy/v2`, alongside `elemacy/v1`. Braced parameters represent the existing registered parameter pattern, not a new URL version.
 
 | Source config | Methods and relative paths | Access policy |
 | --- | --- | --- |
@@ -278,7 +285,7 @@ Every route below, Free's and Pro's, lives under the versioned `elemacy/v1` REST
 | Same | `GET /widgets`; `PUT /widgets/{name}/toggle` | Admin middleware |
 | `F/src/Modules/ThemeBuilder/Config/api.php` | `GET /theme-builder/template-types`; `GET, POST /theme-builder/templates`; `GET, PUT, DELETE /theme-builder/templates/{id}`; `POST /theme-builder/templates/{id}/duplicate` | Admin middleware |
 | `F/src/Modules/Popups/Config/api.php` | `GET /popups/types`; `GET /popups/triggers`; `GET /popups/rules`; `GET, POST /popups`; `GET, PUT, DELETE /popups/{id}`; `POST /popups/{id}/duplicate` | Admin middleware |
-| `P/src/Core/License/Config/api.php` | `GET /license`; `POST /license/activate`; `POST /license/deactivate` | Auth and admin middleware |
+| `P/src/Core/License/Config/api.php` | `GET /license`; `POST /license/activate`; `POST /license/verify`; `POST /license/reactivate`; `POST /license/deactivate` | Auth and admin middleware |
 | `P/src/Extensions/Popups/Config/api.php` | `GET /popups/{id}/analytics` | Admin middleware |
 | Same | `POST /popups/{id}/track` | Public tracking middleware: no nonce (a nonce in a cached page expires while the page is still served), the request is size-bound and rate-limited per client address, and only a deliverable popup can be counted. `tests/integration/route-authorization.php` pins this as the only public route. |
 
@@ -289,27 +296,13 @@ Frontend `admin-ajax.php` actions:
 | `elemacy_loop_builder_pagination` | `Modules/LoopBuilder/Config/ajax.php` (while Loop Builder is active) | none required; the signed loop context authorizes the request (§ Loop pagination) |
 | `elemacy_form_submit` | `Modules\FormBuilder\Services\FormsBootstrap` (while Form Builder is active) | none required; `elemacy_form_submit` only proves a logged-in visitor's identity (§ Form Builder) |
 
-Both actions serve guests and authenticated users, and each handler applies its own application policy. The loop action takes no public nonce, because a cached page keeps paginating however old it is; the signed context has no expiry and is invalidated only when the widget definition changes. The browser answers any failed request by loading the activated page link. The successful loop response keys are `items` and `pagination`; the loop request is the signed envelope described in `docs/ARCHITECTURE.md`. The form endpoint deliberately takes no public nonce, so a cached page keeps submitting however old it is.
+Both actions serve guests and authenticated users, and each handler applies its own application policy. The loop action takes no public nonce, because a cached page keeps paginating however old it is; the signed context has no expiry and is invalidated only when the widget definition changes. The browser answers any failed request by loading the activated page link. The successful loop response keys are `items` and `pagination`; the loop request is the signed envelope described in `docs/features/loop-builder.md`. The form endpoint deliberately takes no public nonce, so a cached page keeps submitting however old it is.
 
 ## PHP extension contract
 
-What Pro and third-party add-ons may build on. Every class, interface and trait in Free's `src/` carries exactly one tier in its docblock: **`@api`** (stable: changed only through the evolution policy below) or **`@internal`** (may change in any release, including a patch). An add-on uses `@api` symbols only. `tests/architecture/check.php` (rule 8) fails when a symbol has no tier or two, when an interface breaks the naming convention, when an `@api` interface's signature names an `@internal` class, and when Pro's source references an `@internal` Free symbol.
+What Pro and third-party add-ons may build on: the hooks in § Public hook inventory, the registration and service contracts below, and the admin and browser entry points. These, and any other Free class, method or function that a released Pro uses, follow the deprecation policy. Everything else may change in any release.
 
-### Stable surface
-
-Everything not listed here is `@internal`. Paths are relative to `Elemacy\`.
-
-- **Core:** `Core\Admin\DTO\SubMenuDTO`, `Core\Constants\PostStatus`, `Core\Contracts\AdminMenuRegistrarInterface`, `Core\Contracts\ContainerInterface`, `Core\Contracts\ModuleRegistrarInterface`, `Core\Contracts\ModuleStatusInterface`, `Core\Contracts\ProviderRegistrarInterface`, `Core\Contracts\ServiceProviderInterface`, `Core\Hooks`, `Core\Migrator`, `Core\Module`
-- **Conditions:** `Conditions\BaseCondition`, `Conditions\Contracts\ConditionInterface`, `Conditions\Contracts\ConditionRegistrarInterface`, `Conditions\DTO\ConditionRuleDTO`, `Conditions\Specificity`, `Conditions\Support\Taxonomies`
-- **Loop:** `Loop\Access\PublicLoopLimits`, `Loop\Address\AddressStep`, `Loop\Contracts\AddressStepResolverInterface`, `Loop\Contracts\AddressStepResolverRegistrarInterface`, `Loop\Contracts\AddressableItemInterface`, `Loop\Contracts\ContextualLoopSourceInterface`, `Loop\Contracts\LoopDataSourceInterface`, `Loop\Contracts\LoopDataSourceRegistrarInterface`, `Loop\Contracts\LoopItemInterface`, `Loop\Contracts\NativePostItemInterface`, `Loop\Contracts\NativeTermItemInterface`, `Loop\Contracts\NativeUserItemInterface`, `Loop\Contracts\NestedItemInterface`, `Loop\Contracts\PageUrlPaginatedSourceInterface`, `Loop\Contracts\PlacementResolverInterface`, `Loop\Contracts\PlacementResolverRegistrarInterface`, `Loop\Contracts\PublicLoopSourcePolicyInterface`, `Loop\DTO\LoopResultDTO`, `Loop\LoopContext`, `Loop\LoopQuery`, `Loop\Placement\HostFacts`, `Loop\Support\LoopItemIdentity`, `Loop\Support\LoopLimits`
-- **Integrations:** `Integrations\Acf\AcfRepeaterResolver`, `Integrations\Acf\Contracts\AcfRowCursorInterface`, `Integrations\Acf\Contracts\FieldReaderInterface`
-- **Modules\Popups:** `Modules\Popups\Contracts\PopupEligibilityInterface`, `Modules\Popups\Contracts\PopupRepositoryInterface`, `Modules\Popups\Contracts\RuleInterface`, `Modules\Popups\Contracts\RuleRegistrarInterface`, `Modules\Popups\Contracts\TriggerInterface`, `Modules\Popups\Contracts\TriggerRegistrarInterface`, `Modules\Popups\DTO\PopupDTO`, `Modules\Popups\DTO\RuleDTO`, `Modules\Popups\DTO\TriggerDTO`, `Modules\Popups\Rules\BaseRule`, `Modules\Popups\Support\PopupChoices`, `Modules\Popups\Support\StorageKeys`, `Modules\Popups\Triggers\BaseTrigger`
-- **Modules\ThemeBuilder:** `Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility`, `Modules\ThemeBuilder\Contracts\ThemeChromeInterface`, `Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface`, `Modules\ThemeBuilder\Contracts\ThemeCompatibilityRegistrarInterface`, `Modules\ThemeBuilder\Contracts\ThemeLocationRegistrarInterface`
-- **TemplateLibrary:** `TemplateLibrary\Contracts\LibraryTypeRegistrarInterface`, `TemplateLibrary\LibraryPostType`, `TemplateLibrary\TypeDefinition`
-- **Elementor:** `Elementor\Contracts\PreviewContextProviderInterface`, `Elementor\Contracts\QueryResolverInterface`, `Elementor\Contracts\QueryResolverRegistrarInterface`, `Elementor\Contracts\TemplateAssetsRegistrarInterface`, `Elementor\Documents\PreviewablePageBase`, `Widgets\BaseWidget`
-- **Forms:** `Modules\FormBuilder\Contracts\FieldTypeInterface`, `Modules\FormBuilder\Contracts\FieldTypeRegistrarInterface`, `Modules\FormBuilder\Contracts\FormActionInterface`, `Modules\FormBuilder\Contracts\FormActionRegistrarInterface`, `Modules\FormBuilder\Contracts\FormSourceInterface`, `Modules\FormBuilder\Contracts\FormSourceRegistrarInterface`, `Modules\FormBuilder\Definition\Field`, `Modules\FormBuilder\Definition\FormDefinition`, `Modules\FormBuilder\Fields\AbstractChoiceFieldType`, `Modules\FormBuilder\Fields\AbstractFieldType`, `Modules\FormBuilder\Rendering\RenderContext`, `Modules\FormBuilder\Settings\Setting`, `Modules\FormBuilder\Submission\ActionResult`, `Modules\FormBuilder\Submission\FieldResult`, `Modules\FormBuilder\Submission\Submission`, `Modules\FormBuilder\Submission\SubmissionMeta`
-- **Support:** `Support\ConfigList`, `Support\PostTypes`
-- **Http:** the whole `Http` layer: `Route`, `Request`, `SiteRequest`, `Response`, `Resource`, `Sanitizer`, the middleware, exceptions, DTOs, `Validation\Validator` and every rule under `Validation\Rules`. Rules nothing calls yet are kept for add-ons on purpose, and are just as stable.
+`tests/architecture/check.php` (rule 8) fails when an interface breaks the naming convention, and when Pro's source names a Free class, interface or trait that Free does not declare. It reads only the Pro checkout beside Free, so before changing anything older Pro releases may use, search them too (§ Deprecation policy).
 
 ### Reaching Free's services
 
@@ -338,17 +331,67 @@ An add-on never constructs a Free service, never calls `Core\Container::instance
 
 2. **Its provider resolves a contract from the container.** A provider added on `REGISTER_PROVIDERS_ACTION` receives a `Core\Contracts\ContainerInterface` in `register()`; keep it and resolve published contracts from it, or type a container-built class's constructor with them. Every registrar above resolves this way too (the three `FORM_*` registrars only while Form Builder is active, the Popups and Theme Builder ones only while their module is), plus `ModuleStatusInterface` and `AdminMenuRegistrarInterface` (Core), `AcfRowCursorInterface` (a new cursor on every resolve), `PopupRepositoryInterface` and `PopupEligibilityInterface` (while Popups is active), and `ThemeChromeInterface` (while Theme Builder is active; theme adapters also receive it in `register()`). Resolving a contract nobody bound fails with a diagnostic naming it, never with an empty copy.
 
+### Data migrations
+
+An add-on can extend `Core\Migrator` to keep its own schema stream, as Pro does (`P/src/Core/Migrator.php`). Its extension points are exactly two protected methods: `migrations()` (the map of schema version to callback) and `option_key()` (the option the add-on's own marker is stored in, autoloaded). An add-on calls `schedule($migrator->is_fresh_install())` from its bootstrap (fresh means its own marker was never stored) and may read `latest_version()`. Everything else in the class (the lock, the lease, how the stored marker is read, `run()` and `sync()` themselves) is internal and is never overridden.
+
+Every step is safe to run again, including after a half-finished attempt. A step returns `false` while it has work left, and is called again on a later request; long work is split that way so no call comes near `Migrator::LOCK_TTL`, after which a second request may run the same step alongside the first. A step that fails throws: the error is logged, the marker stays where it was and the step is retried after the lock expires.
+
 ### Naming
 
-Every interface lives in its area's `Contracts/` folder and its name ends in `Interface`. A service contract describes one role, holds only the methods add-ons call, and names only scalars, arrays and `@api` types in its signatures. There are no alias paths: the 1.0 names are the only names.
+Every interface lives in its area's `Contracts/` folder and its name ends in `Interface`. A service contract describes one role, holds only the methods add-ons call, and names only scalars, arrays, data objects and other contracts in its signatures. There are no alias paths: the 1.0 names are the only names.
 
-### Evolution policy
+### Deprecation policy
 
-A released `@api` interface is never edited. A changed contract ships as a new interface (`PopupRepositoryV2Interface`, say) while the old one stays bound, through an adapter over the new implementation if needed, for at least two later major versions, with its deprecation noted here. An `@api` class or method is removed only after the same window. An add-on detects a newer contract with `interface_exists()` and turns off only the feature that needs it when it is missing. Pro also declares the oldest Free it runs on (`ELEMACY_PRO_REQUIRES_FREE` in `P/elemacy-pro.php`).
+After a release, a documented hook, a registration or service contract, or anything a released Pro uses is never removed, renamed or incompatibly changed in place. To retire one:
+
+1. Add the replacement next to it.
+2. Mark the old one `@deprecated X.Y.Z Use Y instead.` and report its use with WordPress's own function: `_deprecated_function()`, `_deprecated_argument()`, `apply_filters_deprecated()` or `do_action_deprecated()`. The old form keeps working, usually by calling the new one.
+3. Keep it for at least 12 months after the deprecating release, then remove it.
+
+A removal never causes a fatal error on a site running an older Pro. Users with an expired licence keep their old Pro while Free keeps updating, so if a released Pro still calls the item, either keep it or, in the same release, stop loading that Pro version and tell the administrator.
+
+No method is ever added to an interface an add-on implements: existing implementations would fatal. A changed contract ships as a new interface (`PopupRepositoryV2Interface`, say) while the old one stays bound and is deprecated as above.
+
+A Pro feature that needs something newer in Free checks `ELEMACY_VERSION`, not `class_exists()`, because the class may already exist with a different shape, and turns off only that feature. Pro also declares the oldest Free it runs on (`ELEMACY_PRO_REQUIRES_FREE` in `P/elemacy-pro.php`).
+
+**Before changing a class or method,** search every released Pro, once per class name and once per method name (every Pro release is tagged):
+
+```bash
+# in elemacy-pro
+git grep -n "NameToChange" $(git tag) -- src elemacy-pro.php
+```
+
+### Docblocks
+
+Every class, interface, trait, function, method, property, constant and hook in shipped PHP, private ones included, has a docblock (`tests/architecture/check.php` rule 12):
+
+```php
+/**
+ * Returns the popups that match this request.
+ *
+ * @since 1.0.0
+ * @deprecated 1.4.0 Use resolve_matching() instead.
+ *
+ * @return PopupDTO[]
+ */
+```
+
+- `@since` is the version that added it. A later change of signature or behaviour adds another `@since` line that says what changed.
+- `@deprecated` is added only when the item is retired.
+- `@param`, `@return` and `@var` are written where they say more than the declared types; every property has `@var`.
+- A hook is documented where it is fired. A second place that fires it says `/** This filter is documented in <file> */` (or `action`).
 
 ### Admin and browser entry points
 
-Free owns the admin mount `#elemacy_root` and the `window.ElemacyShared` bridge (contract version `AdminScripts::CONTRACT_VERSION`, the `elemacy:admin-ready` event). Popup bootstrap globals are `window.elemacyPopupsConfig` and Pro's `window.elemacyPopupsAnalyticsConfig`. Version these surfaces deliberately; never rename them for tidiness.
+Free owns the admin mount `#elemacy_root` and the `window.ElemacyShared` bridge (contract version `AdminScripts::CONTRACT_VERSION`, the `elemacy:admin-ready` event). The bridge's `React` and `ReactDOM` are WordPress's own copies: `elemacy-admin-app` depends on the core `react`, `react-dom` and `react-jsx-runtime` handles and its build inlines no React, so the page has a single React instance, at whatever version WordPress ships (18.3 on WordPress 6.8 to 7.1). Admin code, Free's or an add-on's, must run on React 18.3 and later: no React-19-only APIs, and `forwardRef` rather than a `ref` prop on function components. Popup bootstrap globals are `window.elemacyPopupsConfig` and Pro's `window.elemacyPopupsAnalyticsConfig`. Version these surfaces deliberately; never rename them for tidiness.
+
+Pro also depends on these names, which are as permanent as the bridge:
+
+- **Script handles**: `elemacy-admin-app` (the admin app script and style, `Core/Admin/AdminScripts.php`; Pro's admin script depends on it) and `elemacy-popups-engine` (the popup runtime, `Modules/Popups/Services/PopupFrontendAssets.php`; Pro's popup scripts depend on it and print only when it is enqueued).
+- **Admin page**: the top-level menu slug `elemacy` (`admin.php?page=elemacy`, `Core/Admin/CoreAdminMenu.php`). Pro adds its `license` submenu under it through `AdminMenuRegistrarInterface`, registers the app route `/license` with `ElemacyShared.routes`, and links its notice to `admin.php?page=elemacy#/license`.
+- **Admin slots** (`src-react/src/lib/slots.ts`): `dashboard-pro-section` (no props; Free shows its upsell there until a fill registers) and `popup-card-footer` (props `{popupId}`).
+- **Provider collection**: Free's `Elemacy::init()` runs on `plugins_loaded` at the default priority 10 and fires `REGISTER_PROVIDERS_ACTION` from there. An add-on subscribes before that, from its main file or on `plugins_loaded` at a priority below 10; Pro uses 5.
 
 ### Admin contract version
 
@@ -366,7 +409,7 @@ Pro states what it needs in `elemacy-pro/assets/admin/contract-requirements.json
 
 To add a shared component: export it from `src-react/contract/src/index.ts`; raise `CONTRACT_VERSION` and `contract/package.json` by one minor, together; run `npm run build:contract` and pack the result into Pro's `src-react/contracts/` (see its README); in Pro, install the new tarball, and raise `contract-requirements.json` to the new minor and list the component. Pro's build refuses a component that is not listed, and a minimum above the installed declaration.
 
-Pro's license policy (`P/CONTRIBUTING.md`, `Core/License/LicenseManager.php`) is a contract: the license entitles a site to updates and support only, every Pro capability registers whenever Pro is active, and revalidation transport failures keep the cached state (see `P/DEVELOPER.md`).
+Pro's license policy (`P/CONTRIBUTING.md`, `P/src/Core/License/License.php`) is a contract: the license entitles a site to updates and support only, every Pro capability registers whenever Pro is active, and revalidation transport failures keep the cached state (see `P/DEVELOPER.md`).
 
 ## Public hook inventory
 
@@ -375,16 +418,16 @@ Every `Core\Hooks` constant. New hooks are added there; a consumer never uses a 
 | Constant | Hook value |
 | --- | --- |
 | `LOADED_ACTION` | `elemacy/action/loaded` |
-| `REGISTER_MODULES_ACTION` | `elemacy/action/register_modules` |
-| `REGISTER_PROVIDERS_ACTION` | `elemacy/action/register_providers` |
+| `REGISTER_MODULES_ACTION` | `elemacy/action/modules/register` |
+| `REGISTER_PROVIDERS_ACTION` | `elemacy/action/providers/register` |
 | `VERSION_UPDATED_ACTION` | `elemacy/action/version_updated` |
+| `CLIENT_IP_FILTER` | `elemacy/filter/client_ip` |
 | `LIBRARY_DUPLICATE_EXCLUDED_META_FILTER` | `elemacy/filter/library/duplicate_excluded_meta` |
 | `LIBRARY_CHANGED_ACTION` | `elemacy/action/library/changed` |
 | `LIBRARY_TYPES_REGISTER_ACTION` | `elemacy/action/library/types/register` |
 | `TEMPLATE_ASSETS_COLLECT_ACTION` | `elemacy/action/template_assets/collect` |
 | `ADMIN_SCRIPT_DATA_FILTER` | `elemacy/filter/admin_script_data` |
 | `ENQUEUE_ADMIN_SCRIPTS_ACTION` | `elemacy/action/enqueue_admin_scripts` |
-| `FRONTEND_SCRIPT_DATA_FILTER` | `elemacy/filter/frontend_script_data` |
 | `WIDGETS_REGISTER_FILTER` | `elemacy/filter/widgets/register` |
 | `THEME_BUILDER_SUPPRESS_NATIVE_CHROME_FILTER` | `elemacy/filter/theme_builder/suppress_native_chrome` |
 | `THEME_BUILDER_LOCATIONS_REGISTER_ACTION` | `elemacy/action/theme_builder/locations/register` |
@@ -396,13 +439,12 @@ Every `Core\Hooks` constant. New hooks are added there; a consumer never uses a 
 | `LOOP_POSTS_QUERY_ARGS_FILTER` | `elemacy/filter/loop/posts_query_args` |
 | `QUERY_RESOLVERS_REGISTER_ACTION` | `elemacy/action/query_control/resolvers/register` |
 | `PREVIEW_QUERY_ARGS_FILTER` | `elemacy/filter/preview/query_args` |
-| `CONDITIONS_EXCLUDED_POST_TYPES_FILTER` | `elemacy/filter/conditions/excluded_post_types` |
+| `EXCLUDED_POST_TYPES_FILTER` | `elemacy/filter/excluded_post_types` |
 | `CONDITIONS_EXCLUDED_TAXONOMIES_FILTER` | `elemacy/filter/conditions/excluded_taxonomies` |
 | `CONDITIONS_REGISTER_ACTION` | `elemacy/action/conditions/register` |
 | `POPUP_DISPLAY_SETTINGS_FILTER` | `elemacy/filter/popups/display_settings` |
 | `POPUP_FRONTEND_CONFIG_FILTER` | `elemacy/filter/popups/frontend_config` |
 | `POPUP_MATCHED_FILTER` | `elemacy/filter/popups/matched` |
-| `POPUP_DUPLICATE_EXCLUDED_META_FILTER` | `elemacy/filter/popups/duplicate_excluded_meta` |
 | `POPUP_TRIGGERS_REGISTER_ACTION` | `elemacy/action/popups/triggers/register` |
 | `POPUP_RULES_REGISTER_ACTION` | `elemacy/action/popups/rules/register` |
 | `FORM_FIELD_TYPES_REGISTER_ACTION` | `elemacy/action/forms/field_types/register` |
@@ -412,16 +454,19 @@ Every `Core\Hooks` constant. New hooks are added there; a consumer never uses a 
 | `FORM_ACTION_RUN_ACTION` | `elemacy/action/forms/action_run` |
 | `FORM_SUBMITTED_ACTION` | `elemacy/action/forms/submitted` |
 | `FORM_RATE_LIMIT_FILTER` | `elemacy/filter/forms/rate_limit` |
-| `FORM_CLIENT_IP_FILTER` | `elemacy/filter/forms/client_ip` |
 | `DYNAMIC_TAGS_REGISTER_ACTION` | `elemacy/action/dynamic_tags/register` |
 
-Pro's own hook: `ElemacyPro\Extensions\Popups\Services\TrackingRateLimiter::CLIENT_IP_FILTER` (`P/src/Extensions/Popups/Services/TrackingRateLimiter.php`), `elemacy/filter/popups/track_client_ip`. It receives the connecting address (`REMOTE_ADDR`) and returns the real client address, for a site behind a reverse proxy or CDN that does not rewrite it. Forwarding headers are never trusted unless the site returns them here. An IPv6 client is counted by its /64 network.
+`CLIENT_IP_FILTER` is the one client address every rate limit counts against: the form submission limit and Pro's tracking limit. It receives the connecting address (`REMOTE_ADDR`) and returns the real client address, for a site behind a reverse proxy or CDN that does not rewrite it. Forwarding headers are never trusted unless the site returns them here. Every limit counts an IPv6 client by its /64 network (`Http\ClientAddress`).
+
+Pro's license SDK fires `elemacy-pro/license/status_changed` (new state, old state, status), `elemacy-pro/license/activated` (status) and `elemacy-pro/license/deactivated` (result) (`P/src/Core/License/Sdk/Events.php`).
+
+The front-end `window.elemacy` object, its `elemacy/filter/frontend_script_data` filter and the shared AJAX nonce were removed before 1.0: the loop scripts read `window.elemacyLoopConfig` (`{ajaxUrl}`), printed with the loop script, and no public AJAX action takes a nonce.
 
 The pre-1.0 `elemacy/filter/theme_builder/template_types` filter is retired: it only changed the type picker, and a type added through it could not be saved. Register a `TypeDefinition` instead.
 
 ### Opting a theme out of native chrome replacement
 
-A configured Header or Footer template replaces the active theme's own header or footer, whichever adapter serves the theme: the generic one (which loads the theme's `header.php`/`footer.php` and discards the output), a theme-specific one, or the block-theme one (see `docs/ARCHITECTURE.md` § Native chrome replacement). `THEME_BUILDER_SUPPRESS_NATIVE_CHROME_FILTER` is the escape hatch for all of them. It is applied at most once per side per request, with `true` and the side (`'header'` or `'footer'`), and not at all for a side that has no template. Returning `false` leaves that side to the theme: the theme's own chrome renders and the Elemacy template for that side does not. The other side is unaffected. An add-on adapter gets the same behaviour by asking the `ThemeChromeInterface` its `register()` receives, `replaces_native_chrome($side)`, instead of reading the template id.
+A configured Header or Footer template replaces the active theme's own header or footer, whichever adapter serves the theme: the generic one (which loads the theme's `header.php`/`footer.php` and discards the output), a theme-specific one, or the block-theme one (see `docs/features/theme-builder.md`). `THEME_BUILDER_SUPPRESS_NATIVE_CHROME_FILTER` is the escape hatch for all of them. It is applied at most once per side per request, with `true` and the side (`'header'` or `'footer'`), and not at all for a side that has no template. Returning `false` leaves that side to the theme: the theme's own chrome renders and the Elemacy template for that side does not. The other side is unaffected. An add-on adapter gets the same behaviour by asking the `ThemeChromeInterface` its `register()` receives, `replaces_native_chrome($side)`, instead of reading the template id.
 
 ```php
 add_filter('elemacy/filter/theme_builder/suppress_native_chrome', function (bool $suppress, string $side): bool {

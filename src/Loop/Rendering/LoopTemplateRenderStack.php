@@ -10,24 +10,46 @@ defined('ABSPATH') || exit;
  * template actually being rendered right now, not an arbitrary published loop
  * template ID.
  *
- * @internal
+ * @since 1.0.0
  */
 final class LoopTemplateRenderStack
 {
-    /** @var int[] */
+    /**
+     * IDs of the loop templates rendering now, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @var int[]
+     */
     private static array $stack = [];
 
+    /**
+     * Adds a template to the render chain.
+     *
+     * @since 1.0.0
+     */
     public static function push(int $template_id): void
     {
         self::$stack[] = $template_id;
     }
 
+    /**
+     * Removes the innermost template from the render chain.
+     *
+     * @since 1.0.0
+     */
     public static function pop(): void
     {
         array_pop(self::$stack);
     }
 
-    /** @return int[] Outermost first; the last entry is the template rendering right now. */
+    /**
+     * Returns the IDs of the templates rendering now, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @return int[] Outermost first; the last entry is the template rendering right now.
+     */
     public static function stack(): array
     {
         return self::$stack;

@@ -14,17 +14,29 @@ use Elemacy\TemplateLibrary\TypeRegistry;
  * names another popup. Free's placeholder and Pro's implementation of the same
  * trigger both build their option list here, so the two can never differ.
  *
- * @api
+ * @since 1.0.0
  */
 final class PopupChoices
 {
-    /** The option value that means "no popup chosen". */
+    /**
+     * The option value that means "no popup chosen".
+     *
+     * @since 1.0.0
+     */
     public const NONE = '0';
 
-    /** More than this many popups are not offered; the list is for a settings form. */
+    /**
+     * More than this many popups are not offered; the list is for a settings form.
+     *
+     * @since 1.0.0
+     */
     private const LIMIT = 200;
 
     /**
+     * Returns select options for up to 200 popups, after a none choice.
+     *
+     * @since 1.0.0
+     *
      * @param string $none_label The label of the "no popup chosen" option.
      * @return array<int, array{value: string, label: string}>
      */

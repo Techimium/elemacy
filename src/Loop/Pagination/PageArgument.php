@@ -14,13 +14,22 @@ defined('ABSPATH') || exit;
  * or more paginated loop widgets, so the widgets move independently. Page one
  * is the clean URL: its link removes the argument.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PageArgument
 {
+    /**
+     * Prefix of the URL argument a loop widget paginates through.
+     *
+     * @since 1.0.0
+     */
     public const PREFIX = 'elemacy-page-';
 
-    /** The argument name of the widget with this element id. */
+    /**
+     * The argument name of the widget with this element id.
+     *
+     * @since 1.0.0
+     */
     public static function name(string $widget_id): string
     {
         return self::PREFIX . preg_replace('/[^A-Za-z0-9_-]/', '', $widget_id);
@@ -29,6 +38,8 @@ final class PageArgument
     /**
      * The page a request asked of a widget: its own argument only, at least
      * one, and one for anything that is not a plain positive whole number.
+     *
+     * @since 1.0.0
      *
      * @param string     $widget_id
      * @param array|null $query     The request's query arguments; `$_GET` when omitted.
@@ -53,6 +64,8 @@ final class PageArgument
      * argument set to the page, or removed for page one. Every other query
      * argument, including other widgets' page arguments, and the fragment are
      * kept as they were.
+     *
+     * @since 1.0.0
      */
     public static function url(string $url, string $widget_id, int $page): string
     {
@@ -86,7 +99,11 @@ final class PageArgument
         return $url . ($pairs ? '?' . implode('&', $pairs) : '') . $fragment;
     }
 
-    /** The URL of the request being served, with scheme and host. */
+    /**
+     * The URL of the request being served, with scheme and host.
+     *
+     * @since 1.0.0
+     */
     public static function current_url(): string
     {
         $parts = wp_parse_url(home_url('/'));

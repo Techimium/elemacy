@@ -14,18 +14,50 @@ use Elemacy\Http\DTO\QueryResultDTO;
  * `autocomplete.object` picks a resolver from the registry, and that resolver
  * does the work, so supporting a new kind of thing never touches this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class QueryService
 {
+    /**
+     * Object type for searching posts.
+     *
+     * @since 1.0.0
+     */
     public const OBJECT_POST = 'post';
+    /**
+     * Object type for searching terms.
+     *
+     * @since 1.0.0
+     */
     public const OBJECT_TERM = 'term';
+    /**
+     * Object type for searching users.
+     *
+     * @since 1.0.0
+     */
     public const OBJECT_USER = 'user';
 
+    /**
+     * Largest number of results one search returns.
+     *
+     * @since 1.0.0
+     */
     public const MAX_RESULTS = QueryResolverInterface::MAX_RESULTS;
 
+    /**
+     * Registry of the resolvers that do the searching.
+     *
+     * @since 1.0.0
+     *
+     * @var QueryResolverRegistry
+     */
     protected QueryResolverRegistry $resolvers;
 
+    /**
+     * Sets up the service with the resolver registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(QueryResolverRegistry $resolvers)
     {
         $this->resolvers = $resolvers;
@@ -34,6 +66,8 @@ class QueryService
     /**
      * Whether the current person may use the picker the config asks for.
      * False for an object no resolver answers to.
+     *
+     * @since 1.0.0
      *
      * @param array<string, mixed> $autocomplete The control's autocomplete config.
      */
@@ -45,6 +79,10 @@ class QueryService
     }
 
     /**
+     * Returns matching options from the resolver for the control's object.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $autocomplete The control's autocomplete config.
      *
      * @return QueryResultDTO[]
@@ -65,6 +103,8 @@ class QueryService
      * Labels for already-selected ids, keyed by id, so the control can show its
      * stored value without that option being in a pre-rendered list.
      *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $get_titles The control's autocomplete config.
      * @param int[]                $ids
      *
@@ -83,6 +123,10 @@ class QueryService
     }
 
     /**
+     * Returns the resolver for the object named in the config, or null.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $config
      */
     protected function resolver_for(array $config): ?QueryResolverInterface
@@ -93,6 +137,10 @@ class QueryService
     }
 
     /**
+     * Returns the query part of the config as an array.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $config
      *
      * @return array<string, mixed>

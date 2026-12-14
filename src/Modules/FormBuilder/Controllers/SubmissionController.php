@@ -2,10 +2,10 @@
 
 namespace Elemacy\Modules\FormBuilder\Controllers;
 
-use Elemacy\Core\Hooks;
 use Elemacy\Modules\FormBuilder\Services\Registry;
 use Elemacy\Modules\FormBuilder\Services\SubmissionService;
 use Elemacy\Modules\FormBuilder\Submission\SubmissionMeta;
+use Elemacy\Http\ClientAddress;
 use Elemacy\Http\Exceptions\ValidationException;
 use Elemacy\Http\SiteRequest as Request;
 use Elemacy\Http\SiteResponse;
@@ -23,28 +23,90 @@ defined('ABSPATH') || exit;
  * guest, so a cross-site post can never act as, or reach private posts as,
  * the visitor.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SubmissionController
 {
+    /**
+     * The admin-ajax action name of the public form submission endpoint.
+     *
+     * @since 1.0.0
+     */
     public const ACTION       = 'elemacy_form_submit';
+    /**
+     * Nonce action that proves a logged-in visitor's identity on submission.
+     *
+     * @since 1.0.0
+     */
     public const NONCE_ACTION = 'elemacy_form_submit';
 
+    /**
+     * Request field naming the admin-ajax action.
+     *
+     * @since 1.0.0
+     */
     public const ACTION_FIELD   = 'action';
+    /**
+     * Request field naming the form source that resolves the form.
+     *
+     * @since 1.0.0
+     */
     public const SOURCE_FIELD   = 'form_source';
+    /**
+     * Request field holding the ID of the post that stores the form.
+     *
+     * @since 1.0.0
+     */
     public const OWNER_FIELD    = 'form_owner';
+    /**
+     * Request field holding the form's ID within its owner post.
+     *
+     * @since 1.0.0
+     */
     public const FORM_FIELD     = 'form_id';
+    /**
+     * Request field holding the submitted values, keyed by field ID.
+     *
+     * @since 1.0.0
+     */
     public const VALUES_FIELD   = 'form_fields';
+    /**
+     * Request field of the honeypot, which only bots fill in.
+     *
+     * @since 1.0.0
+     */
     public const HONEYPOT_FIELD = 'elemacy_honeypot';
+    /**
+     * Request field holding the logged-in visitor's nonce.
+     *
+     * @since 1.0.0
+     */
     public const NONCE_FIELD    = '_wpnonce';
 
+    /**
+     * Processes a submission against the saved form.
+     *
+     * @since 1.0.0
+     *
+     * @var SubmissionService
+     */
     private SubmissionService $submissions;
 
+    /**
+     * Sets up the endpoint with the submission service.
+     *
+     * @since 1.0.0
+     */
     public function __construct(SubmissionService $submissions)
     {
         $this->submissions = $submissions;
     }
 
+    /**
+     * Checks the request shape, visitor identity and honeypot, then submits the form.
+     *
+     * @since 1.0.0
+     */
     public function index(Request $request)
     {
         // Raw shapes until the engine validates them: a text sanitizer could hide header injection.
@@ -76,10 +138,9 @@ final class SubmissionController
         }
 
         $meta = new SubmissionMeta((string) wp_get_referer(), get_current_user_id(), time());
-        $ip = (string) apply_filters(Hooks::FORM_CLIENT_IP_FILTER, sanitize_text_field(wp_unslash((string) ($_SERVER['REMOTE_ADDR'] ?? ''))));
 
         return SiteResponse::instance()->json(
-            $this->submissions->submit($source, (int) $owner, $form, $request->input(self::VALUES_FIELD, $raw, []), $meta, $ip)
+            $this->submissions->submit($source, (int) $owner, $form, $request->input(self::VALUES_FIELD, $raw, []), $meta, ClientAddress::current())
         );
     }
 }

@@ -10,10 +10,15 @@ use Elemacy\Http\Resource;
 /**
  * Serializes a single advanced rule (RuleInterface) for the admin app.
  *
- * @internal
+ * @since 1.0.0
  */
 class RuleTypeResource extends Resource
 {
+    /**
+     * Returns the rule type's name, label, settings schema and availability.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [

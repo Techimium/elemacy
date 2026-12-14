@@ -17,40 +17,77 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Elementor widget that shows loop items built from a template in a grid.
+ *
+ * @since 1.0.0
  */
 class LoopGrid extends LoopWidget
 {
+    /**
+     * Returns the Loop Grid widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-loop-grid';
     }
 
+    /**
+     * Returns the Loop Grid widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
-        return esc_html__('Loop Builder', 'elemacy');
+        return esc_html__('Loop Grid', 'elemacy');
     }
 
+    /**
+     * Returns the Loop Grid widget's icon.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-loop-builder';
     }
 
+    /**
+     * Returns the Loop Grid widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['loop', 'builder', 'grid', 'post', 'custom post type', 'dynamic'];
     }
 
+    /**
+     * Returns the Loop Grid widget's style handles.
+     *
+     * @since 1.0.0
+     */
     public function get_style_depends()
     {
         return ['elemacy-loop-grid'];
     }
 
+    /**
+     * Returns the Loop Grid widget's script handles.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends()
     {
         return ['elemacy-loop-grid', 'elemacy-loop-incremental'];
     }
 
+    /**
+     * Registers the Loop Grid widget's controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->register_layout_section();
@@ -59,6 +96,11 @@ class LoopGrid extends LoopWidget
         PaginationStyleSection::register($this);
     }
 
+    /**
+     * Adds the Loop Grid template, column and gap controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_layout_section()
     {
         $this->start_controls_section(
@@ -81,7 +123,7 @@ class LoopGrid extends LoopWidget
             ]
         );
 
-        if (empty($this->get_loop_templates())) {
+        if ($this->has_no_loop_templates()) {
             $this->add_control(
                 'no_templates_notice',
                 [
@@ -104,6 +146,8 @@ class LoopGrid extends LoopWidget
                 'label' => esc_html__('Columns', 'elemacy'),
                 'type' => Controls_Manager::SELECT,
                 'default' => '3',
+                'tablet_default' => '2',
+                'mobile_default' => '1',
                 'options' => [
                     '1' => '1',
                     '2' => '2',
@@ -164,18 +208,28 @@ class LoopGrid extends LoopWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Returns the presenter that renders each Loop Grid item from a template.
+     *
+     * @since 1.0.0
+     */
     protected function item_presenter(): ItemPresenterInterface
     {
         return Container::instance()->singleton(TemplateItemPresenter::class);
     }
 
+    /**
+     * Renders the paginated grid, or an editor warning if template or source is missing.
+     *
+     * @since 1.0.0
+     */
     protected function render_loop(): void
     {
         $settings = $this->get_settings_for_display();
 
         if (empty($settings['template_id'])) {
             if (Plugin::instance()->editor->is_edit_mode()) {
-                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('Please select a template for the Loop Builder.', 'elemacy') . '</div>';
+                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('Please select a template for the Loop Grid.', 'elemacy') . '</div>';
             }
             return;
         }
@@ -184,7 +238,7 @@ class LoopGrid extends LoopWidget
 
         if (!$source) {
             if (Plugin::instance()->editor->is_edit_mode()) {
-                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('The selected data source for this Loop Builder is not available.', 'elemacy') . '</div>';
+                echo '<div class="elemacy-alert elemacy-alert-warning">' . esc_html__('The selected data source for this Loop Grid is not available.', 'elemacy') . '</div>';
             }
             return;
         }

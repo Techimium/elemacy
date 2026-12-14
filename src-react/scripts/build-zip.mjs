@@ -49,6 +49,14 @@ async function stage() {
     await fs.mkdir(path.dirname(destination), { recursive: true });
     await fs.copyFile(path.join(root, relative), destination);
   }
+  // The translation template is generated from exactly the staged source (compiled admin bundle
+  // included), so it can never miss a string the archive ships. A fixed creation date, generator name
+  // and file comment (the default names the current year) keep the archive reproducible.
+  await fs.mkdir(path.join(staging, 'languages'), { recursive: true });
+  run('wp', ['i18n', 'make-pot', staging, path.join(staging, 'languages', `${manifest.slug}.pot`),
+    `--slug=${manifest.slug}`, `--domain=${manifest.slug}`, '--skip-audit',
+    '--file-comment=This file is distributed under the same license as the plugin.',
+    `--headers=${JSON.stringify({ 'POT-Creation-Date': '2000-01-01T00:00:00+00:00', 'X-Generator': 'WP-CLI' })}`], root);
   for (const required of manifest.requiredRuntime) await fs.access(path.join(staging, required));
   if (manifest.slug === 'elemacy') {
     const bootstrap = await fs.readFile(path.join(staging, 'elemacy.php'), 'utf8');
@@ -64,7 +72,18 @@ async function vendor(version) {
   // package's reference in vendor/composer/installed.php, and every commit (even a docs-only one)
   // would change the shipped archive. Hide git from this run and name the root version explicitly.
   const composerEnv = { ...process.env, GIT_DIR: path.join(staging, '.no-git'), COMPOSER_ROOT_VERSION: version };
+  // Composer names the autoloader class ComposerAutoloaderInit<lock content-hash>, so a fresh development
+  // install of this checkout and the shipped vendor/ would declare the same class. Any process that loads
+  // both (the integration runner loads the checkout's PHPUnit autoloader, then WordPress loads the installed
+  // archive) dies with "Cannot declare class ComposerAutoloaderInit...". Give the shipped autoloader its own
+  // deterministic suffix; the shipped composer.json is restored unchanged afterwards.
+  const shippedComposerJson = await fs.readFile(path.join(staging, 'composer.json'), 'utf8');
+  const lock = JSON.parse(await fs.readFile(path.join(staging, 'composer.lock'), 'utf8'));
+  const composerJson = JSON.parse(shippedComposerJson);
+  composerJson.config = { ...composerJson.config, 'autoloader-suffix': `${manifest.slug.replace(/[^A-Za-z0-9]/g, '_')}_${lock['content-hash']}` };
+  await fs.writeFile(path.join(staging, 'composer.json'), JSON.stringify(composerJson, null, 4) + '\n');
   run('composer', ['install', '--no-dev', '--no-scripts', '--no-plugins', '--prefer-dist', '--optimize-autoloader', '--no-interaction'], staging, false, composerEnv);
+  await fs.writeFile(path.join(staging, 'composer.json'), shippedComposerJson);
   run('php', ['-r', `
     $root = $argv[1];
     require $root . '/vendor/autoload.php';
@@ -107,7 +126,7 @@ async function zip(filename, files) {
 
 try {
   // Fail before modifying previous artifacts if any required tooling/input is missing.
-  for (const command of ['composer', 'php', 'npm', 'git']) run(command, ['--version'], root, true);
+  for (const command of ['composer', 'php', 'npm', 'git', 'wp']) run(command, ['--version'], root, true);
   for (const name of ['composer.lock', 'src-react/package-lock.json']) await fs.access(path.join(root, name));
   const main = await fs.readFile(path.join(root, `${manifest.slug}.php`), 'utf8');
   const version = main.match(/^\s*\*\s*Version:\s*([0-9][^\s]*)\s*$/m)?.[1];

@@ -21,31 +21,90 @@ use Elementor\Modules\PageTemplates\Module as PageTemplates;
 use Elementor\Plugin;
 
 /**
- * @internal
+ * Decides which Theme Builder templates a request uses and renders them.
+ *
+ * @since 1.0.0
  */
 class ThemeBuilderManager implements ThemeChromeInterface
 {
     /**
      * TemplateAssetsRegistrar/TemplateRenderer preparation context for
      * every theme location document.
+     *
+     * @since 1.0.0
      */
     public const ASSET_CONTEXT = 'theme-builder';
 
-    /** The body class Elementor's own Full Width template adds. */
+    /**
+     * The body class Elementor's own Full Width template adds.
+     *
+     * @since 1.0.0
+     */
     private const FULL_WIDTH_BODY_CLASS = 'elementor-template-full-width';
 
     /**
+     * Shared instance of the manager.
+     *
+     * @since 1.0.0
+     *
      * @var ThemeBuilderManager
      */
     protected static $instance = null;
 
+    /**
+     * Manager of the theme compatibility adapters.
+     *
+     * @since 1.0.0
+     *
+     * @var CompatibilityManager
+     */
     protected CompatibilityManager $compatibility;
+    /**
+     * Registry that maps the request to a template type.
+     *
+     * @since 1.0.0
+     *
+     * @var LocationRegistry
+     */
     protected LocationRegistry $locations;
+    /**
+     * Finds the template that applies for a type.
+     *
+     * @since 1.0.0
+     *
+     * @var TemplateResolver
+     */
     protected TemplateResolver $resolver;
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
+    /**
+     * Prepares and renders template content.
+     *
+     * @since 1.0.0
+     *
+     * @var TemplateRenderer
+     */
     protected TemplateRenderer $renderer;
+    /**
+     * Tells which locations Elementor Pro's Theme Builder serves.
+     *
+     * @since 1.0.0
+     *
+     * @var ElementorProLocations
+     */
     protected ElementorProLocations $elementor_pro;
 
+    /**
+     * Sets up the services the manager works with.
+     *
+     * @since 1.0.0
+     */
     public function __construct(
         CompatibilityManager $compatibility,
         LocationRegistry $locations,
@@ -62,6 +121,11 @@ class ThemeBuilderManager implements ThemeChromeInterface
         $this->elementor_pro = $elementor_pro ?? new ElementorProLocations();
     }
 
+    /**
+     * Returns the shared Theme Builder manager.
+     *
+     * @since 1.0.0
+     */
     public static function instance()
     {
         if (is_null(static::$instance)) {
@@ -79,6 +143,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
 
     /**
      * Register necessary hooks.
+     *
+     * @since 1.0.0
      */
     public function register_hooks()
     {
@@ -102,6 +168,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * theme: on `wp_enqueue_scripts`, after Elementor has registered its
      * styles. A request that ends before the page is output (a redirect, an
      * AJAX endpoint, a feed) never gets here, so it renders nothing.
+     *
+     * @since 1.0.0
      *
      * @param TemplateAssetsRegistrar $registrar
      * @return void
@@ -135,6 +203,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * Elementor Pro: the viewed post's own layout wins over the Single
      * template, and a location template set to Canvas is served bare.
      *
+     * @since 1.0.0
+     *
      * @param string $template
      * @return string
      */
@@ -166,6 +236,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * Whether the post being viewed carries a page layout of its own (Canvas,
      * Full Width or a theme page template). Elementor's page-templates module
      * has already chosen the matching file for it, as Pro relies on.
+     *
+     * @since 1.0.0
      */
     private function viewed_post_has_own_layout(): bool
     {
@@ -183,23 +255,41 @@ class ThemeBuilderManager implements ThemeChromeInterface
         return '' !== $layout && 'default' !== $layout;
     }
 
-    /** The Page Layout chosen on a template, '' when none. */
+    /**
+     * The Page Layout chosen on a template, '' when none.
+     *
+     * @since 1.0.0
+     */
     private function layout_of(int $template_id): string
     {
         return (string) get_post_meta($template_id, '_wp_page_template', true);
     }
 
+    /**
+     * Checks whether a template's page layout is Elementor Canvas.
+     *
+     * @since 1.0.0
+     */
     protected function uses_canvas_layout(int $template_id): bool
     {
         return PageTemplates::TEMPLATE_CANVAS === $this->layout_of($template_id);
     }
 
+    /**
+     * Checks whether a template's page layout is Elementor Full Width.
+     *
+     * @since 1.0.0
+     */
     protected function uses_full_width_layout(int $template_id): bool
     {
         return PageTemplates::TEMPLATE_HEADER_FOOTER === $this->layout_of($template_id);
     }
 
-    /** Elementor's page-templates module, or null when this Elementor has none. */
+    /**
+     * Elementor's page-templates module, or null when this Elementor has none.
+     *
+     * @since 1.0.0
+     */
     protected function page_templates_module()
     {
         return Plugin::instance()->modules_manager->get_modules('page-templates');
@@ -210,6 +300,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * place of the viewed post, the way Elementor Pro's Theme Builder does it.
      * Null when the page-templates module is not there, so the caller falls
      * back to the wrapper instead of printing a blank page.
+     *
+     * @since 1.0.0
      */
     protected function canvas_template_for(int $template_id): ?string
     {
@@ -234,6 +326,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * Whether this request is a front-end page Theme Builder may shape at
      * all. An embed, a feed, the admin (AJAX included) and the REST API are
      * served as WordPress serves them.
+     *
+     * @since 1.0.0
      */
     public function is_themable_request(): bool
     {
@@ -256,6 +350,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * Full Width or a theme page template — or where Elementor Pro's Theme
      * Builder serves the location.
      *
+     * @since 1.0.0
+     *
      * @return int|null
      */
     public function get_location_template_id()
@@ -267,6 +363,11 @@ class ThemeBuilderManager implements ThemeChromeInterface
         return $this->display['location'];
     }
 
+    /**
+     * Returns the content template for this request, or null when none may apply.
+     *
+     * @since 1.0.0
+     */
     private function resolve_location_template(): ?int
     {
         if (
@@ -287,6 +388,11 @@ class ThemeBuilderManager implements ThemeChromeInterface
         return $this->resolver->resolve($type);
     }
 
+    /**
+     * Checks whether Elementor is editing or previewing on this request.
+     *
+     * @since 1.0.0
+     */
     private function is_elementor_edit_or_preview(): bool
     {
         $elementor = Plugin::instance();
@@ -298,6 +404,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Get the Header Template ID.
      *
+     * @since 1.0.0
+     *
      * @return int|null
      */
     public function get_header_id()
@@ -308,6 +416,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Get the Footer Template ID.
      *
+     * @since 1.0.0
+     *
      * @return int|null
      */
     public function get_footer_id()
@@ -315,7 +425,11 @@ class ThemeBuilderManager implements ThemeChromeInterface
         return $this->chrome_template_id('footer');
     }
 
-    /** The template displayed as $side ('header' or 'footer') on this request, or null. */
+    /**
+     * The template displayed as $side ('header' or 'footer') on this request, or null.
+     *
+     * @since 1.0.0
+     */
     private function chrome_template_id(string $side): ?int
     {
         if (!$this->is_themable_request() || $this->elementor_pro->serves($side)) {
@@ -336,6 +450,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * and on an author archive a user id — separate numbering from post ids,
      * so an unscoped comparison would drop the header from any archive whose
      * term merely happened to carry a resolved template's number.
+     *
+     * @since 1.0.0
      */
     protected function excluding_edited_template(?int $id): ?int
     {
@@ -349,6 +465,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Records the template file WordPress finally serves this request with,
      * after every other `template_include` filter has had its say.
+     *
+     * @since 1.0.0
      *
      * @param string $template
      * @return string Unchanged.
@@ -369,6 +487,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * template, the Kit default, a location template set to Canvas, or a
      * popup preview) and does not depend on body classes another plugin or
      * theme may filter.
+     *
+     * @since 1.0.0
      */
     protected function is_canvas_template(): bool
     {
@@ -379,6 +499,11 @@ class ThemeBuilderManager implements ThemeChromeInterface
         return $this->display['canvas'];
     }
 
+    /**
+     * Checks whether a template file is Elementor's Canvas template.
+     *
+     * @since 1.0.0
+     */
     private function is_canvas_path(string $template): bool
     {
         $module = $this->page_templates_module();
@@ -392,6 +517,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * class, as Elementor Pro does for its theme page documents, so the
      * template's own page settings (Body Style, Hide Title) and custom CSS
      * written against `selector` apply where it is displayed.
+     *
+     * @since 1.0.0
      *
      * @param string[] $classes
      * @return string[]
@@ -409,6 +536,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * A template's content by ID, for $placement ('header', 'footer' or
      * 'location').
      *
+     * @since 1.0.0
+     *
      * @param int    $post_id
      * @param string $placement
      * @return string
@@ -424,6 +553,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Render a template by ID, for $placement ('header', 'footer' or 'location').
      *
+     * @since 1.0.0
+     *
      * @param int    $post_id
      * @param string $placement
      */
@@ -438,6 +569,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * once no matter which compatibility adapter hook fires it. Cleared per
      * page through Core\RequestState.
      *
+     * @since 1.0.0
+     *
      * @var array<string, bool>
      */
     protected array $rendered_locations = [];
@@ -445,6 +578,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Per side, whether native chrome is replaced this request; asked once
      * (see replaces_native_chrome()). Cleared per page like the render guard.
+     *
+     * @since 1.0.0
      *
      * @var array<string, bool>
      */
@@ -454,6 +589,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * This request's display decisions, each made once: 'location' (the
      * served location template id or null) and 'canvas'.
      *
+     * @since 1.0.0
+     *
      * @var array<string, int|bool|null>
      */
     protected array $display = [];
@@ -461,12 +598,16 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * The template file served for this request, once known.
      *
+     * @since 1.0.0
+     *
      * @var string|null
      */
     protected ?string $served_template = null;
 
     /**
      * The location template override_template() actually served, if any.
+     *
+     * @since 1.0.0
      *
      * @var int|null
      */
@@ -476,6 +617,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * A block theme's own template parts rendered this request, by side (see
      * prepare_block_theme_sides()).
      *
+     * @since 1.0.0
+     *
      * @var array<string, string>
      */
     protected array $theme_parts = [];
@@ -483,6 +626,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Sides whose template the active theme wraps in its own header or
      * footer element this request (see keep_theme_landmark()).
+     *
+     * @since 1.0.0
      *
      * @var array<string, bool>
      */
@@ -494,6 +639,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * around it), so the template does not render a second landmark of the
      * same kind inside it.
      *
+     * @since 1.0.0
+     *
      * @param string $side 'header' or 'footer'.
      */
     public function keep_theme_landmark(string $side): void
@@ -501,13 +648,21 @@ class ThemeBuilderManager implements ThemeChromeInterface
         $this->theme_landmarks[$side] = true;
     }
 
-    /** Whether the active theme provides the landmark element around the $side template. */
+    /**
+     * Whether the active theme provides the landmark element around the $side template.
+     *
+     * @since 1.0.0
+     */
     public function keeps_theme_landmark(string $side): bool
     {
         return !empty($this->theme_landmarks[$side]);
     }
 
-    /** Lets the next page render its header and footer again, and decide again what it displays. */
+    /**
+     * Lets the next page render its header and footer again, and decide again what it displays.
+     *
+     * @since 1.0.0
+     */
     public function forget_rendered_locations(): void
     {
         $this->rendered_locations = [];
@@ -533,12 +688,19 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * renders nothing, or fails to render, leaves its area empty, as a Single
      * or Archive template does.
      *
+     * @since 1.0.0
+     *
      * @param string $side 'header' or 'footer'.
      */
     public function replaces_native_chrome(string $side): bool
     {
         if (!isset($this->replaced_sides[$side])) {
             $id = 'header' === $side ? $this->get_header_id() : $this->get_footer_id();
+            /**
+             * Filters whether a template replaces the theme's own header or footer.
+             *
+             * @since 1.0.0
+             */
             $this->replaced_sides[$side] = (bool) $id
                 && (bool) apply_filters(Hooks::THEME_BUILDER_SUPPRESS_NATIVE_CHROME_FILTER, true, $side);
         }
@@ -549,6 +711,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Render the header template content only (no document wrapper), at
      * most once per request regardless of which hook calls it.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -570,6 +734,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
     /**
      * Render the footer template content only (no document wrapper), at
      * most once per request regardless of which hook calls it.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -596,6 +762,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * need only while the head is assembled, as its own template canvas
      * renders the whole template first, so a part rendered later would lose
      * them.
+     *
+     * @since 1.0.0
      */
     public function prepare_block_theme_sides(): void
     {
@@ -611,6 +779,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * the theme's chrome, otherwise the theme's own template part for that
      * side, so a Single template does not take the theme's header and footer
      * away with it.
+     *
+     * @since 1.0.0
      */
     public function render_block_theme_side(string $side): void
     {
@@ -631,6 +801,8 @@ class ThemeBuilderManager implements ThemeChromeInterface
      * targets requests and the conditions a new one starts with. Add-ons add
      * a type by registering it in TypeRegistry, the same registry saving
      * validates against.
+     *
+     * @since 1.0.0
      *
      * @return array<int, array{value: string, label: string, targeting: string, default_conditions: array}>
      */

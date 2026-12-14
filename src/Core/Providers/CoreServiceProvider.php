@@ -59,10 +59,15 @@ use Elemacy\Elementor\Contracts\TemplateAssetsRegistrarInterface;
  * container-built service always receives the populated singleton, and for
  * the contracts those bootstraps depend on.
  *
- * @internal
+ * @since 1.0.0
  */
 class CoreServiceProvider implements ServiceProviderInterface
 {
+    /**
+     * Binds the shared registries and public contracts in the container.
+     *
+     * @since 1.0.0
+     */
     public function register(ContainerInterface $container): void
     {
         $registries = [
@@ -104,6 +109,11 @@ class CoreServiceProvider implements ServiceProviderInterface
         $container->bind(TemplateAssetsRegistrarInterface::class, static fn (Container $container) => $container->singleton(TemplateAssetsRegistrar::class));
     }
 
+    /**
+     * Sets up request resets and attaches the hooks of the core services.
+     *
+     * @since 1.0.0
+     */
     public function boot(): void
     {
         RequestState::register_hooks();

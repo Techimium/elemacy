@@ -13,10 +13,44 @@ use Elemacy\Elementor\Controls\Query\QueryService;
 use Elemacy\Http\DTO\QueryResultDTO;
 
 if (!function_exists('current_user_can')) {
-    /** Tests grant capabilities through $GLOBALS['__user_caps']. */
-    function current_user_can($capability)
+    /**
+     * Tests grant capabilities through $GLOBALS['__user_caps'], and the posts
+     * the current user may read through $GLOBALS['__readable_posts'].
+     */
+    function current_user_can($capability, ...$args)
     {
+        if ('read_post' === $capability) {
+            return in_array((int) ($args[0] ?? 0), $GLOBALS['__readable_posts'] ?? [], true);
+        }
+
         return in_array($capability, $GLOBALS['__user_caps'] ?? [], true);
+    }
+}
+
+if (!function_exists('get_posts')) {
+    /** Records the query and answers with $GLOBALS['__get_posts_result']. */
+    function get_posts($args = [])
+    {
+        $GLOBALS['__get_posts_args'][] = $args;
+
+        return $GLOBALS['__get_posts_result'] ?? [];
+    }
+}
+
+if (!function_exists('get_post_type_object')) {
+    function get_post_type_object($post_type)
+    {
+        return null;
+    }
+}
+
+if (!function_exists('get_users')) {
+    /** Records the query and answers with nothing. */
+    function get_users($args = [])
+    {
+        $GLOBALS['__get_users_args'][] = $args;
+
+        return [];
     }
 }
 
@@ -78,13 +112,16 @@ check('QueryResolverRegistry rejects a second resolver for the same key instead 
         $registry->register(new FixtureQueryResolver('dup'));
     });
 
-    try {
-        $registry->get('dup');
-    } catch (\InvalidArgumentException $e) {
-        return false !== strpos($e->getMessage(), 'dup');
-    }
+    $GLOBALS['__doing_it_wrong'] = [];
 
-    return false;
+    $kept    = $registry->get('dup');
+    $notices = $GLOBALS['__doing_it_wrong'];
+    $GLOBALS['__doing_it_wrong'] = [];
+
+    return $kept instanceof FixtureQueryResolver
+        && ['dup'] === $registry->keys()
+        && 1 === count($notices)
+        && false !== strpos($notices[0], 'dup');
 });
 
 check('QueryResolverRegistry loads its resolvers on first use only, and only once', static function () {
@@ -168,4 +205,62 @@ check('QueryService keeps the object constants other code references', static fu
         && 'term' === QueryService::OBJECT_TERM
         && 'user' === QueryService::OBJECT_USER
         && QueryResolverInterface::MAX_RESULTS === QueryService::MAX_RESULTS;
+});
+
+/* ── What the pickers may disclose ──────────────── */
+
+check('the post picker searches published posts only, whatever status the request asks for', static function () {
+    $GLOBALS['__get_posts_args'] = [];
+    $GLOBALS['__get_posts_result'] = [];
+
+    $resolver = new \Elemacy\Elementor\Controls\Query\Resolvers\PostResolver();
+    $resolver->search(['post_status' => ['private', 'draft', 'pending', 'future']], 'salary');
+    $resolver->search(['post_status' => 'any'], 'salary');
+    $resolver->search([], 'salary');
+
+    foreach ($GLOBALS['__get_posts_args'] as $args) {
+        if (['publish'] !== (array) $args['post_status']) {
+            return false;
+        }
+    }
+
+    return 3 === count($GLOBALS['__get_posts_args']);
+});
+
+check('the post picker returns a stored id\'s title only for a published post or one the user may read', static function () {
+    $GLOBALS['__get_posts_args'] = [];
+    $GLOBALS['__get_posts_result'] = [
+        new WP_Post(11, ['post_title' => 'Live', 'post_status' => 'publish']),
+        new WP_Post(12, ['post_title' => 'Someone else\'s draft', 'post_status' => 'draft']),
+        new WP_Post(13, ['post_title' => 'Someone else\'s private', 'post_status' => 'private']),
+        new WP_Post(14, ['post_title' => 'My own draft', 'post_status' => 'draft']),
+    ];
+    $GLOBALS['__readable_posts'] = [14];
+
+    $titles = (new \Elemacy\Elementor\Controls\Query\Resolvers\PostResolver())->titles([], [11, 12, 13, 14]);
+
+    $GLOBALS['__get_posts_result'] = [];
+    $GLOBALS['__readable_posts'] = [];
+
+    return [11, 14] === array_keys($titles)
+        && false !== strpos($titles[11], 'Live')
+        && false !== strpos($titles[14], 'My own draft');
+});
+
+check('the user picker lists every user only for someone who may list users, and authors otherwise', static function () {
+    $resolver = new \Elemacy\Elementor\Controls\Query\Resolvers\UserResolver();
+    $scope    = static function (array $caps) use ($resolver): array {
+        $GLOBALS['__user_caps'] = $caps;
+        $GLOBALS['__get_users_args'] = [];
+        $resolver->search(['who' => 'all'], 'anyone');
+        $GLOBALS['__user_caps'] = [];
+
+        return $GLOBALS['__get_users_args'][0];
+    };
+
+    $as_contributor = $scope(['edit_posts']);
+    $as_admin       = $scope(['edit_posts', 'list_users']);
+
+    return ['edit_posts'] === ($as_contributor['capability'] ?? null)
+        && !array_key_exists('capability', $as_admin);
 });

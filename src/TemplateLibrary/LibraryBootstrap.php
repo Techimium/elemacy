@@ -15,15 +15,24 @@ use Elemacy\TemplateLibrary\Constants\MetaKeys;
  * items' own URLs private, and keeping the library CPT out of
  * display-condition target lists.
  *
- * @internal
+ * @since 1.0.0
  */
 class LibraryBootstrap
 {
+    /**
+     * Whether the hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $hooked = false;
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -42,22 +51,25 @@ class LibraryBootstrap
     }
 
     /**
-     * Core owns the generic "section" block type, so the library always has a
-     * default type even with every module off; it is referenced by ID rather
-     * than auto-resolved. Modules register their own specialized types at
-     * the default `init` priority, and add-ons contribute more through
-     * LIBRARY_TYPES_REGISTER_ACTION at priority 20 — after the modules, and
-     * never on plugins_loaded, which would load translations too early.
+     * The library offers only types a shipped feature can place on a page, so
+     * Core registers none: modules register their own types at the default
+     * `init` priority (Loop Item, for the Loop Builder), and add-ons
+     * contribute more through LIBRARY_TYPES_REGISTER_ACTION at priority 20,
+     * after the modules, and never on plugins_loaded, which would load
+     * translations too early. With every module off no type exists and the
+     * library screen says so. Items of a type that is no longer registered
+     * stay in the database and are simply not listed.
+     *
+     * @since 1.0.0
      */
     protected function register_types(): void
     {
         add_action('init', static function (): void {
-            TypeRegistry::instance()->register(
-                new TypeDefinition('section', __('Section', 'elemacy'), 'block', 'core')
-            );
-        }, 5);
-
-        add_action('init', static function (): void {
+            /**
+             * Fires on init so that add-ons can register library item types.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::LIBRARY_TYPES_REGISTER_ACTION, TypeRegistry::instance());
         }, 20);
     }
@@ -68,6 +80,8 @@ class LibraryBootstrap
      * invalidates both, but a bare site switch only needs to reset both back
      * to empty, not delete/rebuild the persisted index of a site that never
      * actually changed.
+     *
+     * @since 1.0.0
      */
     protected function register_cache_invalidation(): void
     {
@@ -135,6 +149,8 @@ class LibraryBootstrap
      * page (status, template and all) and no theme loop can print the item.
      * No one's view of it is indexed. Rendering items inside pages, which
      * never goes through the main query, is unaffected.
+     *
+     * @since 1.0.0
      */
     protected function keep_items_private(): void
     {
@@ -160,10 +176,12 @@ class LibraryBootstrap
 
     /**
      * Library items are condition consumers, never condition targets.
+     *
+     * @since 1.0.0
      */
     protected function exclude_from_conditions(): void
     {
-        add_filter(Hooks::CONDITIONS_EXCLUDED_POST_TYPES_FILTER, static function ($excluded) {
+        add_filter(Hooks::EXCLUDED_POST_TYPES_FILTER, static function ($excluded) {
             $excluded = is_array($excluded) ? $excluded : [];
 
             if (!in_array(LibraryPostType::POST_TYPE, $excluded, true)) {

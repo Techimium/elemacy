@@ -11,32 +11,53 @@ use Elementor\Plugin;
  * Prints one Nav Menu: the desktop `<nav>`, the toggle, and the mobile dropdown
  * `<nav>`, each only when the settings can ever show it.
  *
- * @internal
+ * @since 1.0.0
  */
 final class MenuRenderer
 {
     /**
      * Request-wide, so the same widget rendered twice on a page still gets unique menu IDs.
      *
+     * @since 1.0.0
+     *
      * @var int
      */
     private static int $menu_index = 0;
 
+    /**
+     * Nav Menu widget being rendered.
+     *
+     * @since 1.0.0
+     *
+     * @var NavMenu
+     */
     private NavMenu $widget;
 
     /**
      * The widget's active settings.
      *
+     * @since 1.0.0
+     *
      * @var array<string, mixed>
      */
     private array $settings;
 
+    /**
+     * Stores the widget and its active settings.
+     *
+     * @since 1.0.0
+     */
     public function __construct(NavMenu $widget, array $settings)
     {
         $this->widget = $widget;
         $this->settings = $settings;
     }
 
+    /**
+     * Prints the main menu, toggle and dropdown that the settings call for.
+     *
+     * @since 1.0.0
+     */
     public function render(): void
     {
         $slug = (string) ($this->settings['menu'] ?? '');
@@ -72,6 +93,11 @@ final class MenuRenderer
         }
     }
 
+    /**
+     * Returns the HTML of one copy of the menu with a unique menu ID.
+     *
+     * @since 1.0.0
+     */
     private function menu(string $slug, RenderContext $context): string
     {
         return MenuMarkup::render([
@@ -83,6 +109,11 @@ final class MenuRenderer
         ], $context);
     }
 
+    /**
+     * Prints the desktop menu with its layout and pointer classes.
+     *
+     * @since 1.0.0
+     */
     private function print_main(string $menu): void
     {
         $layout = $this->settings['layout'];
@@ -112,6 +143,11 @@ final class MenuRenderer
         <?php
     }
 
+    /**
+     * Prints the button that opens the mobile dropdown.
+     *
+     * @since 1.0.0
+     */
     private function print_toggle(): void
     {
         $this->widget->add_render_attribute('menu-toggle', [
@@ -140,7 +176,11 @@ final class MenuRenderer
         <?php
     }
 
-    /** Elementor's own icon when none is chosen. An uploaded SVG has no class of its own, so it is wrapped. */
+    /**
+     * Elementor's own icon when none is chosen. An uploaded SVG has no class of its own, so it is wrapped.
+     *
+     * @since 1.0.0
+     */
     private function print_toggle_icon(string $setting, string $fallback_icon, string $icon_class): void
     {
         $icon = !empty($this->settings[$setting]['value'])
@@ -171,6 +211,8 @@ final class MenuRenderer
      * Behind a toggle the dropdown starts closed and hidden from assistive
      * technology. Without one it is always shown below the breakpoint, so it
      * stays readable and reachable.
+     *
+     * @since 1.0.0
      */
     private function print_dropdown(string $menu, bool $collapsed): void
     {
@@ -191,6 +233,8 @@ final class MenuRenderer
      * Submenu indicator markup, or '' for none. Font icons only: the control
      * excludes SVG uploads. Loads the icon library's font when Elementor is not
      * inlining font icons as SVG.
+     *
+     * @since 1.0.0
      */
     private function indicator(): string
     {
@@ -222,6 +266,11 @@ final class MenuRenderer
         return sprintf('<i class="%s" aria-hidden="true"></i>', esc_attr($value));
     }
 
+    /**
+     * Enqueues the stylesheet of an icon library when it is registered.
+     *
+     * @since 1.0.0
+     */
     private function enqueue_icon_library(string $library): void
     {
         $tabs = Icons_Manager::get_icon_manager_tabs();
@@ -237,6 +286,11 @@ final class MenuRenderer
         }
     }
 
+    /**
+     * Checks whether Elementor prints font icons as inline SVG.
+     *
+     * @since 1.0.0
+     */
     private function is_font_icon_svg(): bool
     {
         $experiments = Plugin::$instance->experiments ?? null;
@@ -244,6 +298,11 @@ final class MenuRenderer
         return is_object($experiments) && $experiments->is_feature_active('e_font_icon_svg');
     }
 
+    /**
+     * Checks whether the Elementor editor is in edit mode.
+     *
+     * @since 1.0.0
+     */
     private function is_edit_mode(): bool
     {
         $editor = Plugin::$instance->editor ?? null;

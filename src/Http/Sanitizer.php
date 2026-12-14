@@ -10,12 +10,13 @@ use InvalidArgumentException;
  * Class Sanitizer.
  *
  * @since 1.0.0
- * @api
  */
 class Sanitizer
 {
     /**
      * Trim the value.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -24,12 +25,16 @@ class Sanitizer
     /**
      * Sanitize the value as text.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const TEXT = 'text';
 
     /**
      * Sanitize the rich text content.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -38,12 +43,16 @@ class Sanitizer
     /**
      * Sanitize the value as textarea.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const TEXTAREA = 'textarea';
 
     /**
      * Sanitize the value as email.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -52,12 +61,16 @@ class Sanitizer
     /**
      * Sanitize the value as username.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const USERNAME = 'username';
 
     /**
      * Sanitize the value as url.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -66,12 +79,16 @@ class Sanitizer
     /**
      * Sanitize the value as key.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const KEY = 'key';
 
     /**
      * Sanitize the value as title.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -80,12 +97,16 @@ class Sanitizer
     /**
      * Sanitize the value as file name.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const FILE_NAME = 'file-name';
 
     /**
      * Sanitize the value as mime type.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -94,12 +115,16 @@ class Sanitizer
     /**
      * Sanitize the value as int.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const INT = 'int';
 
     /**
      * Sanitize the value as int.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -108,12 +133,16 @@ class Sanitizer
     /**
      * Sanitize the value as double.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const DOUBLE = 'double';
 
     /**
      * Sanitize the value as money prepared for storage.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -122,12 +151,16 @@ class Sanitizer
     /**
      * Sanitize the value as boolean.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const BOOL = 'bool';
 
     /**
      * Sanitize the value as array.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -138,12 +171,16 @@ class Sanitizer
      * with sanitize_text_field() while leaving non-string leaves (numbers,
      * bools, nested arrays with array-valued params like checkbox lists) untouched.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const ARRAY_DEEP = 'array-deep';
 
     /**
      * Sanitize the value as date.
+     *
+     * @since 1.0.0
      *
      * @var string
      */
@@ -152,12 +189,16 @@ class Sanitizer
     /**
      * Sanitize the value as datetime.
      *
+     * @since 1.0.0
+     *
      * @var string
      */
     public const DATETIME = 'datetime';
 
     /**
      * Input data.
+     *
+     * @since 1.0.0
      *
      * @var array<key:int,value:mixed>
      */
@@ -166,6 +207,8 @@ class Sanitizer
     /**
      * Sanitized data.
      *
+     * @since 1.0.0
+     *
      * @var array<key:int,value:mixed>
      */
     protected $sanitized_data = [];
@@ -173,12 +216,16 @@ class Sanitizer
     /**
      * Sanitization rules.
      *
+     * @since 1.0.0
+     *
      * @var array<key:int,value:mixed>
      */
     protected $rules;
 
     /**
      * Create a new Sanitizer instance.
+     *
+     * @since 1.0.0
      *
      * @param array $data
      * @param array $rules
@@ -194,6 +241,8 @@ class Sanitizer
     /**
      * Get the sanitized data.
      *
+     * @since 1.0.0
+     *
      * @return array
      */
     public function get_sanitized_data()
@@ -203,6 +252,8 @@ class Sanitizer
 
     /**
      * Sanitize the data.
+     *
+     * @since 1.0.0
      *
      * @param array $data
      * @param array $rules
@@ -217,6 +268,8 @@ class Sanitizer
     /**
      * Run sanitizer
      *
+     * @since 1.0.0
+     *
      * @return void
      */
     protected function run_sanitizer()
@@ -230,6 +283,8 @@ class Sanitizer
     /**
      * Recursively traverses the input data structure according to a dot-notated rule key,
      * handling wildcard segments (e.g., *) to apply sanitization rules at dynamic levels.
+     *
+     * @since 1.0.0
      *
      * @param mixed  $current_data               The current level of data being inspected. This is a portion
      *                                           of the original data array.
@@ -281,6 +336,8 @@ class Sanitizer
     /**
      * Set the sanitized data using a series of keys to traverse the nested array structure.
      *
+     * @since 1.0.0
+     *
      * @param array $keys An array of keys representing the path in the nested array structure.
      * @param mixed $value The value to set at the specified path in the sanitized data array.
      *
@@ -302,6 +359,8 @@ class Sanitizer
 
     /**
      * Apply sanitization.
+     *
+     * @since 1.0.0
      *
      * @param mixed                $value
      * @param string|Callable|null $type
@@ -433,6 +492,8 @@ class Sanitizer
     }
     /**
      * Check if a string is valid JSON.
+     *
+     * @since 1.0.0
      *
      * @param mixed $value
      * @return bool

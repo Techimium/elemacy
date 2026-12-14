@@ -22,7 +22,7 @@ if (true === ($input['nonce'] ?? null)) {
 $_POST = wp_slash($post);
 if (isset($input['forwarded'])) {
     $_SERVER['HTTP_X_FORWARDED_FOR'] = $input['forwarded'];
-    add_filter('elemacy/filter/forms/client_ip', static function () {
+    add_filter('elemacy/filter/client_ip', static function () {
         return sanitize_text_field(wp_unslash($_SERVER['HTTP_X_FORWARDED_FOR']));
     });
 }

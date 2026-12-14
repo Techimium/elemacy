@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'release/**']
+  pull_request:
   workflow_call:
 
 defaults:
@@ -117,7 +118,7 @@ jobs:
           - label: min
             elementor: '3.35.9'
           - label: current
-            elementor: '4.2.3'
+            elementor: '4.3.5'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -252,7 +253,7 @@ jobs:
         run: |
           wp core download --path=/tmp/elemacy-package-core --version=7.1 --skip-content
           mkdir -p /tmp/elemacy-package-core/wp-content/plugins
-          curl --fail --silent --show-error --location https://downloads.wordpress.org/plugin/elementor.4.2.3.zip -o /tmp/elementor.zip
+          curl --fail --silent --show-error --location https://downloads.wordpress.org/plugin/elementor.4.3.5.zip -o /tmp/elementor.zip
           unzip -q /tmp/elementor.zip -d /tmp/elemacy-package-core/wp-content/plugins
           python3 tests/integration/setup.py --private-mysql --wordpress-source /tmp/elemacy-package-core --free-zip build/elemacy-*.zip | tee /tmp/elemacy-package-setup.log
           grep '^ELEMACY_TEST_ENV=' /tmp/elemacy-package-setup.log >> "$GITHUB_ENV"

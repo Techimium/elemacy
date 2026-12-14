@@ -17,10 +17,15 @@ use WP_Term;
 /**
  * Lists other posts of the current post's type that share a term with it.
  *
- * @internal
+ * @since 1.0.0
  */
 class RelatedPostsQuery
 {
+    /**
+     * Returns posts sharing a term with the current post, with an optional fallback.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         $current = $this->current_post($settings);
@@ -45,7 +50,11 @@ class RelatedPostsQuery
         return new LoopResultDTO($items, (int) $query->found_posts, (int) $query->max_num_pages, true);
     }
 
-    /** The current post's query, or null when it has no terms to relate by. */
+    /**
+     * The current post's query, or null when it has no terms to relate by.
+     *
+     * @since 1.0.0
+     */
     private function related_query(WP_Post $current, array $settings): ?WP_Query
     {
         $clauses = [];
@@ -72,7 +81,13 @@ class RelatedPostsQuery
         return new WP_Query($args);
     }
 
-    /** @return string[] The chosen taxonomies this post has; all its public ones when none were chosen. */
+    /**
+     * Returns the chosen viewable taxonomies of the post, or all of them if none chosen.
+     *
+     * @since 1.0.0
+     *
+     * @return string[] The chosen taxonomies this post has; all its public ones when none were chosen.
+     */
     private function taxonomies(WP_Post $current, array $settings): array
     {
         $own = array_values(array_diff(
@@ -89,6 +104,11 @@ class RelatedPostsQuery
         return array_values(array_intersect($own, array_map('strval', $chosen)));
     }
 
+    /**
+     * Returns query arguments for other published posts of the current post's type.
+     *
+     * @since 1.0.0
+     */
     private function base_args(WP_Post $current, array $settings): array
     {
         $args = [
@@ -109,7 +129,11 @@ class RelatedPostsQuery
         return $args;
     }
 
-    /** A public request has it from its verified host facts; the editor reads its own preview. */
+    /**
+     * A public request has it from its verified host facts; the editor reads its own preview.
+     *
+     * @since 1.0.0
+     */
     private function current_post(array $settings): ?WP_Post
     {
         $id = array_key_exists(RelatedPostsSettings::CURRENT_POST_ID, $settings)

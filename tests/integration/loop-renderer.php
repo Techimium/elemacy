@@ -7,7 +7,9 @@ use Elemacy\Elementor\Rendering\ClassicCssRenderer;
 use Elemacy\Loop\Contracts\LoopItemInterface;
 use Elemacy\Loop\LoopContext;
 use Elemacy\Loop\Items\PostLoopItem;
+use Elemacy\Loop\Rendering\LoopItemScope;
 use Elemacy\Loop\Rendering\LoopItemStyles;
+use Elemacy\Loop\Rendering\LoopRenderIdentity;
 use Elemacy\Loop\Rendering\LoopRenderer;
 use Elemacy\Loop\Rendering\TemplateRecursionGuard;
 use RuntimeException;
@@ -183,6 +185,93 @@ final class LoopRendererTest extends IntegrationTestCase
         self::assertNull(LoopContext::current(), 'Nothing should be left on the item stack after a render failure.');
 
         wp_delete_post($post_id, true);
+    }
+
+    public function testAnItemWhoseTemplateThrowsIsSkippedAndLoggedOnceWithoutAffectingItsNeighbours(): void
+    {
+        $template_id = $this->documents->create('Loop renderer failing item', 'loop', 'publish', [[
+            'id' => 'eac9501', 'elType' => 'widget', 'widgetType' => 'elemacy-fixture-thirdparty', 'settings' => [], 'elements' => [],
+        ]]);
+        $post_ids = [self::insertPost(), self::insertPost(), self::insertPost()];
+        $fail_second = static function () use ($post_ids): void {
+            if (get_the_ID() === $post_ids[1]) {
+                throw new RuntimeException('This item cannot render.');
+            }
+        };
+        $documents = \Elementor\Plugin::instance()->documents;
+        $document_before = $documents->get_current();
+        $level_before = ob_get_level();
+        $log = tempnam(sys_get_temp_dir(), 'elemacy-log-');
+        $previous_log = ini_set('error_log', $log);
+        // Otherwise only the first item runs the template's widgets.
+        update_option('elementor_element_cache_ttl', 'disable');
+        add_action('elementor/frontend/widget/before_render', $fail_second);
+
+        ob_start();
+        try {
+            $rendered = [];
+            $levels = [];
+            foreach ($post_ids as $occurrence => $post_id) {
+                $rendered[] = (new LoopRenderer())->render_item($template_id, new PostLoopItem(get_post($post_id)), 'placement', 'posts', $occurrence);
+                $levels[] = ob_get_level();
+            }
+            $document_after = $documents->get_current();
+            $output = ob_get_contents();
+        } finally {
+            while (ob_get_level() > $level_before) {
+                ob_end_clean();
+            }
+            remove_action('elementor/frontend/widget/before_render', $fail_second);
+            delete_option('elementor_element_cache_ttl');
+            ini_set('error_log', (string) $previous_log);
+            $logged = (string) file_get_contents($log);
+            unlink($log);
+        }
+
+        self::assertSame([true, false, true], $rendered);
+        self::assertSame(array_fill(0, 3, $level_before + 1), $levels, 'A failed item must close every output buffer it opened.');
+        self::assertSame($document_before, $document_after, 'A failed item must not stay the current document.');
+        self::assertSame(2, substr_count($output, 'data-elemacy-item='));
+        self::assertStringNotContainsString('data-elemacy-item="' . $post_ids[1] . '"', $output);
+        self::assertSame(1, substr_count($logged, 'This item cannot render.'), 'One failure is logged once: ' . $logged);
+        self::assertStringContainsString((string) $template_id, $logged);
+
+        foreach ($post_ids as $post_id) {
+            wp_delete_post($post_id, true);
+        }
+    }
+
+    public function testACardThatThrowsInsideItsOwnBufferIsSkippedAndLogged(): void
+    {
+        $post_id = self::insertPost();
+        $item = new PostLoopItem(get_post($post_id));
+        $level_before = ob_get_level();
+        $log = tempnam(sys_get_temp_dir(), 'elemacy-log-');
+        $previous_log = ini_set('error_log', $log);
+
+        ob_start();
+        try {
+            $ok = (new LoopItemScope())->render($item, new LoopRenderIdentity('placement', '0', 'posts', $item->get_identity(), 0, '', ''), 'posts', 0, 0, static function (): void {
+                ob_start();
+                echo 'half a card';
+                throw new RuntimeException('This card cannot render.');
+            });
+            $level_after = ob_get_level();
+            $output = ob_get_contents();
+        } finally {
+            while (ob_get_level() > $level_before) {
+                ob_end_clean();
+            }
+            ini_set('error_log', (string) $previous_log);
+            $logged = (string) file_get_contents($log);
+            unlink($log);
+            wp_delete_post($post_id, true);
+        }
+
+        self::assertFalse($ok);
+        self::assertSame($level_before + 1, $level_after);
+        self::assertSame('', $output);
+        self::assertSame(1, substr_count($logged, 'This card cannot render.'));
     }
 
     public function testSamePostRenderedByTwoWidgetsGetsIndependentDynamicCssScopes(): void

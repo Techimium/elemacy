@@ -17,40 +17,77 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Elementor widget that shows loop items built from a template in a carousel.
+ *
+ * @since 1.0.0
  */
 class LoopCarousel extends LoopWidget
 {
+    /**
+     * Returns the Loop Carousel widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-loop-carousel';
     }
 
+    /**
+     * Returns the Loop Carousel widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Loop Carousel', 'elemacy');
     }
 
+    /**
+     * Returns the Loop Carousel widget's icon.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-carousel';
     }
 
+    /**
+     * Returns the Loop Carousel widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['loop', 'carousel', 'slider', 'post', 'custom post type', 'dynamic'];
     }
 
+    /**
+     * `swiper` and `e-swiper` are Elementor's own slider script and style.
+     *
+     * @since 1.0.0
+     */
     public function get_style_depends()
     {
-        return ['elemacy-loop-carousel'];
+        return ['e-swiper', 'elemacy-loop-carousel'];
     }
 
+    /**
+     * Returns the Loop Carousel widget's script handles.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends()
     {
-        return ['elemacy-loop-carousel'];
+        return ['swiper', 'elemacy-loop-carousel'];
     }
 
+    /**
+     * Registers the Loop Carousel widget's controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->register_layout_section();
@@ -59,6 +96,11 @@ class LoopCarousel extends LoopWidget
         SliderStyleSection::register($this);
     }
 
+    /**
+     * Adds the Loop Carousel template and slide layout controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_layout_section()
     {
         $this->start_controls_section(
@@ -81,7 +123,7 @@ class LoopCarousel extends LoopWidget
             ]
         );
 
-        if (empty($this->get_loop_templates())) {
+        if ($this->has_no_loop_templates()) {
             $this->add_control(
                 'no_templates_notice',
                 [
@@ -103,16 +145,31 @@ class LoopCarousel extends LoopWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Returns the Loop Carousel widget's label for the item count control.
+     *
+     * @since 1.0.0
+     */
     public function items_count_label(): string
     {
         return esc_html__('Posts Count', 'elemacy');
     }
 
+    /**
+     * Returns the presenter that renders each Loop Carousel item from a template.
+     *
+     * @since 1.0.0
+     */
     protected function item_presenter(): ItemPresenterInterface
     {
         return Container::instance()->singleton(TemplateItemPresenter::class);
     }
 
+    /**
+     * Renders the carousel, or an editor warning when the template or source is missing.
+     *
+     * @since 1.0.0
+     */
     protected function render_loop(): void
     {
         $settings = $this->get_settings_for_display();

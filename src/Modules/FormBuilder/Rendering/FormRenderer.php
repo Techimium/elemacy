@@ -19,32 +19,65 @@ defined('ABSPATH') || exit;
  * The markup holds nothing that expires or differs per visitor, so cached
  * pages keep working. DOM IDs are unique per rendered instance.
  *
- * @internal
+ * @since 1.0.0
  */
 final class FormRenderer
 {
+    /**
+     * Allowed column widths of a field or button, in percent.
+     *
+     * @since 1.0.0
+     */
     private const COLUMNS = ['20', '25', '33', '40', '50', '60', '66', '75', '80', '100'];
 
-    /** @var array<string, int> How often each form was rendered in this request. */
+    /**
+     * Counts how often each form was rendered in this request.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, int> How often each form was rendered in this request.
+     */
     private static array $rendered = [];
 
+    /**
+     * Holds the registry of form field types.
+     *
+     * @since 1.0.0
+     *
+     * @var FieldTypeRegistry
+     */
     private FieldTypeRegistry $types;
 
+    /**
+     * Sets up the renderer with the field type registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(FieldTypeRegistry $types)
     {
         $this->types = $types;
     }
 
-    /** Forgets the per-request instance counts (RequestState). */
+    /**
+     * Forgets the per-request instance counts (RequestState).
+     *
+     * @since 1.0.0
+     */
     public static function reset(): void
     {
         self::$rendered = [];
     }
 
     /**
+     * Returns the full HTML of a form, including hidden fields, honeypot and button.
+     *
+     * @since 1.0.0
+     *
      * @param FormDefinition $form The saved form.
      * @param array          $view show_labels (bool, default true), button_text (string),
-     *                             button_column (one of the column widths, default '100').
+     *                             button_column (one of the column widths, default '100'),
+     *                             field_classes (an extra class per field ID, for a builder
+     *                             that styles single fields).
      */
     public function render(FormDefinition $form, array $view = []): string
     {
@@ -64,7 +97,7 @@ final class FormRenderer
 
             // A type whose add-on is inactive renders nothing and is not validated.
             if (null !== $type) {
-                $html .= $this->field($type, $field, $context, $show_labels);
+                $html .= $this->field($type, $field, $context, $show_labels, (string) ($view['field_classes'][$field->id()] ?? ''));
             }
         }
 
@@ -76,7 +109,12 @@ final class FormRenderer
         return $html . '</form>';
     }
 
-    private function field(FieldTypeInterface $type, Field $field, RenderContext $context, bool $show_labels): string
+    /**
+     * Returns one field's control with its wrapper, label and error slot.
+     *
+     * @since 1.0.0
+     */
+    private function field(FieldTypeInterface $type, Field $field, RenderContext $context, bool $show_labels, string $extra_class = ''): string
     {
         $control = $type->render_control($field, $context);
         $layout = $type->layout();
@@ -89,6 +127,10 @@ final class FormRenderer
 
         if ($field->is_required()) {
             $classes[] = 'elemacy-form-field-required';
+        }
+
+        if ('' !== $extra_class) {
+            $classes[] = sanitize_html_class($extra_class);
         }
 
         $html = '<div class="' . esc_attr(implode(' ', $classes)) . '" data-field-id="' . esc_attr($field->id()) . '">';
@@ -112,6 +154,11 @@ final class FormRenderer
         return $html . '<span class="elemacy-form-error" id="' . esc_attr($context->error_id($field)) . '" role="alert" hidden></span></div>';
     }
 
+    /**
+     * Returns the hidden input that traps bots.
+     *
+     * @since 1.0.0
+     */
     private function honeypot(RenderContext $context): string
     {
         $id = $context->control_id(new Field('hp', 'text', '', []));
@@ -122,7 +169,11 @@ final class FormRenderer
             . '</div>';
     }
 
-    /** The DOM ID prefix: elemacy-form-{owner}-{form}, plus -{n} from the second instance in a request on. */
+    /**
+     * The DOM ID prefix: elemacy-form-{owner}-{form}, plus -{n} from the second instance in a request on.
+     *
+     * @since 1.0.0
+     */
     private function prefix(FormDefinition $form): string
     {
         $base = 'elemacy-form-' . $form->owner() . '-' . sanitize_html_class($form->id());
@@ -131,7 +182,13 @@ final class FormRenderer
         return self::$rendered[$base] > 1 ? $base . '-' . self::$rendered[$base] : $base;
     }
 
-    /** @param mixed $value */
+    /**
+     * Returns the width when it is an allowed column width, or 100.
+     *
+     * @since 1.0.0
+     *
+     * @param mixed $value
+     */
     private static function column($value): string
     {
         $value = is_scalar($value) ? (string) $value : '';
@@ -139,6 +196,11 @@ final class FormRenderer
         return in_array($value, self::COLUMNS, true) ? $value : '100';
     }
 
+    /**
+     * Returns a hidden input with an escaped name and value.
+     *
+     * @since 1.0.0
+     */
     private static function hidden(string $name, string $value): string
     {
         return '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '">';

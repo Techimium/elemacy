@@ -10,26 +10,47 @@ use Elemacy\Conditions\DTO\ConditionRuleDTO;
 use Elemacy\Support\PostTypes;
 
 /**
- * @internal
+ * The display condition that matches the archives of a post type.
+ *
+ * @since 1.0.0
  */
 class PostType extends BaseCondition
 {
+    /**
+     * Returns the Post Type Archive condition's identifier.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'archive/post_type';
     }
 
+    /**
+     * Returns the Post Type Archive condition's type, which is archive.
+     *
+     * @since 1.0.0
+     */
     public function get_type(): string
     {
         return 'archive';
     }
 
+    /**
+     * Returns the Post Type Archive condition's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return __('Post Type Archive', 'elemacy');
     }
 
-    /** One post type archive with a value; every archive without one. */
+    /**
+     * One post type archive with a value; every archive without one.
+     *
+     * @since 1.0.0
+     */
     public function get_specificity(ConditionRuleDTO $rule): int
     {
         return Specificity::narrowed($rule->value, Specificity::TYPE, Specificity::SECTION);
@@ -40,6 +61,8 @@ class PostType extends BaseCondition
      * empty archive matches as a full one does. A post type's archives are
      * its own archive (the blog index for Posts), the archive of any
      * taxonomy registered for it, and, for Posts, date and author archives.
+     *
+     * @since 1.0.0
      */
     public function check(ConditionRuleDTO $rule): bool
     {
@@ -56,6 +79,11 @@ class PostType extends BaseCondition
         return is_post_type_archive($value) || $this->is_taxonomy_archive_of($value);
     }
 
+    /**
+     * Checks for a term archive whose taxonomy is registered for the post type.
+     *
+     * @since 1.0.0
+     */
     private function is_taxonomy_archive_of(string $post_type): bool
     {
         if (!is_category() && !is_tag() && !is_tax()) {
@@ -68,6 +96,11 @@ class PostType extends BaseCondition
         return $taxonomy && in_array($post_type, (array) $taxonomy->object_type, true);
     }
 
+    /**
+     * Returns the post types offered as the Post Type Archive condition's values.
+     *
+     * @since 1.0.0
+     */
     public function get_sub_values(): array
     {
         return PostTypes::as_sub_values();

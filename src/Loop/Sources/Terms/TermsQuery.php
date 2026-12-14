@@ -16,10 +16,15 @@ use WP_Term_Query;
  * widget/document dependency; TaxonomyDataSource delegates get_items() and
  * sanitize_ajax_settings() to an instance of this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class TermsQuery
 {
+    /**
+     * Queries terms and counts the total to work out the number of pages.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         $settings = PublicLoopLimits::bound_ajax_page_size($settings, TermsSettings::NUMBER);
@@ -52,6 +57,11 @@ class TermsQuery
         return new LoopResultDTO($items, $total_items, $max_num_pages, true);
     }
 
+    /**
+     * Builds the term query arguments, including paging and the excluded current term.
+     *
+     * @since 1.0.0
+     */
     protected function build_query_args(array $settings): array
     {
         $args = [
@@ -89,6 +99,11 @@ class TermsQuery
         return $args;
     }
 
+    /**
+     * Validates request settings for a terms page, throwing on a non-public taxonomy.
+     *
+     * @since 1.0.0
+     */
     public function sanitize_ajax_settings(array $raw_settings, int $paged): array
     {
         $taxonomy = isset($raw_settings[TermsSettings::TAXONOMY]) ? sanitize_key((string) $raw_settings[TermsSettings::TAXONOMY]) : '';

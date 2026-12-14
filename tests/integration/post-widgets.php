@@ -36,6 +36,8 @@ final class PostWidgetsTest extends IntegrationTestCase
     private array $posts = [];
     /** @var int[] */
     private array $terms = [];
+    /** @var int[] */
+    private array $users = [];
 
     protected function setUp(): void
     {
@@ -53,6 +55,10 @@ final class PostWidgetsTest extends IntegrationTestCase
             }
             foreach ($this->terms as $id) {
                 wp_delete_term($id, 'category');
+            }
+            require_once ABSPATH . 'wp-admin/includes/user.php';
+            foreach ($this->users as $id) {
+                wp_delete_user($id);
             }
             unregister_post_type(self::TYPE);
         } finally {
@@ -141,6 +147,30 @@ final class PostWidgetsTest extends IntegrationTestCase
         self::assertCount(2, $classic);
         self::assertSame($classic, $this->itemHtml($endpoint['items']), 'A later page renders the same cards as the same page opened directly.');
         self::assertSame(0, $endpoint['next_page']);
+    }
+
+    public function testANewListLimitedToAnAuthorNeverShowsAnotherAuthorsStickyPost(): void
+    {
+        $shown = [$this->author(), $this->author()];
+        $own = [];
+        foreach (range(1, 4) as $i) {
+            $own[] = $this->listing('Own ' . $i, ['post_type' => 'post', 'post_author' => $shown[0], 'post_date' => sprintf('2024-02-%02d 10:00:00', 10 - $i)]);
+        }
+        $sticky = $this->listing('Sticky', ['post_type' => 'post', 'post_author' => $shown[1], 'post_date' => '2024-01-01 10:00:00']);
+        $owner = $this->host([
+            'data_source' => 'posts', 'post_type' => 'post', 'posts_include_authors' => [$shown[0]],
+            'pagination_type' => 'load_more', 'posts_per_page' => 2,
+        ]);
+        stick_post($sticky);
+
+        try {
+            $this->request->visit(get_permalink($owner));
+
+            self::assertSame(array_slice($own, 0, 2), $this->itemIds($this->renderWidget($owner)));
+            self::assertSame(array_slice($own, 2, 2), $this->itemIds($this->endpointPage($owner, 2)['items']));
+        } finally {
+            unstick_post($sticky);
+        }
     }
 
     public function testPerRowOverridesAreKeptOnLaterPages(): void
@@ -562,6 +592,79 @@ final class PostWidgetsTest extends IntegrationTestCase
     }
 
     /** @return string[] */
+    // ---- Query cost (task 6.4) ----------------------------------------------
+
+    /**
+     * A card's featured image needs its attachment post and its metadata.
+     * Loaded one card at a time that is two queries per card; the page of
+     * cards loads them together instead.
+     */
+    public function testTwelveCardsWithImagesLoadTheirImagesTogether(): void
+    {
+        $attachments = [];
+        foreach (range(1, 12) as $i) {
+            $listing = $this->listing('Pictured listing ' . $i);
+            $attachment = wp_insert_attachment(['post_title' => 'Picture ' . $i, 'post_mime_type' => 'image/png', 'post_status' => 'inherit'], false, $listing, true);
+            self::assertIsInt($attachment);
+            $this->posts[] = $attachment;
+            update_post_meta($attachment, '_wp_attached_file', 'fixture/picture-' . $i . '.png');
+            wp_update_attachment_metadata($attachment, ['width' => 640, 'height' => 480, 'file' => 'fixture/picture-' . $i . '.png', 'sizes' => []]);
+            update_post_meta($listing, '_thumbnail_id', $attachment);
+            $attachments[] = $attachment;
+        }
+        $owner = $this->host($this->settings(['posts_per_page' => 12]));
+        $this->request->visit(get_permalink($owner));
+        foreach ($attachments as $attachment) {
+            clean_post_cache($attachment);
+        }
+
+        [$html, $queries] = $this->recordQueries(fn (): string => $this->renderWidget($owner));
+
+        self::assertSame(12, substr_count($html, '<img '), 'Every card shows its image.');
+        $one_by_one = array_filter($queries, static function (string $sql) use ($attachments): bool {
+            return (bool) preg_match('/\bWHERE\s+ID\s*=\s*(\d+)/i', $sql, $match) && in_array((int) $match[1], $attachments, true)
+                || (bool) preg_match('/\bpost_id\s+IN\s*\(\s*(\d+)\s*\)/i', $sql, $match) && in_array((int) $match[1], $attachments, true);
+        });
+        self::assertSame([], array_values($one_by_one), 'No card loads its image on its own.');
+        self::assertLessThan(24, count($queries), 'Twelve cards with images cost a few queries, not two each: ' . implode("\n", $queries));
+    }
+
+    public function testAGridWithoutPaginationDoesNotCountEveryMatch(): void
+    {
+        $query = $this->stored_posts(4, 'Counted');
+        $plain = $this->host($this->settings($query + ['posts_per_page' => 2]));
+        $paged = $this->host($this->settings($query + ['posts_per_page' => 2, 'pagination_type' => 'numbers']));
+
+        $this->request->visit(get_permalink($plain));
+        [$html, $queries] = $this->recordQueries(fn (): string => $this->renderWidget($plain));
+        self::assertSame(2, count($this->itemIds($html)));
+        self::assertSame([], array_values(preg_grep('/FOUND_ROWS/i', $queries)), 'A grid without pagination never counts every match.');
+
+        $this->request->visit(get_permalink($paged));
+        [$html, $queries] = $this->recordQueries(fn (): string => $this->renderWidget($paged));
+        self::assertNotSame([], preg_grep('/FOUND_ROWS/i', $queries), 'A paginated grid still counts its pages.');
+        self::assertStringContainsString('elemacy-pagination', $html, 'The paginated grid still shows its page links.');
+    }
+
+    /** @return array{0: mixed, 1: string[]} What the callback returned, and every SQL query it ran. */
+    private function recordQueries(callable $run): array
+    {
+        $queries = [];
+        $record = static function ($sql) use (&$queries) {
+            $queries[] = (string) $sql;
+
+            return $sql;
+        };
+        add_filter('query', $record);
+        try {
+            $result = $run();
+        } finally {
+            remove_filter('query', $record);
+        }
+
+        return [$result, $queries];
+    }
+
     private function offered_sources(string $widget): array
     {
         $method = new \ReflectionMethod(Plugin::instance()->widgets_manager->get_widget_types($widget), 'available_sources');
@@ -595,6 +698,16 @@ final class PostWidgetsTest extends IntegrationTestCase
         }
 
         return ['post_type' => 'post', 'posts_include_terms' => [(int) $term['term_id']]];
+    }
+
+    private function author(): int
+    {
+        $login = 'elemacy_pw_' . bin2hex(random_bytes(4));
+        $id = wp_insert_user(['user_login' => $login, 'user_pass' => wp_generate_password(32), 'user_email' => $login . '@example.invalid', 'role' => 'author']);
+        self::assertIsInt($id);
+        $this->users[] = $id;
+
+        return $id;
     }
 
     private function listing(string $title, array $post = []): int

@@ -13,12 +13,24 @@ defined('ABSPATH') || exit;
  * future Elementor version could restructure behind one adapter instead of
  * three call sites inline in the renderer itself.
  *
- * @internal
+ * @since 1.0.0
  */
 class AtomicElementsAdapter
 {
+    /**
+     * Checks which Elementor features are available.
+     *
+     * @since 1.0.0
+     *
+     * @var Capabilities
+     */
     protected Capabilities $capabilities;
 
+    /**
+     * Sets up the adapter with an Elementor capability checker.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?Capabilities $capabilities = null)
     {
         $this->capabilities = $capabilities ?? new Capabilities();
@@ -27,6 +39,8 @@ class AtomicElementsAdapter
     /**
      * Whether the Atomic element-traversal capability this adapter wraps is
      * actually present on the installed Elementor.
+     *
+     * @since 1.0.0
      */
     public function available(): bool
     {
@@ -37,6 +51,8 @@ class AtomicElementsAdapter
      * Every atomic element's own `styles` definition on $post_id, one array
      * per element, kept separate and unfiltered. Empty (never a fatal) when
      * the Atomic Widgets capability is absent.
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return array<int, array>
@@ -68,6 +84,8 @@ class AtomicElementsAdapter
 
     /**
      * Whether $value (recursively) contains an Atomic dynamic-tag-bound value.
+     *
+     * @since 1.0.0
      *
      * @param mixed $value
      * @return bool

@@ -12,11 +12,17 @@ use Elemacy\Loop\Access\PublicLoopLimits;
  * public request, and turning them into WP_Query arguments. Every filter is
  * off by default, so a query with none of them set is unchanged.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PostsFilters
 {
-    /** @var array<string, string> Date range choice => how far back it reaches. */
+    /**
+     * Date range choices mapped to how far back each one reaches.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, string> Date range choice => how far back it reaches.
+     */
     public const DATE_RANGES = [
         'day' => '-1 day',
         'week' => '-1 week',
@@ -24,17 +30,58 @@ final class PostsFilters
         'quarter' => '-3 months',
         'year' => '-1 year',
     ];
+    /**
+     * Date range value that applies no date filter.
+     *
+     * @since 1.0.0
+     */
     public const DATE_RANGE_ANY = '';
+    /**
+     * Date range value that uses the chosen after and before dates.
+     *
+     * @since 1.0.0
+     */
     public const DATE_RANGE_CUSTOM = 'custom';
 
+    /**
+     * Comparison operators allowed in a custom field condition.
+     *
+     * @since 1.0.0
+     */
     public const COMPARISONS = ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS'];
 
+    /**
+     * Operators that compare numeric values as numbers.
+     *
+     * @since 1.0.0
+     */
     private const NUMERIC_COMPARISONS = ['>', '>=', '<', '<='];
+    /**
+     * Operators that take no value.
+     *
+     * @since 1.0.0
+     */
     private const VALUELESS_COMPARISONS = ['EXISTS', 'NOT EXISTS'];
+    /**
+     * Most IDs kept from one ID list.
+     *
+     * @since 1.0.0
+     */
     private const MAX_IDS = 100;
+    /**
+     * Most custom field conditions kept for one query.
+     *
+     * @since 1.0.0
+     */
     private const MAX_META_CONDITIONS = 10;
 
-    /** @var string[] The saved settings holding lists of IDs. */
+    /**
+     * Saved settings that hold lists of IDs.
+     *
+     * @since 1.0.0
+     *
+     * @var string[] The saved settings holding lists of IDs.
+     */
     private const ID_LISTS = [
         PostsSettings::INCLUDE_TERMS,
         PostsSettings::INCLUDE_AUTHORS,
@@ -45,6 +92,8 @@ final class PostsFilters
 
     /**
      * The filter settings a public request may use, from saved settings only.
+     *
+     * @since 1.0.0
      *
      * @param array $raw Saved settings.
      * @return array
@@ -78,6 +127,8 @@ final class PostsFilters
      * Whether this list skips posts already shown. A public query's own
      * settings already say so: sanitize() kept the switch only for a list
      * without pagination, and the query's pagination_type is not the saved one.
+     *
+     * @since 1.0.0
      */
     public static function avoids_duplicates(array $settings): bool
     {
@@ -87,6 +138,8 @@ final class PostsFilters
 
     /**
      * Adds the filters' arguments to a query.
+     *
+     * @since 1.0.0
      *
      * @param array $args     WP_Query arguments built so far.
      * @param array $settings Sanitized public settings, or the editor's own.
@@ -107,6 +160,11 @@ final class PostsFilters
         return $args;
     }
 
+    /**
+     * Adds taxonomy clauses for the included and excluded terms.
+     *
+     * @since 1.0.0
+     */
     private static function apply_terms(array $args, array $settings): array
     {
         $taxonomies = get_object_taxonomies((string) $args['post_type']);
@@ -126,6 +184,8 @@ final class PostsFilters
      * One clause per taxonomy, so a post must match each chosen taxonomy and
      * at least one term within it. A term whose taxonomy this post type does
      * not have is dropped.
+     *
+     * @since 1.0.0
      *
      * @param mixed    $ids        Saved term IDs.
      * @param string[] $taxonomies The queried post type's taxonomies.
@@ -158,6 +218,11 @@ final class PostsFilters
         return $clauses;
     }
 
+    /**
+     * Adds the author and excluded post ID filters to the query.
+     *
+     * @since 1.0.0
+     */
     private static function apply_ids(array $args, array $settings): array
     {
         $include_authors = self::id_list_or_empty($settings[PostsSettings::INCLUDE_AUTHORS] ?? []);
@@ -177,6 +242,11 @@ final class PostsFilters
         return $args;
     }
 
+    /**
+     * Adds the preset or custom date range to the query.
+     *
+     * @since 1.0.0
+     */
     private static function apply_date(array $args, array $settings): array
     {
         $range = (string) ($settings[PostsSettings::DATE_RANGE] ?? self::DATE_RANGE_ANY);
@@ -206,6 +276,11 @@ final class PostsFilters
         return $args;
     }
 
+    /**
+     * Adds the custom field conditions to the query.
+     *
+     * @since 1.0.0
+     */
     private static function apply_meta(array $args, array $settings): array
     {
         $clauses = [];
@@ -233,6 +308,11 @@ final class PostsFilters
         return $args;
     }
 
+    /**
+     * Fixes up ID ordering and sets the meta key used by custom field ordering.
+     *
+     * @since 1.0.0
+     */
     private static function apply_order(array $args, array $settings): array
     {
         $order_by = $args['orderby'] ?? '';
@@ -255,6 +335,10 @@ final class PostsFilters
     }
 
     /**
+     * Returns unique positive IDs from a saved list, throwing on malformed input.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value Saved list.
      * @return int[]
      * @throws ValidationException On a value that is not a list of IDs.
@@ -284,6 +368,8 @@ final class PostsFilters
      * Reads a list that is already sanitized, or the editor's own settings,
      * where a malformed value simply filters nothing.
      *
+     * @since 1.0.0
+     *
      * @param mixed $value
      * @return int[]
      */
@@ -296,12 +382,21 @@ final class PostsFilters
         }
     }
 
+    /**
+     * Checks whether a date range value is a preset or custom.
+     *
+     * @since 1.0.0
+     */
     private static function known_range(string $range): bool
     {
         return self::DATE_RANGE_CUSTOM === $range || isset(self::DATE_RANGES[$range]);
     }
 
     /**
+     * Returns a date string in the accepted format, or an empty string.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value Saved date.
      * @return string The date, or empty when it is not one.
      */
@@ -315,6 +410,10 @@ final class PostsFilters
     }
 
     /**
+     * Returns the valid custom field conditions, throwing on malformed input.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value Saved repeater rows.
      * @return array<int, array{key: string, compare: string, value: string}>
      * @throws ValidationException On a value that is not a list of rows.
@@ -352,6 +451,10 @@ final class PostsFilters
     }
 
     /**
+     * Returns the custom field conditions, or none when they are malformed.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value
      * @return array<int, array{key: string, compare: string, value: string}>
      */
@@ -365,6 +468,10 @@ final class PostsFilters
     }
 
     /**
+     * Returns a sanitized custom field key, or an empty string if it is protected.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value Saved field name.
      * @return string The name, or empty for an unusable or protected key.
      */

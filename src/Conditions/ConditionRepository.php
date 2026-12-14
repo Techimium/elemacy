@@ -11,13 +11,22 @@ use Elemacy\Http\Exceptions\ValidationException;
  * The one place display-condition rules are persisted, so ThemeBuilder templates
  * and Popups read/write them the same way instead of re-implementing storage.
  *
- * @internal
+ * @since 1.0.0
  */
 class ConditionRepository
 {
+    /**
+     * Post meta key that stores an item's display condition rules.
+     *
+     * @since 1.0.0
+     */
     public const META_KEY = '_elemacy_conditions';
 
     /**
+     * Returns the display condition rules stored on a post.
+     *
+     * @since 1.0.0
+     *
      * @return ConditionRuleDTO[]
      */
     public function get(int $post_id): array
@@ -28,6 +37,10 @@ class ConditionRepository
     }
 
     /**
+     * Replaces the display condition rules stored on a post.
+     *
+     * @since 1.0.0
+     *
      * @param int   $post_id The library item whose targeting is replaced.
      * @param array $rules ConditionRuleDTOs and/or their array form.
      * @throws \Elemacy\Http\Exceptions\ValidationException Unsupported input
@@ -47,6 +60,8 @@ class ConditionRepository
      * valueless, so saving an unrelated field never fails and never rewrites
      * it; it stays preserved and suspends the item, or matches nothing, as
      * before. Templates and popups both check their rules here before saving.
+     *
+     * @since 1.0.0
      *
      * @param int   $post_id The item being updated, or 0 when creating.
      * @param array $rules ConditionRuleDTOs and/or their array form.
@@ -87,6 +102,11 @@ class ConditionRepository
         }
     }
 
+    /**
+     * Converts rules to their stored array form, giving each an ID if missing.
+     *
+     * @since 1.0.0
+     */
     protected function normalize(array $rules): array
     {
         return array_map(function (ConditionRuleDTO $dto): array {

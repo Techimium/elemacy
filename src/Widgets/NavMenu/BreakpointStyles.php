@@ -14,14 +14,24 @@ use Elementor\Plugin;
  * and toggle always agree. Laptop and Widescreen are not offered: the dropdown is
  * a mobile pattern.
  *
- * @internal
+ * @since 1.0.0
  */
 final class BreakpointStyles
 {
-    /** Eligible breakpoints, in the order the control lists them. */
+    /**
+     * Eligible breakpoints, in the order the control lists them.
+     *
+     * @since 1.0.0
+     */
     private const KEYS = ['mobile', 'mobile_extra', 'tablet', 'tablet_extra'];
 
-    /** @return array<string, array{label: string, value: int}> Active eligible breakpoints by key. */
+    /**
+     * Returns the active mobile and tablet breakpoints a menu can collapse at.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, array{label: string, value: int}> Active eligible breakpoints by key.
+     */
     public static function breakpoints(): array
     {
         $manager = Plugin::$instance->breakpoints ?? null;
@@ -58,6 +68,8 @@ final class BreakpointStyles
     /**
      * At or below a widget's breakpoint the main menu hides; above it the toggle
      * and the mobile dropdown hide.
+     *
+     * @since 1.0.0
      */
     public static function css(): string
     {

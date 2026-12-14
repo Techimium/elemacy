@@ -151,21 +151,20 @@ check('ItemAddressResolver memoizes rebuilt prefixes within one instance, so a s
 
 check('ItemAddressResolver::fingerprint() changes when any step\'s fingerprint changes, and the registry refuses a different second resolver for one kind', static function () {
     $registry = new \Elemacy\Loop\Address\AddressStepResolverRegistry();
-    $registry->register(new CountingStepResolver('post'));
+    $first    = new CountingStepResolver('post');
+    $registry->register($first);
     $resolver = new \Elemacy\Loop\Address\ItemAddressResolver($registry);
     $address = new ItemAddress([new AddressStep('post', '5')]);
 
     $a = $resolver->fingerprint($address, [new FixedLoopItem('one')]);
     $b = $resolver->fingerprint($address, [new FixedLoopItem('two')]);
 
-    $threw = false;
-    try {
-        $registry->register(new CountingStepResolver('post', ['a different resolver for the same kind']));
-    } catch (\Throwable $error) {
-        $threw = true;
-    }
+    // Refused with a notice, never an exception: the first resolver stays.
+    $registry->register(new CountingStepResolver('post', ['a different resolver for the same kind']));
 
-    return $a !== $b && $a === $resolver->fingerprint($address, [new FixedLoopItem('one')]) && $threw;
+    return $a !== $b
+        && $a === $resolver->fingerprint($address, [new FixedLoopItem('one')])
+        && $registry->get('post') === $first;
 });
 
 /* ── Loop\LoopContext frames ──────────────── */

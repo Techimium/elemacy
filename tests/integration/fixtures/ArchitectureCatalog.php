@@ -76,9 +76,9 @@ final class ArchitectureCatalog
                 'users_orderby' => 'ID', 'users_order' => 'ASC',
             ],
             'acf_repeater' => [
-                'data_source' => 'acf_repeater', 'repeater_field' => $catalog['acf']['name'],
-                'source_type' => 'specific_post', 'specific_post_id' => $catalog['posts']['published'],
-                'rows_number' => 2, 'rows_offset' => 0,
+                'data_source' => 'acf_repeater', 'acf_repeater_field' => $catalog['acf']['name'],
+                'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $catalog['posts']['published'],
+                'acf_repeater_number' => 2, 'acf_repeater_offset' => 0,
             ],
         ];
         $grid = $catalog['sources']['posts'] + [

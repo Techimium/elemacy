@@ -28,24 +28,64 @@ use WP_Query;
  * today). Lives in Core because these items sit on the always-registered
  * library CPT and are not owned by any toggleable module.
  *
- * @internal
+ * @since 1.0.0
  */
 class BlockTemplateService
 {
+    /**
+     * Library group of block templates.
+     *
+     * @since 1.0.0
+     */
     public const GROUP = 'block';
 
     /**
      * Default page size when the request omits (or under/over-shoots) per_page.
      *
+     * @since 1.0.0
+     *
      * @var int
      */
     public const DEFAULT_PER_PAGE = 20;
 
+    /**
+     * Repository for library posts and their meta.
+     *
+     * @since 1.0.0
+     *
+     * @var LibraryRepository
+     */
     protected LibraryRepository $repository;
+    /**
+     * Writes library documents and keeps their type in step.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentWriter
+     */
     protected DocumentWriter $writer;
+    /**
+     * Copies library documents.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentDuplicator
+     */
     protected DocumentDuplicator $duplicator;
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
 
+    /**
+     * Sets up the repository and services used for block templates.
+     *
+     * @since 1.0.0
+     */
     public function __construct(
         LibraryRepository $repository,
         DocumentWriter $writer,
@@ -60,6 +100,8 @@ class BlockTemplateService
 
     /**
      * A page of block templates (BlockTemplateDTO items) matching the filter, plus pagination totals.
+     *
+     * @since 1.0.0
      */
     public function get_all(BlockTemplateListFilterDTO $filter_dto): PaginatedResultDTO
     {
@@ -78,6 +120,8 @@ class BlockTemplateService
      * callers (e.g. an Elementor control's option list) that need the full set
      * rather than one REST page.
      *
+     * @since 1.0.0
+     *
      * @return BlockTemplateDTO[]
      */
     public function get_all_unbounded(BlockTemplateListFilterDTO $filter_dto): array
@@ -85,6 +129,11 @@ class BlockTemplateService
         return $this->hydrate($this->query($filter_dto, -1, 1));
     }
 
+    /**
+     * Runs the post query for block templates that match the filter.
+     *
+     * @since 1.0.0
+     */
     private function query(BlockTemplateListFilterDTO $filter_dto, int $per_page, int $page): WP_Query
     {
         $query_args = [
@@ -129,6 +178,10 @@ class BlockTemplateService
     }
 
     /**
+     * Turns the posts of a query into block template data objects.
+     *
+     * @since 1.0.0
+     *
      * @return BlockTemplateDTO[]
      */
     private function hydrate(WP_Query $query): array
@@ -146,6 +199,11 @@ class BlockTemplateService
         return $templates;
     }
 
+    /**
+     * Returns the block template with this ID, or null.
+     *
+     * @since 1.0.0
+     */
     public function get(int $id): ?BlockTemplateDTO
     {
         $post = $this->repository->find($id);
@@ -157,6 +215,11 @@ class BlockTemplateService
         return $this->create_dto($post);
     }
 
+    /**
+     * Returns the block template with this ID, or throws when it is not found.
+     *
+     * @since 1.0.0
+     */
     public function get_or_fail(int $id): BlockTemplateDTO
     {
         $template = $this->get($id);
@@ -168,6 +231,11 @@ class BlockTemplateService
         return $template;
     }
 
+    /**
+     * Creates a block template with its editor defaults.
+     *
+     * @since 1.0.0
+     */
     public function create(CreateBlockTemplateDTO $dto): BlockTemplateDTO
     {
         $post_id = $this->writer->create(self::GROUP, [
@@ -181,6 +249,11 @@ class BlockTemplateService
         return $this->create_dto(get_post($post_id));
     }
 
+    /**
+     * Updates a block template's title, status and type.
+     *
+     * @since 1.0.0
+     */
     public function update(int $id, UpdateBlockTemplateDTO $dto): BlockTemplateDTO
     {
         $post_fields = [];
@@ -199,6 +272,11 @@ class BlockTemplateService
         return $this->create_dto(get_post($id));
     }
 
+    /**
+     * Copies a block template as a draft and returns the copy.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(int $id): BlockTemplateDTO
     {
         $new_id = $this->duplicator->duplicate($id, self::GROUP);
@@ -209,6 +287,11 @@ class BlockTemplateService
         return $this->create_dto(get_post($new_id));
     }
 
+    /**
+     * Permanently deletes a block template.
+     *
+     * @since 1.0.0
+     */
     public function delete(int $id): bool
     {
         $this->writer->owned_or_fail($id, self::GROUP);
@@ -223,6 +306,8 @@ class BlockTemplateService
      * Canvas (no theme header/footer) and builder edit mode — reasserted
      * unconditionally so a duplicate whose source predates these defaults
      * still gets them.
+     *
+     * @since 1.0.0
      */
     protected function apply_editor_defaults(int $id): void
     {
@@ -231,6 +316,10 @@ class BlockTemplateService
     }
 
     /**
+     * Announces that a block template has changed.
+     *
+     * @since 1.0.0
+     *
      * @param int                                                                                                $id
      * @param LibraryChanged::CREATED|LibraryChanged::UPDATED|LibraryChanged::DUPLICATED|LibraryChanged::DELETED $action
      */
@@ -238,11 +327,14 @@ class BlockTemplateService
     {
         $type = (string) $this->repository->get_meta($id, MetaKeys::TEMPLATE_TYPE);
 
+        /** This action is documented in elemacy/src/Modules/Popups/Services/PopupService.php */
         do_action(Hooks::LIBRARY_CHANGED_ACTION, new LibraryChanged($id, self::GROUP, $type, $action));
     }
 
     /**
      * The library item types this service is responsible for.
+     *
+     * @since 1.0.0
      *
      * @return string[]
      */
@@ -251,6 +343,11 @@ class BlockTemplateService
         return $this->types->names_in_group(self::GROUP);
     }
 
+    /**
+     * Builds the block template data object from a post.
+     *
+     * @since 1.0.0
+     */
     protected function create_dto(WP_Post $post): BlockTemplateDTO
     {
         $dto = new BlockTemplateDTO();

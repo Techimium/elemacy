@@ -1,6 +1,7 @@
 <?php
 namespace Elemacy\Modules\DynamicTags\Tags\Archive;
 
+use Elemacy\Modules\DynamicTags\Support\VisitorText;
 use Elementor\Controls_Manager;
 use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
@@ -10,30 +11,57 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that outputs the archive or search results title.
+ *
+ * @since 1.0.0
  */
 class ArchiveTitle extends Tag
 {
+    /**
+     * Returns the Archive Title tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-archive-title';
     }
 
+    /**
+     * Returns the Archive Title tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Archive Title', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the Archive Title tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the Archive Title tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::TEXT_CATEGORY];
     }
 
+    /**
+     * Registers the Archive Title tag's Remove Prefix switch.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -47,6 +75,11 @@ class ArchiveTitle extends Tag
         );
     }
 
+    /**
+     * Prints the archive title, or a search results heading on search pages.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         // WordPress's archive title has no search case and would say "Archives".
@@ -54,7 +87,7 @@ class ArchiveTitle extends Tag
         // kind's prefix) does not apply. get_search_query() is already escaped.
         if (is_search()) {
             /* translators: %s: the visitor's search term. */
-            echo wp_kses_post(sprintf(esc_html__('Search Results for: %s', 'elemacy'), get_search_query()));
+            echo VisitorText::without_shortcodes(wp_kses_post(sprintf(esc_html__('Search Results for: %s', 'elemacy'), get_search_query()))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
 
             return;
         }

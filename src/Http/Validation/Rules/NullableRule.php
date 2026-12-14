@@ -8,12 +8,13 @@ defined('ABSPATH') || exit;
  * Validates that a value is present and null.
  *
  * @since 1.0.0
- * @api
  */
 class NullableRule extends BaseRule
 {
     /**
      * Check for strict data type
+     *
+     * @since 1.0.0
      *
      * @var bool
      */
@@ -21,6 +22,8 @@ class NullableRule extends BaseRule
 
     /**
      * Determine if the value is present and can be null.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -31,6 +34,8 @@ class NullableRule extends BaseRule
 
     /**
      * Get the error message for a missing required field.
+     *
+     * @since 1.0.0
      *
      * @return string
      */

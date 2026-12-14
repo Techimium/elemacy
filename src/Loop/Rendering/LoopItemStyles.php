@@ -12,39 +12,74 @@ use Elemacy\Elementor\Rendering\ClassicCssRenderer;
  * base styles and, when it uses a dynamic tag anywhere in a control or style,
  * a per-item pass scoped to that one rendered item.
  *
- * @internal
+ * @since 1.0.0
  */
 class LoopItemStyles
 {
     /**
+     * Templates whose base CSS was already printed in this request.
+     *
+     * @since 1.0.0
+     *
      * @var array<string, true> Templates whose base CSS has already been
      *                           printed this request, keyed by key().
      */
     protected static array $printed_base_css = [];
 
     /**
+     * Cached per-template checks for dynamic-tag styles, for this request.
+     *
+     * @since 1.0.0
+     *
      * @var array<string, bool> has_dynamic_content() results, keyed by
      *                           key(), cached for the request.
      */
     protected static array $has_dynamic_content = [];
 
-    /** Forgets every template's printed base CSS and dynamic-content check. */
+    /**
+     * Forgets every template's printed base CSS and dynamic-content check.
+     *
+     * @since 1.0.0
+     */
     public static function reset(): void
     {
         self::$printed_base_css = [];
         self::$has_dynamic_content = [];
     }
 
-    /** A template on the acting site: another site's template never shares its markers. */
+    /**
+     * A template on the acting site: another site's template never shares its markers.
+     *
+     * @since 1.0.0
+     */
     protected static function key(int $template_id): string
     {
         return get_current_blog_id() . ':' . $template_id;
     }
 
+    /**
+     * Renderer of Elementor's classic template CSS.
+     *
+     * @since 1.0.0
+     *
+     * @var ClassicCssRenderer
+     */
     protected ClassicCssRenderer $classic;
 
+    /**
+     * Renderer of atomic widget template CSS.
+     *
+     * @since 1.0.0
+     *
+     * @var AtomicStylesRenderer
+     */
     protected AtomicStylesRenderer $atomic;
 
+    /**
+     * Sets up the classic and atomic CSS renderers.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?ClassicCssRenderer $classic = null, ?AtomicStylesRenderer $atomic = null)
     {
         $this->classic = $classic ?? new ClassicCssRenderer();
@@ -54,6 +89,8 @@ class LoopItemStyles
     /**
      * The template's shared, non-dynamic CSS — printed once per template per
      * request, regardless of how many loop widgets or items reference it.
+     *
+     * @since 1.0.0
      *
      * @param int $template_id
      * @return void
@@ -91,6 +128,8 @@ class LoopItemStyles
      * style anywhere, so a non-dynamic template costs nothing beyond
      * print_base_css().
      *
+     * @since 1.0.0
+     *
      * @param int    $template_id
      * @param string $item_identity
      * @param string $render_selector
@@ -111,6 +150,10 @@ class LoopItemStyles
     }
 
     /**
+     * Checks whether a template has styles bound to dynamic tags.
+     *
+     * @since 1.0.0
+     *
      * @param int $template_id
      * @return bool
      */
@@ -128,6 +171,10 @@ class LoopItemStyles
     }
 
     /**
+     * Prints CSS in a style element, or nothing when the CSS is empty.
+     *
+     * @since 1.0.0
+     *
      * @param string $id_attr
      * @param string $css
      * @return void
@@ -142,6 +189,10 @@ class LoopItemStyles
     }
 
     /**
+     * Prints a stylesheet link, or nothing when the URL is empty.
+     *
+     * @since 1.0.0
+     *
      * @param string $id_attr
      * @param string $url
      * @return void

@@ -13,13 +13,24 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
  * not declared (an older theme that lists no template parts) falls back to
  * the conventional slugs `header` and `footer`.
  *
- * @internal
+ * @since 1.0.0
  */
 class BlockThemeCompatibility implements ThemeCompatibilityInterface
 {
-    /** @var array<string, string|null> Side of each part looked up this request, by "theme//slug". */
+    /**
+     * Caches the declared area of each template part, keyed by theme and slug.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, string|null> Side of each part looked up this request, by "theme//slug".
+     */
     private array $sides = [];
 
+    /**
+     * Swaps a block theme's header and footer template parts for the templates.
+     *
+     * @since 1.0.0
+     */
     public function register(ThemeChromeInterface $manager): void
     {
         if (!$manager->replaces_native_chrome('header') && !$manager->replaces_native_chrome('footer')) {
@@ -46,6 +57,8 @@ class BlockThemeCompatibility implements ThemeCompatibilityInterface
      * The part is the one the block template WordPress resolved for this
      * request uses for that side, so a Single gets the header its own
      * template would have shown; failing that, the part named after the side.
+     *
+     * @since 1.0.0
      */
     public function theme_part(string $side): string
     {
@@ -64,6 +77,10 @@ class BlockThemeCompatibility implements ThemeCompatibilityInterface
     }
 
     /**
+     * Searches nested blocks for the template part that fills the given side.
+     *
+     * @since 1.0.0
+     *
      * @param array<int, array<string, mixed>> $blocks
      * @return array<string, mixed>|null The first template-part block for $side.
      */
@@ -84,6 +101,10 @@ class BlockThemeCompatibility implements ThemeCompatibilityInterface
     }
 
     /**
+     * Returns the side, header or footer, that a template part fills, or null.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $attrs The template-part block's attributes.
      * @return string|null 'header', 'footer', or null for any other part.
      */
@@ -109,6 +130,11 @@ class BlockThemeCompatibility implements ThemeCompatibilityInterface
         return in_array($slug, ['header', 'footer'], true) ? $slug : null;
     }
 
+    /**
+     * Returns the output of a render callback as a string.
+     *
+     * @since 1.0.0
+     */
     private function buffer(callable $render): string
     {
         ob_start();

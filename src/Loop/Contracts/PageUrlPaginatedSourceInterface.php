@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
  * definition endpoint replays. The endpoint therefore refuses such a source,
  * and the widget paginates it by fetching those URLs instead.
  *
- * @api
+ * @since 1.0.0
  */
 interface PageUrlPaginatedSourceInterface
 {

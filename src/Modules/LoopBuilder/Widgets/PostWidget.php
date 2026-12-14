@@ -26,12 +26,22 @@ if (!defined('ABSPATH')) {
  * What Post Grid and Post Carousel share: post-based sources only, the card's
  * parts and styles, and an empty-list message. No Loop Item template involved.
  *
- * @internal
+ * @since 1.0.0
  */
 abstract class PostWidget extends LoopWidget
 {
+    /**
+     * Keys of the data sources the post widgets offer.
+     *
+     * @since 1.0.0
+     */
     private const SOURCES = ['posts', 'current_query', 'manual_posts', 'related_posts'];
 
+    /**
+     * CSS variables applied for each card image position choice.
+     *
+     * @since 1.0.0
+     */
     private const CARD_IMAGE_POSITIONS = [
         'top' => '--elemacy-card-direction: column; --elemacy-card-media-flex: 0 0 auto; --elemacy-card-media-position: relative; --elemacy-card-media-z: auto; --elemacy-card-media-inset: auto; --elemacy-card-media-pointer: auto; --elemacy-card-image-height: auto; --elemacy-card-content-justify: flex-start; --elemacy-card-footer-margin: auto;',
         'left' => '--elemacy-card-direction: row; --elemacy-card-media-flex: 0 0 var(--elemacy-card-media-width, 40%); --elemacy-card-media-position: relative; --elemacy-card-media-z: auto; --elemacy-card-media-inset: auto; --elemacy-card-media-pointer: auto; --elemacy-card-image-height: 100%; --elemacy-card-content-justify: flex-start; --elemacy-card-footer-margin: auto;',
@@ -39,27 +49,50 @@ abstract class PostWidget extends LoopWidget
         'background' => '--elemacy-card-direction: column; --elemacy-card-media-flex: none; --elemacy-card-media-position: absolute; --elemacy-card-media-z: -1; --elemacy-card-media-inset: 0; --elemacy-card-media-pointer: none; --elemacy-card-image-height: 100%; --elemacy-card-content-justify: flex-end; --elemacy-card-footer-margin: 0;',
     ];
 
+    /**
+     * Returns the registered data sources that list posts.
+     *
+     * @since 1.0.0
+     */
     protected function available_sources(): array
     {
         return array_intersect_key(LoopDataSourceRegistry::instance()->all(), array_flip(self::SOURCES));
     }
 
+    /**
+     * Returns the presenter that renders each post as a built-in card.
+     *
+     * @since 1.0.0
+     */
     protected function item_presenter(): ItemPresenterInterface
     {
         return Container::instance()->singleton(PostCardPresenter::class);
     }
 
-    /** The page size sits in each Post widget's Layout section instead. */
+    /**
+     * The page size sits in each Post widget's Layout section instead.
+     *
+     * @since 1.0.0
+     */
     protected function register_query_page_size(): void
     {
     }
 
+    /**
+     * Returns the note that the page size also limits manual selections.
+     *
+     * @since 1.0.0
+     */
     protected function page_size_description(): string
     {
         return esc_html__('Also the most picks a Manual Selection shows.', 'elemacy');
     }
 
-    /** The page size, or for Current Query why there is none to set. */
+    /**
+     * The page size, or for Current Query why there is none to set.
+     *
+     * @since 1.0.0
+     */
     protected function register_layout_page_size(): void
     {
         $this->register_page_size_control();
@@ -79,9 +112,18 @@ abstract class PostWidget extends LoopWidget
         );
     }
 
-    /** The widget's own outer markup for a list that has items. */
+    /**
+     * The widget's own outer markup for a list that has items.
+     *
+     * @since 1.0.0
+     */
     abstract protected function render_list(array $settings, LoopDataSourceInterface $source, LoopResultDTO $result, int $page): void;
 
+    /**
+     * Checks the source and card rows, then renders the posts or the empty state.
+     *
+     * @since 1.0.0
+     */
     protected function render_loop(): void
     {
         $settings = $this->get_settings_for_display();
@@ -113,6 +155,11 @@ abstract class PostWidget extends LoopWidget
         $this->render_list($settings, $sources[$key], $result, $page);
     }
 
+    /**
+     * Prints the empty notice and, outside the editor, the nothing found message.
+     *
+     * @since 1.0.0
+     */
     private function render_nothing_found(array $settings): void
     {
         $this->print_empty_notice();
@@ -124,6 +171,11 @@ abstract class PostWidget extends LoopWidget
         }
     }
 
+    /**
+     * Adds the card parts, image position, link and empty message controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_card_content_section(): void
     {
         $this->start_controls_section(
@@ -197,6 +249,11 @@ abstract class PostWidget extends LoopWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Builds the repeater with the controls of every card part.
+     *
+     * @since 1.0.0
+     */
     private function card_part_rows(): Repeater
     {
         $rows = new Repeater();
@@ -241,6 +298,8 @@ abstract class PostWidget extends LoopWidget
      * and part classes put it above every Style-tab rule on the same element
      * (a part's text, its links, their hover and the Button's own rules),
      * which the printed order alone would not settle.
+     *
+     * @since 1.0.0
      */
     private function register_row_overrides(Repeater $rows): void
     {
@@ -295,7 +354,13 @@ abstract class PostWidget extends LoopWidget
         );
     }
 
-    /** @return array<string, string> */
+    /**
+     * Returns the card part labels keyed by part key.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, string>
+     */
     private function part_labels(): array
     {
         $labels = [];
@@ -307,6 +372,11 @@ abstract class PostWidget extends LoopWidget
         return $labels;
     }
 
+    /**
+     * Adds the card box style section and each part's style section.
+     *
+     * @since 1.0.0
+     */
     protected function register_card_style_sections(): void
     {
         $this->register_card_box_style_section();
@@ -316,6 +386,11 @@ abstract class PostWidget extends LoopWidget
         }
     }
 
+    /**
+     * Adds the style controls for the card's box and hover effects.
+     *
+     * @since 1.0.0
+     */
     private function register_card_box_style_section(): void
     {
         $card = '{{WRAPPER}} .elemacy-post-card';

@@ -10,14 +10,40 @@ defined('ABSPATH') || exit;
  * instead of a self-deactivating one-shot error, so the user can resolve the
  * dependency without leaving the page.
  *
- * @internal
+ * @since 1.0.0
  */
 class DependencyNotice
 {
+    /**
+     * Stores the WordPress.org slug of the required plugin.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $slug;
+    /**
+     * Stores the main file path of the required plugin.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $basename;
+    /**
+     * Stores the name of the required plugin shown in the notice.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $plugin_label;
 
+    /**
+     * Sets up the notice for one required plugin.
+     *
+     * @since 1.0.0
+     */
     public function __construct(string $slug, string $basename, string $plugin_label)
     {
         $this->slug         = $slug;
@@ -25,12 +51,22 @@ class DependencyNotice
         $this->plugin_label = $plugin_label;
     }
 
+    /**
+     * Hooks the notice and its stylesheet into the admin screens.
+     *
+     * @since 1.0.0
+     */
     public function register(): void
     {
         add_action('admin_enqueue_scripts', [$this, 'enqueue_styles']);
         add_action('admin_notices', [$this, 'render']);
     }
 
+    /**
+     * Enqueues the stylesheet of the dependency notice.
+     *
+     * @since 1.0.0
+     */
     public function enqueue_styles(): void
     {
         wp_enqueue_style(
@@ -41,6 +77,11 @@ class DependencyNotice
         );
     }
 
+    /**
+     * Prints the notice with an install or activate button.
+     *
+     * @since 1.0.0
+     */
     public function render(): void
     {
         if (!current_user_can('activate_plugins')) {
@@ -86,11 +127,21 @@ class DependencyNotice
         ]);
     }
 
+    /**
+     * Loads the notice template with the given data.
+     *
+     * @since 1.0.0
+     */
     private function view(array $data): void // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Read by the required view.
     {
         require ELEMACY_PATH . 'src/Core/Views/dependency-notice.php';
     }
 
+    /**
+     * Checks whether the required plugin is installed.
+     *
+     * @since 1.0.0
+     */
     private function is_installed(): bool
     {
         if (!function_exists('get_plugins')) {
@@ -100,6 +151,11 @@ class DependencyNotice
         return array_key_exists($this->basename, get_plugins());
     }
 
+    /**
+     * Returns the nonce-protected URL that installs the required plugin.
+     *
+     * @since 1.0.0
+     */
     private function install_url(): string
     {
         return wp_nonce_url(
@@ -108,6 +164,11 @@ class DependencyNotice
         );
     }
 
+    /**
+     * Returns the nonce-protected URL that activates the required plugin.
+     *
+     * @since 1.0.0
+     */
     private function activate_url(): string
     {
         return wp_nonce_url(

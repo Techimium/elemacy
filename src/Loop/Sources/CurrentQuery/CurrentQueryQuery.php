@@ -15,10 +15,15 @@ use WP_Query;
  * dependency; CurrentQueryDataSource delegates get_items() to an instance of
  * this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class CurrentQueryQuery
 {
+    /**
+     * Returns the posts of the page's main query as loop items.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- The source contract passes the widget settings; the page's own query is used instead.
     {
         $query = $this->query();
@@ -45,6 +50,8 @@ class CurrentQueryQuery
      * args through the filter. The unfiltered path reuses the query WordPress
      * already ran, so it costs no second database query.
      *
+     * @since 1.0.0
+     *
      * @return WP_Query
      */
     protected function query(): WP_Query
@@ -59,6 +66,8 @@ class CurrentQueryQuery
 
         /**
          * Filters the main query's vars before Current Query lists them.
+         *
+         * @since 1.0.0
          *
          * @param array $vars The main query's `query_vars`.
          */

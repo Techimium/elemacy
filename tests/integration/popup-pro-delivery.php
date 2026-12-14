@@ -11,6 +11,7 @@ use Elemacy\TemplateLibrary\Constants\MetaKeys as LibraryMetaKeys;
 use Elemacy\Tests\Integration\Fixtures\LibraryDocument;
 use Elemacy\Tests\Integration\Fixtures\ThemePageRequest;
 use Elemacy\Tests\Integration\Fixtures\RealRestRoutes;
+use ElemacyPro\Extensions\Popups\Services\CountingRules;
 use ElemacyPro\Extensions\Popups\Services\FrontendAssets;
 
 require_once __DIR__ . '/IntegrationTestCase.php';
@@ -56,6 +57,11 @@ final class PopupProDeliveryTest extends IntegrationTestCase
             $this->restore_rest_server();
             foreach (array_reverse($this->owned) as $id) {
                 wp_delete_post($id, true);
+            }
+            if (class_exists(CountingRules::class)) {
+                // Pro would refresh it at this process's shutdown; a later
+                // test's page request must not read this test's answer.
+                CountingRules::forget();
             }
             foreach ($this->options as $name => $previous) {
                 false === $previous ? delete_option($name) : update_option($name, $previous);
@@ -141,10 +147,35 @@ final class PopupProDeliveryTest extends IntegrationTestCase
         self::assertTrue($this->delivered($html, $running));
     }
 
+    /**
+     * Pro's shutdown refresh of the counting fact runs when this test process
+     * ends, after the page requests below; refresh it now, as the end of the
+     * request that saved the popup would have.
+     */
+    private function refresh_counting_rules(): void
+    {
+        (new CountingRules())->refresh();
+    }
+
     public function testTheVisitCounterIsPrintedOnAPageWithNoPopupAndNotOnAFeedOrAPreview(): void
     {
-        $html = $this->render(get_permalink($this->host_id));
-        self::assertStringContainsString('id="elemacy-pro-visit-counter"', $html, 'A page with no popup still counts the visit.');
+        // A popup that shows only after three page views, on another page.
+        $this->create_popup(
+            'Third page view popup',
+            [['type' => 'singular/specific_post', 'operator' => 'include', 'value' => (string) $this->host_id]],
+            [['id' => 'r1', 'type' => 'page_views', 'params' => ['count' => 3]]]
+        );
+        $plain = wp_insert_post([
+            'post_type' => 'post', 'post_status' => 'publish',
+            'post_title' => 'Pro delivery page without a popup', 'post_content' => 'Plain content.',
+        ], true);
+        self::assertIsInt($plain);
+        $this->owned[] = $plain;
+        $this->refresh_counting_rules();
+
+        $html = $this->render(get_permalink($plain));
+        self::assertStringNotContainsString('data-elemacy-popup-id=', $html, 'Fixture: this page has no popup.');
+        self::assertStringContainsString('id="elemacy-pro-visit-counter"', $html, 'A page with no popup still counts the visit while a popup reads the count.');
         self::assertStringContainsString("localStorage.setItem(p+'pageviews'", $html);
         self::assertStringContainsString('(window,"elemacy_' . get_current_blog_id() . '_")', $html, "The counter's keys start with this site's prefix.");
         self::assertSame(1, substr_count($html, 'elemacy-pro-visit-counter'), 'Once per page.');
@@ -156,10 +187,26 @@ final class PopupProDeliveryTest extends IntegrationTestCase
         self::assertStringNotContainsString('elemacy-pro-visit-counter', $preview, 'The Elementor preview is not a visit.');
     }
 
+    public function testNoVisitIsCountedWhileNoPublishedPopupReadsTheCount(): void
+    {
+        $plain = $this->create_popup('Popup without a counting rule');
+        $counting = $this->create_popup('Counting popup, unpublished', [], [['id' => 'r1', 'type' => 'sessions', 'params' => ['count' => 2]]]);
+        wp_update_post(['ID' => $counting, 'post_status' => 'draft']);
+        $this->refresh_counting_rules();
+
+        $html = $this->render(get_permalink($this->host_id));
+
+        self::assertTrue($this->delivered($html, $plain), 'Fixture: the page has a popup.');
+        self::assertStringNotContainsString('elemacy-pro-visit-counter', $html, 'No published popup reads the count, so the page does not count the visit.');
+        self::assertStringNotContainsString("localStorage.setItem(p+'pageviews'", $html, 'Nor writes the counter any other way.');
+    }
+
     public function testTheVisitCounterIsNotPrintedInTheAdmin(): void
     {
         require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
         require_once ABSPATH . 'wp-admin/includes/screen.php';
+        // A site whose popups read the count, so only the admin check can keep it out.
+        $this->set_option(CountingRules::OPTION, '1');
         $previous_screen = $GLOBALS['current_screen'] ?? null;
         set_current_screen('dashboard');
         self::assertTrue(is_admin(), 'Fixture: this is an admin request.');

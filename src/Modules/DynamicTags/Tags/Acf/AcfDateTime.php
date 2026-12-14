@@ -11,27 +11,49 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that outputs an ACF date time field.
+ *
+ * @since 1.0.0
  */
 class AcfDateTime extends Tag
 {
     use LoopLevelControl;
 
+    /**
+     * Returns the ACF Date Time tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-acf-date-time';
     }
 
+    /**
+     * Returns the ACF Date Time tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return __('ACF Date Time Field', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the ACF Date Time tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the ACF Date Time tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [
@@ -40,6 +62,11 @@ class AcfDateTime extends Tag
         ];
     }
 
+    /**
+     * Prints the value of the chosen ACF date time field.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $value = $this->read_at_loop_level(fn() => (new AcfFieldReader())->get_field_value((string) $this->get_settings('key')));
@@ -47,11 +74,21 @@ class AcfDateTime extends Tag
         echo wp_kses_post($value);
     }
 
+    /**
+     * Returns the setting shown in the ACF Date Time tag's panel preview.
+     *
+     * @since 1.0.0
+     */
     public function get_panel_template_setting_key()
     {
         return 'key';
     }
 
+    /**
+     * Registers the ACF Date Time tag's field name and loop level controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -69,6 +106,11 @@ class AcfDateTime extends Tag
         $this->register_loop_level_control();
     }
 
+    /**
+     * Returns the ACF field types listed for the ACF Date Time tag.
+     *
+     * @since 1.0.0
+     */
     public function get_supported_fields()
     {
         return [

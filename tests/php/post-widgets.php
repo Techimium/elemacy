@@ -422,3 +422,70 @@ check('the Terms separator is decorative, as the Meta separator is', static func
 
     return elemacy_has($html, '<span class="elemacy-post-card__term">News</span><span class="elemacy-post-card__separator" aria-hidden="true">|</span><span class="elemacy-post-card__term">Tips</span>');
 });
+
+/* ── Editor-only choice lists ──────────────── */
+
+check('EditorRequest: control choices are needed on the editor screen and Elementor\'s AJAX channel, never on a visitor page or a public admin-ajax call', static function () {
+    $ask = static function (bool $admin, bool $ajax, string $action): bool {
+        $GLOBALS['__is_admin']   = $admin;
+        $GLOBALS['__doing_ajax'] = $ajax;
+        $previous = $_REQUEST;
+        $_REQUEST = '' === $action ? [] : ['action' => $action];
+
+        try {
+            return \Elemacy\Elementor\Support\EditorRequest::builds_panel_config();
+        } finally {
+            $_REQUEST = $previous;
+            $GLOBALS['__is_admin']   = false;
+            $GLOBALS['__doing_ajax'] = false;
+        }
+    };
+
+    return false === $ask(false, false, '')                              // a visitor's page view
+        && false === $ask(true, true, 'elemacy_loop_builder_pagination') // public pagination runs on admin-ajax
+        && false === $ask(true, true, 'elemacy_form_submit')
+        && true === $ask(true, false, 'elementor')                       // the editor screen
+        && true === $ask(true, true, 'elementor_ajax');                  // widget config and re-renders
+});
+
+/* ── Carousels ──────────────── */
+
+check('both carousels declare Elementor\'s own Swiper script and style, so a page whose only slider is a Post Carousel still loads it', static function () {
+    foreach ([\Elemacy\Modules\LoopBuilder\Widgets\LoopCarousel\LoopCarousel::class, \Elemacy\Modules\LoopBuilder\Widgets\PostCarousel\PostCarousel::class] as $class) {
+        $widget = (new ReflectionClass($class))->newInstanceWithoutConstructor();
+        if (!in_array('swiper', $widget->get_script_depends(), true) || !in_array('e-swiper', $widget->get_style_depends(), true)
+            || !in_array('elemacy-loop-carousel', $widget->get_script_depends(), true)) {
+            return false;
+        }
+    }
+
+    return true;
+});
+
+check('a list shown without pagination skips counting every match, and a paginated one still counts, for the Posts and Manual Selection sources', static function () {
+    $found_rows = static function (callable $run): bool {
+        $GLOBALS['__wp_query_args'] = [];
+        $run();
+
+        return !empty(end($GLOBALS['__wp_query_args'])['no_found_rows']);
+    };
+    $posts_query = new PostsQuery();
+    $posts_policy = new PostsPolicy($posts_query);
+    $manual_query = new ManualPostsQuery();
+    $manual_policy = new ManualPostsPolicy();
+    $posts = [PostsSettings::POST_TYPE => 'post', PostsSettings::EXCLUDE_CURRENT => ''];
+    $manual = [ManualPostsSettings::IDS => [5, 3, 9]];
+    $skips = [];
+
+    foreach (['' => true, 'numbers' => false, 'load_more' => false] as $type => $unused) {
+        $skips['posts ' . $type] = $found_rows(static fn () => $posts_query->get_items($posts_policy->get_public_settings($posts + ['pagination_type' => $type], [], 1)));
+        $skips['manual ' . $type] = $found_rows(static fn () => $manual_query->get_items($manual_policy->get_public_settings($manual + ['pagination_type' => $type], [], 1)));
+    }
+    // A carousel has no pagination setting at all.
+    $skips['posts carousel'] = $found_rows(static fn () => $posts_query->get_items($posts_policy->get_public_settings($posts, [], 1)));
+
+    return [
+        'posts ' => true, 'manual ' => true, 'posts numbers' => false, 'manual numbers' => false,
+        'posts load_more' => false, 'manual load_more' => false, 'posts carousel' => true,
+    ] == $skips;
+});

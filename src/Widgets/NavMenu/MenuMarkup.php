@@ -12,16 +12,31 @@ defined('ABSPATH') || exit;
  * a menu whose arguments carry a RenderContext. A theme menu or a second menu
  * rendered in the same request, even from inside this one, is never touched.
  *
- * @internal
+ * @since 1.0.0
  */
 final class MenuMarkup
 {
-    /** The `wp_nav_menu()` argument that carries the RenderContext. */
+    /**
+     * The `wp_nav_menu()` argument that carries the RenderContext.
+     *
+     * @since 1.0.0
+     */
     private const ARG = 'elemacy_nav_menu';
 
+    /**
+     * Whether the menu filters have already been added.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     private static bool $registered = false;
 
     /**
+     * Returns a menu's HTML with the Nav Menu widget's markup.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $args `wp_nav_menu()` arguments; output is always returned, never echoed.
      */
     public static function render(array $args, RenderContext $context): string
@@ -45,6 +60,11 @@ final class MenuMarkup
         }
     }
 
+    /**
+     * Adds the menu markup filters, only once.
+     *
+     * @since 1.0.0
+     */
     private static function register(): void
     {
         if (self::$registered) {
@@ -64,6 +84,8 @@ final class MenuMarkup
      *
      * A link with a hash is never "current": it is marked active by scroll
      * position instead, so one page can have several of them.
+     *
+     * @since 1.0.0
      */
     public static function link_attributes($atts, $item, $args, $depth)
     {
@@ -91,6 +113,11 @@ final class MenuMarkup
         return $atts;
     }
 
+    /**
+     * Adds the widget's submenu classes to its own menus.
+     *
+     * @since 1.0.0
+     */
     public static function submenu_classes($classes, $args)
     {
         if (!self::context($args)) {
@@ -104,12 +131,21 @@ final class MenuMarkup
         return $classes;
     }
 
-    /** The widget prints the same menu twice (main and dropdown), so item IDs would repeat. */
+    /**
+     * The widget prints the same menu twice (main and dropdown), so item IDs would repeat.
+     *
+     * @since 1.0.0
+     */
     public static function item_id($id, $item, $args)
     {
         return self::context($args) ? '' : $id;
     }
 
+    /**
+     * Appends the submenu indicator to the titles of parent items.
+     *
+     * @since 1.0.0
+     */
     public static function item_title($title, $item, $args)
     {
         $context = self::context($args);
@@ -121,6 +157,11 @@ final class MenuMarkup
         return $title . '<span class="' . Css::INDICATOR . '">' . $context->indicator() . '</span>';
     }
 
+    /**
+     * Returns the render context from the menu arguments, or null for other menus.
+     *
+     * @since 1.0.0
+     */
     private static function context($args): ?RenderContext
     {
         $context = is_object($args) ? ($args->{self::ARG} ?? null) : null;

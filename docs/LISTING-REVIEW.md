@@ -28,7 +28,7 @@ Paths below are relative to the Free plugin root unless marked Pro.
 | Modules and widgets | `src/Config/modules.php`, `src/Widgets/Config/widgets.php`, `src/Modules/*/Config/widgets.php` |
 | Theme templates and preview | `src/Modules/ThemeBuilder/Config/documents.php`, `src/Modules/ThemeBuilder/ThemeBuilder.php`, `src/Modules/ThemeBuilder/Documents/` |
 | Theme compatibility | `src/Modules/ThemeBuilder/Compatibility/CompatibilityManager.php`, `ElementorProLocations.php` in the same folder |
-| Free and Pro conditions | `src/Conditions/Conditions/Config/conditions.php`; Pro: `src/Extensions/Conditions/Conditions/Config/conditions.php` |
+| Free and Pro conditions | `src/Conditions/Config/conditions.php`; Pro: `src/Extensions/Conditions/Config/conditions.php` |
 | Template Library / Loop Item ownership | `src/TemplateLibrary/`, `src/Modules/LoopBuilder/LoopBuilder.php` |
 | Loop data and controls | `src/Modules/LoopBuilder/LoopBuilder.php`, `DataSources/` and `Widgets/LoopGrid/`, `Widgets/LoopCarousel/`, `Widgets/LoopWidget.php` within that module |
 | Nested loops | `src/Loop/Placement/NestedLoopPlacementResolver.php`, `src/Loop/Rendering/TemplateRecursionGuard.php` |

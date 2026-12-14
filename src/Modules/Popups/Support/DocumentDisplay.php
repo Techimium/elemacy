@@ -11,11 +11,17 @@ use Elemacy\TemplateLibrary\Constants\MetaKeys;
  * (registered in PopupDocument::register_controls) and maps them into the
  * engine.js `display` config shape.
  *
- * @internal
+ * @since 1.0.0
  */
 class DocumentDisplay
 {
-    /** @var array<int, array> Per-request cache, keyed by popup id. */
+    /**
+     * Cached display settings keyed by popup ID.
+     *
+     * @since 1.0.0
+     *
+     * @var array<int, array> Per-request cache, keyed by popup id.
+     */
     protected static $cache = [];
 
     /**
@@ -23,6 +29,8 @@ class DocumentDisplay
      * settings change within the same request (e.g. a resolve-then-edit
      * sequence) or the acting site changes mid-request, so a later call for
      * the same id re-reads the document instead of returning stale settings.
+     *
+     * @since 1.0.0
      */
     public static function forget(int $id): void
     {
@@ -33,6 +41,8 @@ class DocumentDisplay
      * Drops every popup's memoized display config — used on a
      * site switch, since a popup id from the previous site could otherwise
      * collide with one on the new site.
+     *
+     * @since 1.0.0
      */
     public static function reset(): void
     {
@@ -42,6 +52,8 @@ class DocumentDisplay
     /**
      * Build the engine `display` config for a popup from its Elementor
      * document settings, falling back to per-type DisplayDefaults.
+     *
+     * @since 1.0.0
      *
      * @param int $id Popup post ID.
      * @return array

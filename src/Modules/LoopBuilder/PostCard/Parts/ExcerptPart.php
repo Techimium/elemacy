@@ -14,20 +14,35 @@ use WP_Post;
 /**
  * A manual excerpt, or a trimmed version of the post's own text.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ExcerptPart extends AbstractPostCardPart
 {
+    /**
+     * Returns the Excerpt part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'excerpt';
     }
 
+    /**
+     * Returns the Excerpt part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Excerpt', 'elemacy');
     }
 
+    /**
+     * Returns the Excerpt part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -37,6 +52,11 @@ final class ExcerptPart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Excerpt part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -78,6 +98,11 @@ final class ExcerptPart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Adds the excerpt's style section, including a line limit control.
+     *
+     * @since 1.0.0
+     */
     public function register_style_section(BaseWidget $widget): void
     {
         $this->open_style_section($widget);
@@ -86,6 +111,11 @@ final class ExcerptPart extends AbstractPostCardPart
         $widget->end_controls_section();
     }
 
+    /**
+     * Returns the manual excerpt or trimmed post content, escaped.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         if (post_password_required($post)) {

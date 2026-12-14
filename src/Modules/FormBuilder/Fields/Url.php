@@ -10,25 +10,45 @@ defined('ABSPATH') || exit;
 /**
  * A web address; only http and https are accepted.
  *
- * @internal
+ * @since 1.0.0
  */
 final class Url extends AbstractFieldType
 {
+    /**
+     * Returns the URL field type's saved key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'url';
     }
 
+    /**
+     * Returns the URL field type's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return __('URL', 'elemacy');
     }
 
+    /**
+     * Returns the url input type.
+     *
+     * @since 1.0.0
+     */
     protected function input_type(): string
     {
         return 'url';
     }
 
+    /**
+     * Accepts the value only when it is a valid http or https URL.
+     *
+     * @since 1.0.0
+     */
     protected function check(Field $field, string $value): FieldResult
     {
         $value = trim($value);

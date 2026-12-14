@@ -93,8 +93,8 @@ $cleanup = static function () use ($field_group, $post_id) {
 
 try {
     $settings = [
-        'repeater_field' => $field_key, 'source_type' => 'specific_post', 'specific_post_id' => $post_id,
-        'rows_number' => $page_size, 'rows_offset' => 0,
+        'acf_repeater_field' => $field_key, 'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $post_id,
+        'acf_repeater_number' => $page_size, 'acf_repeater_offset' => 0,
     ];
 
     $start_time = microtime(true);

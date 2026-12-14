@@ -18,22 +18,57 @@ use WP_Post;
 /**
  * Renders each post as a card built from the widget's saved parts.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PostCardPresenter implements ItemPresenterInterface
 {
+    /**
+     * Name used in place of a template in a built-in card's render identity.
+     *
+     * @since 1.0.0
+     */
     private const IDENTITY = 'post-card';
 
+    /**
+     * Renders each card with its item set as the current loop item.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopItemScope
+     */
     private LoopItemScope $scope;
+    /**
+     * Widget settings the cached card definition was built from.
+     *
+     * @since 1.0.0
+     *
+     * @var array|null
+     */
     private ?array $parsed_settings = null;
+    /**
+     * Cached card definition for the last settings used.
+     *
+     * @since 1.0.0
+     *
+     * @var PostCardDefinition|null
+     */
     private ?PostCardDefinition $definition = null;
 
+    /**
+     * Stores the loop item scope used to render cards.
+     *
+     * @since 1.0.0
+     */
     public function __construct(LoopItemScope $scope)
     {
         $this->scope = $scope;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function assert_public(array $settings): void
     {
         if (isset($settings[PostCardDefinition::PARTS]) && !is_array($settings[PostCardDefinition::PARTS])) {
@@ -41,7 +76,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         }
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function describe_unavailable(array $settings): ?string
     {
         try {
@@ -53,7 +92,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         return null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function render_item(LoopItemInterface $item, array $settings, ItemPlacement $placement): bool
     {
         if (!$item instanceof NativePostItemInterface) {
@@ -87,7 +130,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         );
     }
 
-    /** One list reads the same settings for every item, so they are parsed once. */
+    /**
+     * One list reads the same settings for every item, so they are parsed once.
+     *
+     * @since 1.0.0
+     */
     private function definition_for(array $settings): PostCardDefinition
     {
         if (null === $this->definition || $this->parsed_settings !== $settings) {
@@ -98,6 +145,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         return $this->definition;
     }
 
+    /**
+     * Builds the card's article markup, or an empty string when nothing has content.
+     *
+     * @since 1.0.0
+     */
     private function card(WP_Post $post, PostCardDefinition $definition, ItemPlacement $placement): string
     {
         $rows = $definition->rows();
@@ -145,7 +197,11 @@ final class PostCardPresenter implements ItemPresenterInterface
             . '</article>';
     }
 
-    /** The row whose image fills the card's media area. */
+    /**
+     * The row whose image fills the card's media area.
+     *
+     * @since 1.0.0
+     */
     private function first_image_row(array $rows): ?int
     {
         foreach ($rows as $index => $row) {
@@ -160,6 +216,8 @@ final class PostCardPresenter implements ItemPresenterInterface
     /**
      * Whether a Title row links this post and shows on every device, so it is
      * the card's keyboard stop. A post with no title renders no Title row.
+     *
+     * @since 1.0.0
      */
     private function has_linked_title(array $rows, WP_Post $post): bool
     {
@@ -179,6 +237,8 @@ final class PostCardPresenter implements ItemPresenterInterface
     /**
      * Each zone's finished markup. Without an image there is nothing to place
      * an overlay on, so overlay parts open the card body instead.
+     *
+     * @since 1.0.0
      *
      * @return array<string, string>
      */
@@ -209,6 +269,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         return $zones;
     }
 
+    /**
+     * Renders a zone's rows, wrapping adjacent rows of a grouping part together.
+     *
+     * @since 1.0.0
+     */
     private function zone_html(WP_Post $post, array $rows, PostCardContext $context): string
     {
         $html = '';
@@ -246,6 +311,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         return $open ? $html . '</div>' : $html;
     }
 
+    /**
+     * Renders one row in its wrapper, or returns an empty string if it has no output.
+     *
+     * @since 1.0.0
+     */
     private function row_html(WP_Post $post, array $row, PostCardContext $context): string
     {
         $markup = PostCardParts::get($row['part'])->render($post, $row, $context);
@@ -253,6 +323,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         return '' === $markup ? '' : $this->wrap($row, $markup, 'div');
     }
 
+    /**
+     * Wraps part markup in an element with the part, row and device hiding classes.
+     *
+     * @since 1.0.0
+     */
     private function wrap(array $row, string $markup, string $tag): string
     {
         $classes = ['elemacy-post-card__part', 'elemacy-post-card__part--' . $row['part']];
@@ -268,6 +343,11 @@ final class PostCardPresenter implements ItemPresenterInterface
         return '<' . $tag . ' class="' . esc_attr(implode(' ', $classes)) . '">' . $markup . '</' . $tag . '>';
     }
 
+    /**
+     * Returns the zone's markup in its container, or an empty string if the zone is empty.
+     *
+     * @since 1.0.0
+     */
     private function zone(string $zone, array $by_zone): string
     {
         $html = $by_zone[$zone] ?? '';
@@ -278,6 +358,8 @@ final class PostCardPresenter implements ItemPresenterInterface
     /**
      * The click area over the whole card. A linked Title is the keyboard stop,
      * so the overlay is pointer-only; otherwise it is the card's own link.
+     *
+     * @since 1.0.0
      */
     private function overlay_link(WP_Post $post, PostCardContext $context): string
     {

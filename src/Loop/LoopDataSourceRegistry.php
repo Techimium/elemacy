@@ -15,17 +15,33 @@ use Elemacy\Loop\Contracts\LoopDataSourceRegistrarInterface;
  * Hooks::LOOP_DATA_SOURCES_REGISTER_ACTION; never persisted. Mirrors
  * TemplateLibrary\TypeRegistry / ThemeBuilder's LocationRegistry.
  *
- * @internal
+ * @since 1.0.0
  */
 class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
 {
+    /**
+     * Shared registry instance.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
     /**
+     * Registered loop data sources, keyed by source key.
+     *
+     * @since 1.0.0
+     *
      * @var array<string, LoopDataSourceInterface>
      */
     protected array $sources = [];
 
+    /**
+     * Returns the shared registry instance.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -35,16 +51,18 @@ class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
         return static::$instance;
     }
 
+    /**
+     * Adds a data source under its key, unless the registry guard rejects it.
+     *
+     * @since 1.0.0
+     */
     public function register(LoopDataSourceInterface $source): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Loop data source',
-            $source->get_key(),
-            $this->sources[$source->get_key()] ?? null,
-            $source
-        );
+        $key = $source->get_key();
 
-        $this->sources[$source->get_key()] = $source;
+        if (RegistryIdentifierGuard::accepts('Loop data source', $key, $this->sources[$key] ?? null, $source)) {
+            $this->sources[$key] = $source;
+        }
 
         return $this;
     }
@@ -52,16 +70,23 @@ class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
     /**
      * Deliberately substitutes whatever is currently registered under this
      * key, bypassing register()'s duplicate-implementation guard.
+     *
+     * @since 1.0.0
      */
     public function replace(LoopDataSourceInterface $source): self
     {
-        RegistryIdentifierGuard::assert_not_reserved('Loop data source', $source->get_key());
-
-        $this->sources[$source->get_key()] = $source;
+        if (RegistryIdentifierGuard::accepts_identifier('Loop data source', $source->get_key())) {
+            $this->sources[$source->get_key()] = $source;
+        }
 
         return $this;
     }
 
+    /**
+     * Returns the data source registered under a key, or null.
+     *
+     * @since 1.0.0
+     */
     public function get(string $key): ?LoopDataSourceInterface
     {
         return $this->sources[$key] ?? null;
@@ -70,6 +95,8 @@ class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
     /**
      * Whether a stored source key is still registered by any module/
      * extension.
+     *
+     * @since 1.0.0
      */
     public function get_availability(string $key): FeatureAvailability
     {
@@ -79,6 +106,10 @@ class LoopDataSourceRegistry implements LoopDataSourceRegistrarInterface
     }
 
     /**
+     * Returns all registered data sources, keyed by source key.
+     *
+     * @since 1.0.0
+     *
      * @return array<string, LoopDataSourceInterface>
      */
     public function all(): array

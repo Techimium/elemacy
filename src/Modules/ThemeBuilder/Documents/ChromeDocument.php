@@ -20,22 +20,37 @@ use Elementor\Utils;
  * docs/ELEMENTOR-COMPATIBILITY.md § Documents for the exact Elementor surface
  * this narrowing depends on.
  *
- * @internal
+ * @since 1.0.0
  */
 abstract class ChromeDocument extends PageBase
 {
-    /** Document setting holding the element the template renders in. */
+    /**
+     * Document setting holding the element the template renders in.
+     *
+     * @since 1.0.0
+     */
     public const HTML_TAG = 'elemacy_html_tag';
 
-    /** Container elements a header or footer may render in. */
+    /**
+     * Container elements a header or footer may render in.
+     *
+     * @since 1.0.0
+     */
     private const HTML_TAGS = ['div', 'header', 'footer', 'main', 'section', 'aside', 'nav', 'article'];
 
     /**
      * The side of the page this chrome fills, 'header' or 'footer' — also the
      * landmark element it renders in until an author picks another.
+     *
+     * @since 1.0.0
      */
     abstract public static function get_side(): string;
 
+    /**
+     * Returns the header and footer document properties, without a page layout.
+     *
+     * @since 1.0.0
+     */
     public static function get_properties()
     {
         $properties = parent::get_properties();
@@ -58,6 +73,8 @@ abstract class ChromeDocument extends PageBase
      * PageBase's `body.elementor-page-{id}`: a header renders inside another
      * document's page, so that body class is never present and any rule
      * written against it would never apply.
+     *
+     * @since 1.0.0
      */
     public function get_css_wrapper_selector()
     {
@@ -72,6 +89,8 @@ abstract class ChromeDocument extends PageBase
      * state, which is exactly what Document's own general-settings section
      * registers, plus the public extension point so a third party can still
      * contribute controls to this document.
+     *
+     * @since 1.0.0
      */
     protected function register_controls()
     {
@@ -82,6 +101,11 @@ abstract class ChromeDocument extends PageBase
         do_action('elementor/documents/register_controls', $this);
     }
 
+    /**
+     * Adds the control that picks the HTML tag wrapping the template.
+     *
+     * @since 1.0.0
+     */
     private function register_html_tag_control(): void
     {
         $this->start_injection([
@@ -104,6 +128,8 @@ abstract class ChromeDocument extends PageBase
      * landmark default. Where the active theme keeps its own header or
      * footer element around the template, a landmark tag becomes `div`, as
      * a header nested in a header is invalid and announced twice.
+     *
+     * @since 1.0.0
      */
     public function get_html_tag(): string
     {
@@ -121,6 +147,8 @@ abstract class ChromeDocument extends PageBase
      * Document::print_elements_with_wrapper() with the chosen element in place
      * of its fixed `div`, so a header is a banner landmark and a footer a
      * contentinfo one. Used by the front end and the editor alike.
+     *
+     * @since 1.0.0
      *
      * @param array|null $elements_data
      */

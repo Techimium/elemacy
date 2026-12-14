@@ -17,16 +17,56 @@ defined('ABSPATH') || exit;
  * apply the rate limit, then run the saved actions in order. The first
  * failing action stops the rest and its own message reaches the visitor.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SubmissionService
 {
+    /**
+     * Holds the registry of form sources.
+     *
+     * @since 1.0.0
+     *
+     * @var FormSourceRegistry
+     */
     private FormSourceRegistry $sources;
+    /**
+     * Decides whether the visitor may use the post that stores a form.
+     *
+     * @since 1.0.0
+     *
+     * @var OwnerAccessPolicy
+     */
     private OwnerAccessPolicy $owners;
+    /**
+     * Validates submitted values against the saved fields.
+     *
+     * @since 1.0.0
+     *
+     * @var SubmissionValidator
+     */
     private SubmissionValidator $validator;
+    /**
+     * Holds the registry of submit actions.
+     *
+     * @since 1.0.0
+     *
+     * @var FormActionRegistry
+     */
     private FormActionRegistry $actions;
+    /**
+     * Limits how often one client may submit.
+     *
+     * @since 1.0.0
+     *
+     * @var SubmissionRateLimiter
+     */
     private SubmissionRateLimiter $limiter;
 
+    /**
+     * Sets up the service with the parts that each submission step needs.
+     *
+     * @since 1.0.0
+     */
     public function __construct(FormSourceRegistry $sources, OwnerAccessPolicy $owners, SubmissionValidator $validator, FormActionRegistry $actions, SubmissionRateLimiter $limiter)
     {
         $this->sources = $sources;
@@ -37,6 +77,10 @@ final class SubmissionService
     }
 
     /**
+     * Finds, checks and validates a form submission, then runs its actions in order.
+     *
+     * @since 1.0.0
+     *
      * @param string         $source  The form source key the request named.
      * @param int            $owner   The post storing the form.
      * @param string         $form_id The form's ID within its owner.
@@ -59,6 +103,11 @@ final class SubmissionService
 
         $errors = [];
 
+        /**
+         * Filters the errors of a validated submission; any error stops it before the actions.
+         *
+         * @since 1.0.0
+         */
         foreach ((array) apply_filters(Hooks::FORM_VALIDATION_FILTER, [], $submission) as $id => $message) {
             if (is_string($message) && '' !== $message) {
                 $errors[(string) $id] = $message;
@@ -91,6 +140,11 @@ final class SubmissionService
             $result = $action->run($submission);
             $results[$key] = $result;
 
+            /**
+             * Fires after each submit action runs, with its key, result and the submission.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::FORM_ACTION_RUN_ACTION, $key, $result, $submission);
 
             if (!$result->is_success()) {
@@ -104,6 +158,11 @@ final class SubmissionService
             }
         }
 
+        /**
+         * Fires after every submit action of a submission has succeeded.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::FORM_SUBMITTED_ACTION, $submission, $results);
 
         $response = ['message' => __('Form submitted successfully!', 'elemacy')];

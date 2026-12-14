@@ -11,17 +11,33 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeLocationRegistrarInterface;
  * locations (single, archive, search, 404, …). Replaces hardcoded is_*()
  * branches so add-ons can register their own locations (checkout, author, …).
  *
- * @internal
+ * @since 1.0.0
  */
 class LocationRegistry implements ThemeLocationRegistrarInterface
 {
+    /**
+     * Shared instance of the registry.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
     /**
+     * Registered locations, each with a type, matcher and priority.
+     *
+     * @since 1.0.0
+     *
      * @var array<int, array{type:string, matches:callable, priority:int}>
      */
     protected array $locations = [];
 
+    /**
+     * Returns the shared location registry.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -32,6 +48,10 @@ class LocationRegistry implements ThemeLocationRegistrarInterface
     }
 
     /**
+     * Adds a location that serves a template type when its matcher returns true.
+     *
+     * @since 1.0.0
+     *
      * @param string   $type The location's template type.
      * @param callable $matches Returns true when the location applies to the
      *                          current request. Evaluated lazily at resolve time.
@@ -50,6 +70,8 @@ class LocationRegistry implements ThemeLocationRegistrarInterface
     /**
      * Template type for the first matching location (lowest priority number
      * wins, so specific locations can be registered ahead of generic ones).
+     *
+     * @since 1.0.0
      */
     public function current_type(): ?string
     {

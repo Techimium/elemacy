@@ -13,21 +13,51 @@ use WP_Query;
  * Makes previewable documents render against real content in the Elementor
  * editor.
  *
- * @internal
+ * @since 1.0.0
  */
 class PreviewManager
 {
-    /** @var array{kind: string, context?: mixed} */
+    /**
+     * Preview context entered while dynamic tags render.
+     *
+     * @since 1.0.0
+     *
+     * @var array{kind: string, context?: mixed}
+     */
     protected array $tags_context = ['kind' => ''];
 
-    /** @var array{kind: string, context?: mixed} */
+    /**
+     * Preview context entered while the editor config is built.
+     *
+     * @since 1.0.0
+     *
+     * @var array{kind: string, context?: mixed}
+     */
     protected array $config_context = ['kind' => ''];
 
+    /**
+     * Stores whether the preview hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $registered = false;
 
+    /**
+     * Provider that enters and leaves a previewed loop item.
+     *
+     * @since 1.0.0
+     *
+     * @var PreviewContextProviderInterface
+     */
     protected PreviewContextProviderInterface $loop_provider;
 
     /**
+     * Sets up the manager with the loop item context provider.
+     *
+     * @since 1.0.0
+     *
      * @param PreviewContextProviderInterface $loop_provider Bound to the
      *        Loop-owned implementation by CoreServiceProvider — this class
      *        depends only on the contract, never on a concrete Loop class.
@@ -40,6 +70,8 @@ class PreviewManager
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -56,17 +88,32 @@ class PreviewManager
         add_action('pre_get_posts', [$this, 'override_render_widget_query']);
     }
 
+    /**
+     * Enters the preview context before the editor config is built.
+     *
+     * @since 1.0.0
+     */
     public function before_editor_config(): void
     {
         $this->config_context = $this->enter_preview((int) Plugin::instance()->editor->get_post_id());
     }
 
+    /**
+     * Leaves the preview context entered for the editor config.
+     *
+     * @since 1.0.0
+     */
     public function after_editor_config(): void
     {
         $this->leave_preview($this->config_context);
         $this->config_context = ['kind' => ''];
     }
 
+    /**
+     * Enters the preview context for dynamic tags outside a loop item.
+     *
+     * @since 1.0.0
+     */
     public function before_tags_render(): void
     {
         // Inside a loop item the tag reads that item; the document's own
@@ -81,6 +128,8 @@ class PreviewManager
      * placed in a Loop Item template (or re-rendered alone after a setting
      * change) renders as it would nested inside that item on the page.
      * Outside a previewable document, or inside a real item, $render runs as is.
+     *
+     * @since 1.0.0
      *
      * @param int      $document_post_id The document being edited.
      * @param callable $render
@@ -105,12 +154,22 @@ class PreviewManager
         }
     }
 
+    /**
+     * Leaves the preview context entered for dynamic tags.
+     *
+     * @since 1.0.0
+     */
     public function after_tags_render(): void
     {
         $this->leave_preview($this->tags_context);
         $this->tags_context = ['kind' => ''];
     }
 
+    /**
+     * Points the editor's widget render query at the preview content.
+     *
+     * @since 1.0.0
+     */
     public function override_render_widget_query(WP_Query $query): void
     {
         // Only the editor's ajax_render_widget queries a single post by id; gating
@@ -149,6 +208,8 @@ class PreviewManager
 
     /**
      * Swap the global post/query/loop-item for the document's preview context.
+     *
+     * @since 1.0.0
      *
      * @return array{kind: string, context?: mixed}
      */
@@ -192,6 +253,10 @@ class PreviewManager
     }
 
     /**
+     * Restores the query, post or loop item that the preview replaced.
+     *
+     * @since 1.0.0
+     *
      * @param array{kind: string, context?: mixed} $context
      */
     protected function leave_preview(array $context): void
@@ -208,6 +273,8 @@ class PreviewManager
     /**
      * The previewable document for a post id, or null when the post is not a
      * previewable document (a normal page, the frontend, …).
+     *
+     * @since 1.0.0
      */
     protected function previewable_document(int $document_post_id): ?PreviewablePageBase
     {

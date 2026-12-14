@@ -14,10 +14,15 @@ if (!defined('ABSPATH')) {
  * (the default, unchanged behavior) or from an enclosing one, e.g. a section
  * row's title inside one of its item cards.
  *
- * @internal
+ * @since 1.0.0
  */
 trait LoopLevelControl
 {
+    /**
+     * Adds the Loop Level select for reading from an enclosing loop item.
+     *
+     * @since 1.0.0
+     */
     protected function register_loop_level_control(): void
     {
         $this->add_control(
@@ -38,6 +43,10 @@ trait LoopLevelControl
     }
 
     /**
+     * Runs a read with the item at the chosen loop level made current.
+     *
+     * @since 1.0.0
+     *
      * @param callable $read Reads the field in the current native context.
      * @return mixed $read's value at the chosen level, or null when there is no item that far up.
      */

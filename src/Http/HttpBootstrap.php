@@ -9,15 +9,24 @@ defined('ABSPATH') || exit;
  * definitions and registers every defined route with WordPress once all
  * modules and add-ons have defined theirs.
  *
- * @api
+ * @since 1.0.0
  */
 class HttpBootstrap
 {
+    /**
+     * Stores whether the route hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $registered = false;
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -33,6 +42,11 @@ class HttpBootstrap
         add_action('init', [AjaxRouter::class, 'register']);
     }
 
+    /**
+     * Registers every defined route with the WordPress REST API.
+     *
+     * @since 1.0.0
+     */
     public function register_rest_routes(): void
     {
         foreach (Route::get_routes() as $route) {

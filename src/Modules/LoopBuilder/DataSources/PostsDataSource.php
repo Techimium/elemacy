@@ -30,35 +30,73 @@ use Elemacy\Widgets\BaseWidget;
  * widget's shared one. Listing "whatever the page queries" is the separate
  * Current Query source.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicyInterface, SharedPageSizeSourceInterface
 {
+    /**
+     * Runs the Posts source's query.
+     *
+     * @since 1.0.0
+     *
+     * @var PostsQuery
+     */
     protected PostsQuery $query;
+    /**
+     * Decides which settings a public request may use.
+     *
+     * @since 1.0.0
+     *
+     * @var PostsPolicy
+     */
     protected PostsPolicy $policy;
 
+    /**
+     * Sets up the source with its query and policy, or the defaults.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?PostsQuery $query = null, ?PostsPolicy $policy = null)
     {
         $this->query = $query ?? new PostsQuery();
         $this->policy = $policy ?? new PostsPolicy($this->query);
     }
 
+    /**
+     * Returns the Posts source's key.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string
     {
         return 'posts';
     }
 
+    /**
+     * Returns the Posts source's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return esc_html__('Posts', 'elemacy');
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         return $this->policy->get_public_settings($settings, $context, $page);
     }
 
+    /**
+     * Returns the labels of the public post types, keyed by post type name.
+     *
+     * @since 1.0.0
+     */
     protected function get_public_post_types(): array
     {
         $post_types = get_post_types(['public' => true], 'objects');
@@ -73,6 +111,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         return $options;
     }
 
+    /**
+     * Registers the post type, order, exclusion and filter controls.
+     *
+     * @since 1.0.0
+     */
     public function register_controls(BaseWidget $widget): void
     {
         $condition = ['data_source' => $this->get_key()];
@@ -162,6 +205,8 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
     /**
      * The optional filters. Each is off by default, leaving the query as it
      * was.
+     *
+     * @since 1.0.0
      */
     private function register_filter_controls(BaseWidget $widget, array $condition): void
     {
@@ -219,8 +264,8 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         $this->register_meta_condition_control($widget, $condition);
 
         $this->add_heading($widget, 'posts_advanced_heading', esc_html__('Advanced', 'elemacy'), $condition);
-        $this->add_switch($widget, PostsSettings::IGNORE_STICKY, esc_html__('Ignore Sticky Posts', 'elemacy'), '', $condition);
-        $this->add_switch($widget, PostsSettings::AVOID_DUPLICATES, esc_html__('Avoid Duplicates', 'elemacy'), esc_html__('Skips posts earlier lists on this page already showed. Has no effect on a paginated list.', 'elemacy'), $condition);
+        $this->add_switch($widget, PostsSettings::IGNORE_STICKY, esc_html__('Ignore Sticky Posts', 'elemacy'), esc_html__('Turn off to show sticky posts first. They are then shown even when they do not match the filters above.', 'elemacy'), $condition, 'yes');
+        $this->add_switch($widget, PostsSettings::AVOID_DUPLICATES, esc_html__('Avoid Duplicates', 'elemacy'), esc_html__('Skips posts earlier lists on this page already showed. Has no effect on a paginated list. After you change this widget in the editor, its preview shows them until the page reloads.', 'elemacy'), $condition);
 
         $widget->add_control(
             PostsSettings::QUERY_ID,
@@ -234,6 +279,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
+    /**
+     * Registers the repeater of custom field conditions.
+     *
+     * @since 1.0.0
+     */
     private function register_meta_condition_control(BaseWidget $widget, array $condition): void
     {
         $rows = new Repeater();
@@ -293,6 +343,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
+    /**
+     * Adds a heading that separates a group of controls.
+     *
+     * @since 1.0.0
+     */
     private function add_heading(BaseWidget $widget, string $id, string $label, array $condition): void
     {
         $widget->add_control(
@@ -306,6 +361,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
+    /**
+     * Adds a multiple choice autocomplete control for posts, terms or authors.
+     *
+     * @since 1.0.0
+     */
     private function add_picker(BaseWidget $widget, string $id, string $label, string $picks, array $query, array $condition): void
     {
         $widget->add_control(
@@ -325,7 +385,12 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
-    private function add_switch(BaseWidget $widget, string $id, string $label, string $description, array $condition): void
+    /**
+     * Adds a yes or no switch.
+     *
+     * @since 1.0.0
+     */
+    private function add_switch(BaseWidget $widget, string $id, string $label, string $description, array $condition, string $initial = ''): void
     {
         $widget->add_control(
             $id,
@@ -333,13 +398,18 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
                 'label' => $label,
                 'type' => Controls_Manager::SWITCHER,
                 'return_value' => 'yes',
-                'default' => '',
+                'default' => $initial,
                 'description' => $description,
                 'condition' => $condition,
             ]
         );
     }
 
+    /**
+     * Returns the posts matching the widget's query settings.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         return $this->query->get_items($settings);
@@ -350,6 +420,8 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
      * own (non-loop) preview — same key, label, placeholder, and default, so
      * a Loop Item template saved before this preview support existed keeps
      * previewing against the same post with no migration.
+     *
+     * @since 1.0.0
      */
     public function register_preview_controls(PreviewablePageBase $document): void
     {
@@ -373,6 +445,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
+    /**
+     * Returns the chosen preview post, or else the most recent public post.
+     *
+     * @since 1.0.0
+     */
     public function resolve_preview_item(array $settings): ?LoopItemInterface
     {
         $selected = (int) ($settings[SinglePostPreviewDocument::PREVIEW_POST] ?? 0);
@@ -390,6 +467,11 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         return $post ? new PostLoopItem($post) : null;
     }
 
+    /**
+     * Returns the ID of the newest published public post, or 0.
+     *
+     * @since 1.0.0
+     */
     protected function most_recent_post_id(): int
     {
         $post_types = PostTypes::public_names();

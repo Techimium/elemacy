@@ -17,19 +17,65 @@ use Elemacy\TemplateLibrary\TypeRegistry;
  * the site. Read from the resolver's own candidate index and the condition
  * registry: it describes the same decision the front end makes.
  *
- * @internal
+ * @since 1.0.0
  */
 class TemplateDisplaySummary
 {
+    /**
+     * State of a published template that displays somewhere.
+     *
+     * @since 1.0.0
+     */
     public const DISPLAYED = 'displayed';
+    /**
+     * State of a template with no inclusion condition.
+     *
+     * @since 1.0.0
+     */
     public const NOT_DISPLAYED = 'not_displayed';
+    /**
+     * State of a template that uses an unavailable condition.
+     *
+     * @since 1.0.0
+     */
     public const SUSPENDED = 'suspended';
+    /**
+     * State of a template that is not published.
+     *
+     * @since 1.0.0
+     */
     public const UNPUBLISHED = 'unpublished';
 
+    /**
+     * Candidate index used to find templates that override others.
+     *
+     * @since 1.0.0
+     *
+     * @var ResolverCache
+     */
     protected ResolverCache $cache;
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
+    /**
+     * Registry of display conditions.
+     *
+     * @since 1.0.0
+     *
+     * @var ConditionManager
+     */
     protected ConditionManager $conditions;
 
+    /**
+     * Sets up the cache and registries, using the shared ones by default.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?ResolverCache $cache = null, ?TypeRegistry $types = null, ?ConditionManager $conditions = null)
     {
         $this->cache      = $cache ?? new ResolverCache();
@@ -38,6 +84,10 @@ class TemplateDisplaySummary
     }
 
     /**
+     * Returns where a template displays, its exclusions and any newer override.
+     *
+     * @since 1.0.0
+     *
      * @param int                $id     The template's post id.
      * @param string             $type   Its library type.
      * @param string             $status Its post status.
@@ -74,7 +124,11 @@ class TemplateDisplaySummary
         ];
     }
 
-    /** "Condition" or "Condition: Choice" for a rule whose value is one of the condition's own choices. */
+    /**
+     * "Condition" or "Condition: Choice" for a rule whose value is one of the condition's own choices.
+     *
+     * @since 1.0.0
+     */
     protected function label_of(ConditionRuleDTO $rule): string
     {
         $condition = $this->conditions->get($rule->type);
@@ -95,6 +149,10 @@ class TemplateDisplaySummary
     }
 
     /**
+     * Returns the labels of the rules whose condition is unavailable.
+     *
+     * @since 1.0.0
+     *
      * @param ConditionRuleDTO[] $rules
      * @return string[]
      */
@@ -116,6 +174,8 @@ class TemplateDisplaySummary
      * would display: for a location-wide type the newest one; otherwise the
      * newest one sharing an identical inclusion rule, as precedence breaks a
      * tie in favour of the newer template.
+     *
+     * @since 1.0.0
      *
      * @param int                $id       The template's post id.
      * @param string             $type     Its library type.
@@ -147,6 +207,8 @@ class TemplateDisplaySummary
     /**
      * Whether a newer template with $rules displays wherever one of $includes
      * would: it is not suspended and carries an identical inclusion rule.
+     *
+     * @since 1.0.0
      *
      * @param ConditionRuleDTO[] $rules
      * @param ConditionRuleDTO[] $includes

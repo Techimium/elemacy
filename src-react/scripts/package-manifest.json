@@ -47,6 +47,7 @@
   "requiredRuntime": [
     "src/Core/Elemacy.php",
     "assets/admin/js/admin.js",
-    "assets/admin/css/admin.css"
+    "assets/admin/css/admin.css",
+    "languages/elemacy.pot"
   ]
 }

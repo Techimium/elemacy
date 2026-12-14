@@ -7,12 +7,14 @@ defined('ABSPATH') || exit;
 /**
  * Optional source capability: public pagination requires explicit opt-in.
  *
- * @api
+ * @since 1.0.0
  */
 interface PublicLoopSourcePolicyInterface
 {
     /**
      * Validate saved settings and add independently authorized host context.
+     *
+     * @since 1.0.0
      *
      * @param array $settings Persisted authoring settings.
      * @param array $context Host facts verified by the placement/context policy.

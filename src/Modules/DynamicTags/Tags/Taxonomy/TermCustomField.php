@@ -15,25 +15,45 @@ if (!defined('ABSPATH')) {
  * Reads an ACF term-meta field (or plain term meta, when ACF is inactive — see
  * AcfFieldReader::get_field_value()'s fallback) for the current term.
  *
- * @internal
+ * @since 1.0.0
  */
 class TermCustomField extends Tag
 {
+    /**
+     * Returns the Term Custom Field tag's unique name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-term-custom-field';
     }
 
+    /**
+     * Returns the Term Custom Field tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Term Custom Field', 'elemacy');
     }
 
+    /**
+     * Returns the group the Term Custom Field tag is listed under.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the control categories the Term Custom Field tag can feed.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [
@@ -46,16 +66,31 @@ class TermCustomField extends Tag
         ];
     }
 
+    /**
+     * Returns the setting whose value the editor shows next to the tag title.
+     *
+     * @since 1.0.0
+     */
     public function get_panel_template_setting_key()
     {
         return 'key';
     }
 
+    /**
+     * Tells the editor that the tag needs its settings filled in.
+     *
+     * @since 1.0.0
+     */
     public function is_settings_required()
     {
         return true;
     }
 
+    /**
+     * Registers the Term Custom Field tag's meta key control.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -71,6 +106,11 @@ class TermCustomField extends Tag
         );
     }
 
+    /**
+     * Prints the chosen ACF or meta field of the current term, if it is a scalar.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $key = $this->get_settings('key');

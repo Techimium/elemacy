@@ -13,21 +13,43 @@ use Elementor\Core\DocumentTypes\PageBase;
  * Base for library documents that render against real content in the editor
  * preview.
  *
- * @api
+ * @since 1.0.0
  */
 abstract class PreviewablePageBase extends PageBase
 {
+    /**
+     * Control ID of the Preview Settings section.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_SECTION = 'elemacy_preview_section';
+    /**
+     * Control ID of the Apply and Preview button.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_APPLY   = 'elemacy_preview_apply';
 
+    /**
+     * Editor event sent when the Apply and Preview button is clicked.
+     *
+     * @since 1.0.0
+     */
     // The Apply button dispatches this on Elementor's editor channel; preview-bridge.js listens.
     public const APPLY_EVENT = 'elemacy:preview:apply';
 
     /**
      * Subclasses add their content pickers here (post selector, search term, …).
+     *
+     * @since 1.0.0
      */
     abstract protected function register_preview_controls(): void;
 
+    /**
+     * Registers the page controls and adds the preview settings section.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         parent::register_controls();
@@ -38,6 +60,8 @@ abstract class PreviewablePageBase extends PageBase
     /**
      * The single post whose context the preview renders in (loop item, single).
      * Return 0 when the type previews a query rather than one post.
+     *
+     * @since 1.0.0
      */
     public function get_preview_post_id(): int
     {
@@ -49,16 +73,25 @@ abstract class PreviewablePageBase extends PageBase
      * through the shared filter. Empty for single-post previews, which use
      * get_preview_post_id() instead.
      *
+     * @since 1.0.0
+     *
      * @return array<string, mixed>
      */
     public function get_preview_query_args(): array
     {
+        /**
+         * Filters the query arguments a document preview renders against.
+         *
+         * @since 1.0.0
+         */
         return (array) apply_filters(Hooks::PREVIEW_QUERY_ARGS_FILTER, $this->preview_query_args(), $this);
     }
 
     /**
      * Subclasses that preview a query (archive, search) return their base
      * WP_Query args here; single-post types leave it empty.
+     *
+     * @since 1.0.0
      *
      * @return array<string, mixed>
      */
@@ -71,6 +104,8 @@ abstract class PreviewablePageBase extends PageBase
      * The loop item whose context the preview renders in, for a data-source
      * aware preview (Loop Item). Returns null for every other previewable
      * document — a single-post or query-context preview never has one.
+     *
+     * @since 1.0.0
      */
     public function get_preview_item(): ?LoopItemInterface
     {
@@ -80,6 +115,8 @@ abstract class PreviewablePageBase extends PageBase
     /**
      * Render the shared "Preview Settings" section. Subclasses call this from
      * register_controls() after their own controls so it sits in the Settings tab.
+     *
+     * @since 1.0.0
      */
     protected function register_preview_section(): void
     {

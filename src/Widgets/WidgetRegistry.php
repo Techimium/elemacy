@@ -6,6 +6,7 @@ defined('ABSPATH') || exit;
 
 use Elemacy\Core\Hooks;
 use Elemacy\Core\ModuleManager;
+use Elemacy\Elementor\Support\CoreWidgetClass;
 use Elemacy\Http\Exceptions\NotFoundException;
 use Elemacy\Integrations\Acf\AcfRepeaterResolver;
 use Elemacy\Support\Utils;
@@ -19,17 +20,40 @@ use Elemacy\Widgets\Services\WidgetSettings;
  * screen both read it, so a widget is listed exactly when it can be
  * registered.
  *
- * @internal
+ * @since 1.0.0
  */
 class WidgetRegistry
 {
-    /** Owner of the platform's own widgets, and of add-on entries that name none. */
+    /**
+     * Owner of the platform's own widgets, and of add-on entries that name none.
+     *
+     * @since 1.0.0
+     */
     public const PLATFORM_OWNER = 'widgets';
 
+    /**
+     * Module manager that supplies the widgets of active modules.
+     *
+     * @since 1.0.0
+     *
+     * @var ModuleManager
+     */
     private ModuleManager $modules;
 
+    /**
+     * Stored on and off switches of the widgets.
+     *
+     * @since 1.0.0
+     *
+     * @var WidgetSettings
+     */
     private WidgetSettings $settings;
 
+    /**
+     * Stores the module manager and widget settings.
+     *
+     * @since 1.0.0
+     */
     public function __construct(ModuleManager $modules, WidgetSettings $settings)
     {
         $this->modules  = $modules;
@@ -39,6 +63,8 @@ class WidgetRegistry
     /**
      * Every widget whose owner is available and whose runtime requirements
      * (e.g. ACF) are met, each with its `owner`.
+     *
+     * @since 1.0.0
      *
      * @return array<int, array<string, mixed>>
      */
@@ -56,6 +82,11 @@ class WidgetRegistry
             }
         }
 
+        /**
+         * Filters the list of widget definitions, so add-ons can add their own.
+         *
+         * @since 1.0.0
+         */
         $widgets = (array) apply_filters(Hooks::WIDGETS_REGISTER_FILTER, $widgets);
 
         $available = [];
@@ -72,6 +103,8 @@ class WidgetRegistry
     /**
      * Registers every available, switched-on widget with Elementor.
      *
+     * @since 1.0.0
+     *
      * @param \Elementor\Widgets_Manager $widgets_manager
      */
     public function register_with_elementor($widgets_manager): void
@@ -85,6 +118,10 @@ class WidgetRegistry
     }
 
     /**
+     * Adds the Elemacy category to Elementor's widget panel.
+     *
+     * @since 1.0.0
+     *
      * @param \Elementor\Elements_Manager $elements_manager
      */
     public function register_category($elements_manager): void
@@ -100,6 +137,8 @@ class WidgetRegistry
 
     /**
      * Every available widget with its switch, for the Widgets screen.
+     *
+     * @since 1.0.0
      *
      * @return WidgetDTO[]
      */
@@ -124,6 +163,8 @@ class WidgetRegistry
     /**
      * Switches one available widget on or off.
      *
+     * @since 1.0.0
+     *
      * @param string $name   The widget name.
      * @param string $action Either `enable` or `disable`.
      * @throws NotFoundException If no available widget matches `$name`.
@@ -138,13 +179,26 @@ class WidgetRegistry
     }
 
     /**
+     * `requires` names a plugin the widget needs ('acf'). `extends` names the
+     * Elementor class the widget is built on: Elementor retires its own
+     * widgets over time, and loading a widget whose parent class is gone
+     * would be a fatal error on every request, so it is left out instead.
+     * Elementor loads its widget classes lazily, so the check goes through
+     * CoreWidgetClass rather than a plain class_exists().
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $widget The widget config entry.
      */
     private function meets_requirements(array $widget): bool
     {
-        $requires = $widget['requires'] ?? null;
+        $extends = $widget['extends'] ?? null;
 
-        if ($requires === 'acf') {
+        if (is_string($extends) && '' !== $extends && !CoreWidgetClass::exists($extends)) {
+            return false;
+        }
+
+        if (($widget['requires'] ?? null) === 'acf') {
             return AcfRepeaterResolver::is_acf_active();
         }
 

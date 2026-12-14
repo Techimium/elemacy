@@ -8,23 +8,54 @@ use Elemacy\Core\Admin\DTO\MenuDTO;
 use Elemacy\Core\Admin\DTO\SubMenuDTO;
 
 /**
- * @internal
+ * Collects the plugin's admin menu entries and adds them to WordPress.
+ *
+ * @since 1.0.0
  */
 class AdminMenu
 {
+    /**
+     * Stores the top-level menu entries waiting to be added.
+     *
+     * @since 1.0.0
+     *
+     * @var static
+     */
     protected static $menus = [];
+    /**
+     * Stores the submenu entries waiting to be added.
+     *
+     * @since 1.0.0
+     *
+     * @var static
+     */
     protected static $submenus = [];
 
+    /**
+     * Queues a top-level admin menu entry.
+     *
+     * @since 1.0.0
+     */
     public static function add_menu(MenuDTO $menu_dto)
     {
         static::$menus[] = $menu_dto;
     }
 
+    /**
+     * Queues an admin submenu entry.
+     *
+     * @since 1.0.0
+     */
     public static function add_submenu(SubMenuDTO $submenu_dto)
     {
         static::$submenus[] = $submenu_dto;
     }
 
+    /**
+     * Adds the queued menus and submenus to the WordPress admin.
+     *
+     * @since 1.0.0
+     */
     public static function register()
     {
         foreach (static::$menus as $menu) {
@@ -60,6 +91,11 @@ class AdminMenu
         }
     }
 
+    /**
+     * Returns the submenus ordered by position, keeping their order on ties.
+     *
+     * @since 1.0.0
+     */
     protected static function sorted_submenus(): array
     {
         $default_position = 100;
@@ -76,6 +112,11 @@ class AdminMenu
         return array_column($decorated, 2);
     }
 
+    /**
+     * Returns the callback that prints the admin app's root element.
+     *
+     * @since 1.0.0
+     */
     protected static function render()
     {
         return function () {

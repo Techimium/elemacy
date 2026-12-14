@@ -81,14 +81,6 @@
     fill: currentColor;
 }
 
-/* ── Size modifiers ──────────────────────────────────────────────────────── */
-
-.elemacy-search-form--size-xs { --elemacy-search-input-height: 34px; --elemacy-search-font-size: 12px; }
-.elemacy-search-form--size-sm { --elemacy-search-input-height: 40px; --elemacy-search-font-size: 13px; }
-.elemacy-search-form--size-md { --elemacy-search-input-height: 50px; --elemacy-search-font-size: 15px; }
-.elemacy-search-form--size-lg { --elemacy-search-input-height: 60px; --elemacy-search-font-size: 17px; }
-.elemacy-search-form--size-xl { --elemacy-search-input-height: 72px; --elemacy-search-font-size: 19px; }
-
 /* ──────────────────────────────────────────────────────────────────────────
    Skin: classic
    Input + Submit button glued together (border-radius adjustments).
@@ -212,12 +204,15 @@
     background-color: rgba(0, 0, 0, 0.8);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    /* Closing: fade out, then hide (visibility flips after the fade). */
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .elemacy-search-form--skin-full_screen.is-open .elemacy-search-form__container {
     opacity: 1;
     visibility: visible;
+    /* Opening: visible at once so the field can take focus immediately. */
+    transition: opacity 0.3s ease, visibility 0s;
 }
 
 .elemacy-search-form--skin-full_screen .elemacy-search-form__input {

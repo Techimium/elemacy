@@ -4,18 +4,18 @@ namespace Elemacy\Http\DTO;
 
 defined('ABSPATH') || exit;
 
-use Elemacy\Http\Contracts\RequestInterface;
-
 /**
- * @api
+ * Base class for simple data objects that can be filled from an array.
+ *
+ * @since 1.0.0
  */
 class DTO
 {
-    public static function from_request(RequestInterface $request)
-    {
-        return static::from_array($request->clean());
-    }
-
+    /**
+     * Creates an object, filling the properties that match the array keys.
+     *
+     * @since 1.0.0
+     */
     public static function from_array(array $data)
     {
         $dto = new static();

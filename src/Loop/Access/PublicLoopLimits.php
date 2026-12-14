@@ -10,13 +10,22 @@ use Elemacy\Loop\Pagination\PaginationType;
 /**
  * Shared bounds for public source policies and their initial paginated output.
  *
- * @api
+ * @since 1.0.0
  */
 final class PublicLoopLimits
 {
+    /**
+     * Largest number of items a public loop page may show.
+     *
+     * @since 1.0.0
+     */
     public const MAX_ITEMS = 100;
 
     /**
+     * Returns the saved item count kept within the public maximum.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value Saved count; zero/empty/unlimited becomes the bounded maximum.
      * @param int   $fallback Default when the setting is absent.
      * @return int
@@ -40,6 +49,10 @@ final class PublicLoopLimits
     }
 
     /**
+     * Throws if the page number is outside the allowed range.
+     *
+     * @since 1.0.0
+     *
      * @param int $page One-based page.
      * @return void
      * @throws ValidationException On invalid page bounds.
@@ -52,6 +65,10 @@ final class PublicLoopLimits
     }
 
     /**
+     * Throws if a listed setting holds something other than a scalar.
+     *
+     * @since 1.0.0
+     *
      * @param array $settings Persisted settings.
      * @param array $keys Fields whose native controls store scalars.
      * @return void
@@ -69,6 +86,8 @@ final class PublicLoopLimits
     /**
      * How many pages this list offers: all of them, up to its saved Page Limit.
      *
+     * @since 1.0.0
+     *
      * @param array $settings  Saved settings.
      * @param int   $max_pages The pages the query found.
      * @return int
@@ -85,6 +104,10 @@ final class PublicLoopLimits
     }
 
     /**
+     * Throws if the page is past the loop's saved page limit.
+     *
+     * @since 1.0.0
+     *
      * @param array $settings Saved settings.
      * @param int   $page     Requested one-based page.
      * @return void
@@ -102,6 +125,8 @@ final class PublicLoopLimits
      * the pagination type is incremental (Load More / Infinite Scroll), which
      * always loads in place.
      *
+     * @since 1.0.0
+     *
      * @param array $settings Raw author settings.
      * @return bool
      */
@@ -115,6 +140,8 @@ final class PublicLoopLimits
      * For an AJAX-paginated widget, bounds its saved "how many" setting so its
      * classic-rendered first page agrees with the effective maximum its later
      * AJAX-loaded pages already enforce.
+     *
+     * @since 1.0.0
      *
      * @param array  $settings Raw author settings (get_settings_for_display()).
      * @param string $key The source's own "count" setting key.
@@ -134,7 +161,13 @@ final class PublicLoopLimits
         return $settings;
     }
 
-    /** @return ValidationException Client-safe invalid authoring-data error. */
+    /**
+     * Returns the error for saved loop settings that cannot be used.
+     *
+     * @since 1.0.0
+     *
+     * @return ValidationException Client-safe invalid authoring-data error.
+     */
     public static function invalid_settings(): ValidationException
     {
         return ValidationException::with_errors(

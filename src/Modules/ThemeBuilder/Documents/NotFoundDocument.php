@@ -11,30 +11,55 @@ use Elementor\Core\DocumentTypes\PageBase;
  * to preview against, so it is a plain page document: Page Layout, Body Style
  * and Hide Title, like the other content locations, without Preview Settings.
  *
- * @internal
+ * @since 1.0.0
  */
 class NotFoundDocument extends PageBase
 {
+    /**
+     * Returns the Elementor document type of 404 templates.
+     *
+     * @since 1.0.0
+     */
     public static function get_type()
     {
         return 'elemacy_404';
     }
 
+    /**
+     * Returns the 404 document's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy_404';
     }
 
+    /**
+     * Returns the 404 document's title.
+     *
+     * @since 1.0.0
+     */
     public static function get_title()
     {
         return esc_html__('404 Page', 'elemacy');
     }
 
+    /**
+     * Returns the 404 document's plural title.
+     *
+     * @since 1.0.0
+     */
     public static function get_plural_title()
     {
         return esc_html__('404 Pages', 'elemacy');
     }
 
+    /**
+     * Returns the 404 document's properties, kept out of Elementor's library.
+     *
+     * @since 1.0.0
+     */
     public static function get_properties()
     {
         $properties = parent::get_properties();

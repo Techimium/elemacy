@@ -77,14 +77,14 @@ final class PublicLoopTest extends IntegrationTestCase
             } elseif (strpos($case, 'acf_') === 0) {
                 $settings = array_replace($settings, $catalog['sources']['acf_repeater']);
                 if ($case === 'acf_options') {
-                    $settings['source_type'] = 'options_page';
-                    $settings['options_page_id'] = $catalog['acf']['options_id'];
+                    $settings['acf_repeater_source'] = 'options_page';
+                    $settings['acf_repeater_options_page'] = $catalog['acf']['options_id'];
                 } elseif ($case === 'acf_private_post') {
                     update_field($catalog['acf']['key'], $catalog['acf']['rows'], $catalog['posts']['private']);
-                    $settings['specific_post_id'] = $catalog['posts']['private'];
+                    $settings['acf_repeater_post_id'] = $catalog['posts']['private'];
                 } elseif ($case === 'acf_draft_post') {
                     update_field($catalog['acf']['key'], $catalog['acf']['rows'], $catalog['posts']['draft']);
-                    $settings['specific_post_id'] = $catalog['posts']['draft'];
+                    $settings['acf_repeater_post_id'] = $catalog['posts']['draft'];
                 }
             }
 

@@ -11,10 +11,19 @@ use Elemacy\Core\Hooks;
 use Elemacy\Support\Utils;
 
 /**
- * @internal
+ * Loads the scripts and styles of the Elemacy admin screens.
+ *
+ * @since 1.0.0
  */
 class AdminScripts
 {
+    /**
+     * Stores whether the WordPress hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $registered = false;
 
     /**
@@ -22,12 +31,16 @@ class AdminScripts
      * ELEMACY_VERSION (the plugin release), since the bridge's shape
      * (window.ElemacyShared's fields, the readiness event) can stay stable
      * across many releases, or need to change within one.
+     *
+     * @since 1.0.0
      */
     public const CONTRACT_VERSION = '1.0.0';
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -47,6 +60,11 @@ class AdminScripts
         add_action('script_loader_tag', [$this, 'update_script_type'], 10, 2);
     }
 
+    /**
+     * Enqueues the small script and stylesheet used on every admin page.
+     *
+     * @since 1.0.0
+     */
     public function enqueue_global_assets()
     {
         wp_enqueue_style(
@@ -64,6 +82,11 @@ class AdminScripts
         );
     }
 
+    /**
+     * Enqueues the admin app and its data on an Elemacy admin page.
+     *
+     * @since 1.0.0
+     */
     public function enqueue()
     {
         $handle = 'elemacy-admin-app';
@@ -74,6 +97,11 @@ class AdminScripts
             $this->enqueue_production_scripts();
         }
 
+        /**
+         * Filters the data passed to the Elemacy admin app.
+         *
+         * @since 1.0.0
+         */
         $script_data = apply_filters(Hooks::ADMIN_SCRIPT_DATA_FILTER, [
             'api_base' => esc_url_raw(rest_url('elemacy/v1/')),
             'nonce' => wp_create_nonce('wp_rest'),
@@ -86,9 +114,19 @@ class AdminScripts
 
         $this->enqueue_sidebar_sync_script();
 
+        /**
+         * Fires after the admin app assets are enqueued on an Elemacy admin page.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::ENQUEUE_ADMIN_SCRIPTS_ACTION);
     }
 
+    /**
+     * Enqueues the script that keeps the admin sidebar menu in sync.
+     *
+     * @since 1.0.0
+     */
     protected function enqueue_sidebar_sync_script()
     {
         wp_register_script(
@@ -101,16 +139,36 @@ class AdminScripts
         wp_enqueue_script('elemacy-admin-sidebar-sync');
     }
 
+    /**
+     * Enqueues the built admin app script and stylesheet.
+     *
+     * @since 1.0.0
+     */
     public function enqueue_production_scripts()
     {
         wp_register_style('elemacy-admin-app', ELEMACY_URL . 'assets/admin/css/admin.css', [], ELEMACY_VERSION);
         wp_enqueue_style('elemacy-admin-app');
 
-        wp_register_script('elemacy-admin-app', ELEMACY_URL . 'assets/admin/js/admin.js', ['wp-i18n'], ELEMACY_VERSION, true);
+        // The build reads React from WordPress's own handles (window.React,
+        // window.ReactDOM, window.ReactJSXRuntime) instead of bundling a copy,
+        // so there is one React on the page; Pro reaches it through
+        // window.ElemacyShared. See src-react/vite.config.ts.
+        wp_register_script(
+            'elemacy-admin-app',
+            ELEMACY_URL . 'assets/admin/js/admin.js',
+            ['react', 'react-dom', 'react-jsx-runtime', 'wp-i18n'],
+            ELEMACY_VERSION,
+            true
+        );
         wp_enqueue_script('elemacy-admin-app');
         wp_set_script_translations('elemacy-admin-app', 'elemacy', ELEMACY_PATH . 'languages');
     }
 
+    /**
+     * Enqueues the admin app from the Vite development server.
+     *
+     * @since 1.0.0
+     */
     public function enqueue_dev_scripts()
     {
         $dev_server = defined('ELEMACY_VITE_DEV_SERVER')
@@ -158,6 +216,11 @@ class AdminScripts
         wp_add_inline_script('elemacy-admin-app', $preamble, 'before');
     }
 
+    /**
+     * Marks the admin app and Vite client script tags as ES modules.
+     *
+     * @since 1.0.0
+     */
     public function update_script_type($tag, $handle)
     {
         if (in_array($handle, ['elemacy-vite-client', 'elemacy-admin-app'], true)) {

@@ -542,3 +542,21 @@ check('ElementorFormDefinitions keys saved repeater rows by stable field ID and 
         && ['email'] === \Elemacy\Modules\FormBuilder\Elementor\ElementorFormDefinitions::from_settings(1, 'x', ['submit_actions' => 'email'])->actions()
         && [] === \Elemacy\Modules\FormBuilder\Elementor\ElementorFormDefinitions::from_settings(1, 'x', ['form_fields' => 'junk'])->fields();
 });
+
+check('A field keeps its column class from the saved width, and gains the class a builder names for it so per-device widths can target that field alone', static function () {
+    FormRenderer::reset();
+    $form = forms_definition([
+        ['_id' => 'aaa1111', 'type' => 'text', 'label' => 'Name', 'custom_id' => 'name', 'width' => '50', 'width_mobile' => '100'],
+        ['_id' => 'bbb2222', 'type' => 'email', 'label' => 'Email', 'custom_id' => 'email', 'width' => '50'],
+    ]);
+
+    $plain   = forms_render($form);
+    FormRenderer::reset();
+    $classed = forms_render($form, ['field_classes' => ['name' => 'elementor-repeater-item-aaa1111']]);
+
+    return 2 === substr_count($plain, 'elemacy-form-column-50')
+        && false === strpos($plain, 'elementor-repeater-item-')
+        && 2 === substr_count($classed, 'elemacy-form-column-50')
+        && 1 === substr_count($classed, 'elemacy-form-column-50 elementor-repeater-item-aaa1111"')
+        && false === strpos($classed, 'elementor-repeater-item-bbb2222');
+});

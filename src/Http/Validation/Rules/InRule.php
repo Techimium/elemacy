@@ -8,12 +8,13 @@ defined('ABSPATH') || exit;
  * Rule to ensure a value exists within a predefined set.
  *
  * @since 1.0.0
- * @api
  */
 class InRule extends BaseRule
 {
     /**
      * Check if the value is in the allowed list.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -40,6 +41,8 @@ class InRule extends BaseRule
 
     /**
      * Get the error message if the value is not in the allowed list.
+     *
+     * @since 1.0.0
      *
      * @return string
      */

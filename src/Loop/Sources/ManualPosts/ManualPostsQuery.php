@@ -17,10 +17,15 @@ use WP_Query;
 /**
  * Lists the posts an editor picked, in the order they were picked.
  *
- * @internal
+ * @since 1.0.0
  */
 class ManualPostsQuery
 {
+    /**
+     * Returns the hand-picked published posts in the order they were chosen.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         try {
@@ -46,6 +51,11 @@ class ManualPostsQuery
 
         if (!empty($settings[ManualPostsSettings::PUBLIC_QUERY])) {
             $args['has_password'] = false;
+        }
+
+        // A list without pagination never shows a page count.
+        if (!empty($settings[PostsSettings::UNPAGINATED])) {
+            $args['no_found_rows'] = true;
         }
 
         $query = new WP_Query($args);

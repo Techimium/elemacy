@@ -9,30 +9,57 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that outputs the author's display name.
+ *
+ * @since 1.0.0
  */
 class AuthorName extends Tag
 {
+    /**
+     * Returns the Author Name tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-author-name';
     }
 
+    /**
+     * Returns the Author Name tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Author Name', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the Author Name tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the Author Name tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::TEXT_CATEGORY];
     }
 
+    /**
+     * Prints the author's display name.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $author_id = $this->get_author_id();
@@ -44,6 +71,11 @@ class AuthorName extends Tag
         echo esc_html(get_the_author_meta('display_name', $author_id));
     }
 
+    /**
+     * Returns the author ID the Author Name tag reads, or 0 if there is none.
+     *
+     * @since 1.0.0
+     */
     protected function get_author_id()
     {
         $post = get_post();

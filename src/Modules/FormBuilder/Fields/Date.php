@@ -11,20 +11,35 @@ defined('ABSPATH') || exit;
 /**
  * A calendar date as YYYY-MM-DD, optionally within an authored range.
  *
- * @internal
+ * @since 1.0.0
  */
 final class Date extends AbstractFieldType
 {
+    /**
+     * Returns the Date field type's saved key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'date';
     }
 
+    /**
+     * Returns the Date field type's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return __('Date', 'elemacy');
     }
 
+    /**
+     * Returns the Date field's required, earliest and latest date settings.
+     *
+     * @since 1.0.0
+     */
     public function settings(): array
     {
         return [
@@ -34,11 +49,21 @@ final class Date extends AbstractFieldType
         ];
     }
 
+    /**
+     * Returns the date input type.
+     *
+     * @since 1.0.0
+     */
     protected function input_type(): string
     {
         return 'date';
     }
 
+    /**
+     * Returns the min and max attributes from the authored date range.
+     *
+     * @since 1.0.0
+     */
     protected function input_attributes(Field $field): array
     {
         return [
@@ -47,6 +72,11 @@ final class Date extends AbstractFieldType
         ];
     }
 
+    /**
+     * Checks that the value is a real date inside the authored range.
+     *
+     * @since 1.0.0
+     */
     protected function check(Field $field, string $value): FieldResult
     {
         if (!self::is_date($value)) {
@@ -70,7 +100,11 @@ final class Date extends AbstractFieldType
         return FieldResult::valid($value);
     }
 
-    /** An authored bound, or '' when it is empty or not a real date. */
+    /**
+     * An authored bound, or '' when it is empty or not a real date.
+     *
+     * @since 1.0.0
+     */
     private static function bound(Field $field, string $key): string
     {
         $value = $field->text($key);
@@ -78,6 +112,11 @@ final class Date extends AbstractFieldType
         return self::is_date($value) ? $value : '';
     }
 
+    /**
+     * Checks whether a string is a real calendar date as YYYY-MM-DD.
+     *
+     * @since 1.0.0
+     */
     private static function is_date(string $value): bool
     {
         return 1 === preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', $value, $parts)

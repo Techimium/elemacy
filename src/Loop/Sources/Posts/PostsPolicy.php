@@ -13,18 +13,34 @@ use Elemacy\Loop\Access\PublicLoopLimits;
  * widget/document dependency; PostsDataSource delegates get_public_settings()
  * to an instance of this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class PostsPolicy implements PublicLoopSourcePolicyInterface
 {
+    /**
+     * Posts query that sanitizes the public settings.
+     *
+     * @since 1.0.0
+     *
+     * @var PostsQuery
+     */
     protected PostsQuery $query;
 
+    /**
+     * Sets up the policy with a posts query.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?PostsQuery $query = null)
     {
         $this->query = $query ?? new PostsQuery();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         PublicLoopLimits::assert_page($page);
@@ -35,6 +51,7 @@ class PostsPolicy implements PublicLoopSourcePolicyInterface
 
         $public = $this->query->sanitize_ajax_settings($saved, $page);
         $public[PostsSettings::PUBLIC_QUERY] = true;
+        $public[PostsSettings::UNPAGINATED] = empty($settings['pagination_type']);
         return $public;
     }
 }

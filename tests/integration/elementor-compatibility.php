@@ -255,7 +255,7 @@ final class ElementorCompatibilityTest extends IntegrationTestCase
             'section',
             'publish',
             $this->widgetElement('elemacy-acf-gallery', [
-                'wp_gallery' => $field_name,
+                'gallery_field' => $field_name,
             ])
         );
 

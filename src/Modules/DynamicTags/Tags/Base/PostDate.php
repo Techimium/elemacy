@@ -10,30 +10,57 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * @internal
+ * Dynamic tag that outputs the post's published or modified date.
+ *
+ * @since 1.0.0
  */
 class PostDate extends Tag
 {
+    /**
+     * Returns the Post Date tag's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-post-date';
     }
 
+    /**
+     * Returns the Post Date tag's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Post Date', 'elemacy');
     }
 
+    /**
+     * Returns the panel group of the Post Date tag.
+     *
+     * @since 1.0.0
+     */
     public function get_group()
     {
         return 'elemacy';
     }
 
+    /**
+     * Returns the value categories of the Post Date tag.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return [Module::TEXT_CATEGORY];
     }
 
+    /**
+     * Registers the date type, format and custom format controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->add_control(
@@ -56,10 +83,10 @@ class PostDate extends Tag
                 'type' => Controls_Manager::SELECT,
                 'options' => [
                     'default' => esc_html__('Default', 'elemacy'),
-                    'F j, Y' => gmdate('F j, Y'),
-                    'Y-m-d' => gmdate('Y-m-d'),
-                    'm/d/Y' => gmdate('m/d/Y'),
-                    'd/m/Y' => gmdate('d/m/Y'),
+                    'F j, Y' => wp_date('F j, Y'),
+                    'Y-m-d' => wp_date('Y-m-d'),
+                    'm/d/Y' => wp_date('m/d/Y'),
+                    'd/m/Y' => wp_date('d/m/Y'),
                     'human' => esc_html__('Human Readable', 'elemacy'),
                     'custom' => esc_html__('Custom', 'elemacy'),
                 ],
@@ -84,6 +111,11 @@ class PostDate extends Tag
         );
     }
 
+    /**
+     * Prints the post date in the chosen format or as time elapsed.
+     *
+     * @since 1.0.0
+     */
     public function render()
     {
         $post = get_post();

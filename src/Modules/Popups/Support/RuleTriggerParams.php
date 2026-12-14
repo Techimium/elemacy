@@ -12,10 +12,15 @@ use Elemacy\Modules\Popups\Services\TriggerManager;
  * Shared write-boundary validation for RuleDTO/TriggerDTO `params` — the one
  * field an editor payload fully controls.
  *
- * @internal
+ * @since 1.0.0
  */
 final class RuleTriggerParams
 {
+    /**
+     * Param keys that a trigger or rule may not set.
+     *
+     * @since 1.0.0
+     */
     private const RESERVED_KEYS = ['type', 'id'];
 
     /**
@@ -23,6 +28,8 @@ final class RuleTriggerParams
      * payload: every type must be registered (a placeholder for an extension
      * that is not active counts, so a popup built with Pro can still be saved
      * without it), and every parameter must be a supported shape.
+     *
+     * @since 1.0.0
      *
      * @param array $data The request's cleaned data.
      * @return array The same data with sanitized parameters.
@@ -70,6 +77,8 @@ final class RuleTriggerParams
      * `example.com/?q=a%20b` must round-trip), and still strips markup, control
      * characters and line breaks. Keys and non-text values are untouched.
      *
+     * @since 1.0.0
+     *
      * @param array $params
      * @return array
      */
@@ -90,6 +99,10 @@ final class RuleTriggerParams
     }
 
     /**
+     * Throws if params use a reserved key or hold nested arrays or objects.
+     *
+     * @since 1.0.0
+     *
      * @throws ValidationException When the params do not match the rule's or trigger's schema.
      */
     public static function assert_valid(string $field, array $params): void

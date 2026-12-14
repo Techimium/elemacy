@@ -66,6 +66,58 @@ async function waitForIds(page, expected, message) {
   assert.deepEqual(await itemIds(page), expected, message);
 }
 
+/**
+ * Clicks a numbered page link while holding the request that loads the page
+ * (task 7.3, loop-pagination spec), and reports what a keyboard or
+ * screen-reader visitor gets: the loop's aria-busy while the page loads,
+ * where focus lands once it is shown, and whether the scroll back to the loop
+ * had already finished at that moment (it must, under reduced motion).
+ */
+async function accessiblePageChange(page, container, linkText, isPageRequest) {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  let observed;
+  const requested = new Promise(resolve => { observed = resolve; });
+  const hold = async route => {
+    if (!isPageRequest(route.request())) return route.fallback();
+    observed();
+    await held;
+    return route.fallback();
+  };
+  // Record the scroll position in the same task that clears the busy state.
+  await container.evaluate(el => {
+    window.__elemacySwapScroll = null;
+    new MutationObserver((records, observer) => {
+      if (el.hasAttribute('aria-busy')) return;
+      observer.disconnect();
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const target = Math.max(0, Math.min(el.getBoundingClientRect().top + window.scrollY - 80, max));
+      window.__elemacySwapScroll = { y: window.scrollY, target };
+    }).observe(el, { attributes: true, attributeFilter: ['aria-busy'] });
+  });
+  await page.route('**/*', hold);
+  try {
+    await container.locator('.elemacy-pagination a.page-numbers', { hasText: linkText }).first().click();
+    await requested;
+    const busyDuring = await container.getAttribute('aria-busy');
+    release();
+    await page.waitForFunction(el => !el.hasAttribute('aria-busy') && window.__elemacySwapScroll, await container.elementHandle(), { timeout: 8000 });
+    const after = await container.evaluate(el => {
+      const grid = el.querySelector('.elemacy-loop-grid');
+      const first = grid && [...grid.children].find(child => !/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(child.tagName));
+      return {
+        onFirstItem: !!first && document.activeElement === first,
+        onBody: document.activeElement === document.body || document.activeElement === null,
+        scroll: window.__elemacySwapScroll,
+      };
+    });
+    return { busyDuring, ...after, scrolledInstantly: Math.abs(after.scroll.y - after.scroll.target) <= 1 };
+  } finally {
+    release();
+    await page.unroute('**/*', hold);
+  }
+}
+
 try {
   fixture = JSON.parse(phpRun(fixtureScript, 'create'));
   const [p1, p2, p3, p4, p5] = fixture.post_ids; // oldest -> newest; the archive lists newest first, two per page.
@@ -159,6 +211,25 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   assert.deepEqual(await itemIds(page), pageTwo, 'Reloading page two must render page two.');
   results.push('PASS: reload on a swapped page renders that page');
+
+  // --- Keyboard and screen-reader safety, the same as the endpoint transport (task 7.3) ---
+  await page.goto(archiveUrl, { waitUntil: 'networkidle' });
+  const a11yGrid = page.locator(GRID).first();
+  const isPageFetch = request => request.resourceType() === 'fetch' && request.url().startsWith(archiveUrl);
+  let change = await accessiblePageChange(page, a11yGrid, '2', isPageFetch);
+  await waitForIds(page, pageTwo, 'The page change under test shows page two');
+  assert.equal(change.busyDuring, 'true', 'The grid is marked busy while page 2 loads.');
+  assert.ok(change.onFirstItem, 'Focus moves to the first item of page 2.');
+  assert.ok(!change.onBody, 'Focus is not left on the document body.');
+  results.push('PASS: Current Query pagination marks the grid busy, then focuses the first item of the new page');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { document.body.style.paddingBottom = '3000px'; window.scrollTo(0, document.documentElement.scrollHeight); });
+  change = await accessiblePageChange(page, a11yGrid, '3', isPageFetch);
+  await waitForIds(page, pageThree, 'The reduced-motion page change shows page three');
+  assert.ok(change.scrolledInstantly, `Under reduced motion the view is back at the loop at once: ${JSON.stringify(change.scroll)}`);
+  assert.ok(change.onFirstItem, 'Focus moves to the first item of page 3.');
+  await page.emulateMedia({ reducedMotion: null });
+  results.push('PASS: under reduced motion the Current Query swap returns to the loop without an animated scroll');
 
   // --- A failing in-place request falls back to a normal page load ---
   await page.goto(archiveUrl, { waitUntil: 'networkidle' });

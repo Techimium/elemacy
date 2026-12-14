@@ -111,14 +111,55 @@ final class QueryPickersTest extends IntegrationTestCase
         self::assertSame($expected, $ids, 'A non-public type is never reachable; an all-invalid request falls back to every public type.');
     }
 
-    public function testSearchHonoursARequestedPostStatus(): void
+    public function testSearchReturnsPublishedPostsOnlyWhateverStatusIsRequested(): void
     {
-        $draft = $this->post('Status mocha draft', 'post', 'draft');
-        $this->post('Status mocha live', 'post', 'publish');
+        $this->post('Status mocha draft', 'post', 'draft');
+        $this->post('Status mocha private', 'post', 'private');
+        $this->post('Status mocha pending', 'post', 'pending');
+        $live = $this->post('Status mocha live', 'post', 'publish');
 
-        $results = $this->service->search(['object' => 'post', 'query' => ['post_status' => ['draft']]], 'mocha');
+        $crafted = ['object' => 'post', 'query' => ['post_status' => ['private', 'draft', 'pending', 'future']]];
 
-        self::assertSame([$draft], array_map(static fn ($r) => $r->id, $results));
+        self::assertSame([$live], array_map(static fn ($r) => $r->id, $this->service->search($crafted, 'mocha')), 'Even an administrator gets published posts only: no control asks for another status.');
+
+        wp_set_current_user(self::factory_user('contributor'));
+
+        self::assertSame([$live], array_map(static fn ($r) => $r->id, $this->service->search($crafted, 'mocha')), 'A Contributor must not list other people\'s drafts and private posts.');
+        self::assertSame([$live], array_map(static fn ($r) => $r->id, $this->service->search(['object' => 'post', 'query' => ['post_status' => 'any']], 'mocha')));
+    }
+
+    public function testTitlesOfUnpublishedPostsReachOnlyUsersWhoMayReadThem(): void
+    {
+        $live    = $this->post('Readable flat white', 'post');
+        $draft   = $this->post('Someone else\'s flat white draft', 'post', 'draft');
+        $private = $this->post('Someone else\'s private flat white', 'post', 'private');
+
+        $contributor = self::factory_user('contributor');
+        $own_draft   = wp_insert_post(['post_title' => 'My own flat white draft', 'post_content' => 'Body', 'post_type' => 'post', 'post_status' => 'draft', 'post_author' => $contributor], true);
+        self::assertIsInt($own_draft);
+        $this->posts[] = $own_draft;
+
+        $ids = [$live, $draft, $private, $own_draft];
+
+        self::assertSame($ids, array_keys($this->service->titles(['object' => 'post'], $ids)), 'An administrator may read every one of them.');
+
+        wp_set_current_user($contributor);
+        $titles = $this->service->titles(['object' => 'post'], $ids);
+
+        self::assertSame([$live, $own_draft], array_keys($titles), 'A Contributor gets the published post and their own draft, never another user\'s draft or private post.');
+        self::assertSame('My own flat white draft (Post)', $titles[$own_draft]);
+    }
+
+    public function testAUserWhoCannotListUsersGetsAuthorsEvenWhenAskingForEveryone(): void
+    {
+        $subscriber = $this->user('subscriber', 'Hidden Decaf Reader');
+        $author     = $this->user('author', 'Hidden Decaf Author');
+        $everyone   = ['object' => 'user', 'query' => ['who' => 'all']];
+
+        wp_set_current_user(self::factory_user('contributor'));
+
+        self::assertSame([$author], array_map(static fn ($r) => $r->id, $this->service->search($everyone, 'hidden decaf')), 'Without list_users, "all" still means authors.');
+        self::assertSame([$author => 'Hidden Decaf Author'], $this->service->titles($everyone, [$author, $subscriber]));
     }
 
     public function testSearchIsCappedAndEmptyForBlankTermsAndUnknownObjects(): void

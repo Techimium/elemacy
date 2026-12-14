@@ -102,7 +102,7 @@ final class LoopHostContextTest extends IntegrationTestCase
         // Page 2 runs in a fresh process, which cannot see the catalog's
         // in-memory field group; this one is stored, like an author's.
         $field = $this->stored_repeater($published);
-        $settings = ['repeater_field' => $field] + $this->acf_current_post(1, 'load_more');
+        $settings = ['acf_repeater_field' => $field] + $this->acf_current_post(1, 'load_more');
         $outer = $this->documents->create('Host context outer', 'loop', 'publish', ArchitectureCatalog::grid($settings));
         $this->request->visit(get_permalink($this->catalog['elementor_host']));
         wp_set_current_user(0);
@@ -291,8 +291,8 @@ final class LoopHostContextTest extends IntegrationTestCase
     private function acf_current_post(int $rows, string $pagination): array
     {
         return [
-            'data_source' => 'acf_repeater', 'repeater_field' => $this->catalog['acf']['name'],
-            'source_type' => 'current_post', 'rows_number' => $rows, 'rows_offset' => 0,
+            'data_source' => 'acf_repeater', 'acf_repeater_field' => $this->catalog['acf']['name'],
+            'acf_repeater_source' => 'current_post', 'acf_repeater_number' => $rows, 'acf_repeater_offset' => 0,
             'template_id' => $this->catalog['library']['published'], 'pagination_type' => $pagination,
         ];
     }

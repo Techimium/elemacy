@@ -9,10 +9,17 @@ use Elemacy\Http\Sanitizer;
 use Elemacy\TemplateLibrary\TypeRegistry;
 
 /**
- * @internal
+ * Validated REST request for updating a theme template.
+ *
+ * @since 1.0.0
  */
 class UpdateTemplateRequest extends Request
 {
+    /**
+     * Returns the validation rules for a template update.
+     *
+     * @since 1.0.0
+     */
     public function rules()
     {
         return [
@@ -26,9 +33,15 @@ class UpdateTemplateRequest extends Request
             'conditions.*.type' => 'string',
             'conditions.*.operator' => 'required|string|in:include,exclude',
             'conditions.*.value' => 'string',
+            'conditions.*.params' => 'nullable|array',
         ];
     }
 
+    /**
+     * Returns the sanitizers for each field of a template update.
+     *
+     * @since 1.0.0
+     */
     public function filters()
     {
         return [
@@ -41,6 +54,7 @@ class UpdateTemplateRequest extends Request
             'conditions.*.type' => Sanitizer::TEXT,
             'conditions.*.operator' => Sanitizer::TEXT,
             'conditions.*.value' => Sanitizer::TEXT,
+            'conditions.*.params' => Sanitizer::ARRAY_DEEP,
         ];
     }
 }

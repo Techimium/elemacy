@@ -11,6 +11,7 @@ use Elementor\Repeater;
 use Elemacy\Core\Container;
 use Elemacy\Widgets\BaseWidget;
 use Elemacy\Modules\FormBuilder\Definition\FieldIdResolver;
+use Elemacy\Modules\FormBuilder\Definition\FormDefinition;
 use Elemacy\Modules\FormBuilder\Services\FieldTypeRegistry;
 use Elemacy\Modules\FormBuilder\Services\FormActionRegistry;
 use Elemacy\Modules\FormBuilder\Services\FormsBootstrap;
@@ -29,42 +30,82 @@ if (!defined('ABSPATH')) {
  * be renamed, and a non-text default is stored behavior (see
  * tests/architecture/persisted-identifiers.php).
  *
- * @internal
+ * @since 1.0.0
  */
 class Form extends BaseWidget
 {
+    /**
+     * Column widths offered for fields and the button, in percent.
+     *
+     * @since 1.0.0
+     */
     private const COLUMNS = ['20', '25', '33', '40', '50', '60', '66', '75', '80', '100'];
 
+    /**
+     * Returns the Form widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-form';
     }
 
+    /**
+     * Returns the Form widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('Form Builder', 'elemacy');
     }
 
+    /**
+     * Returns the Form widget's editor icon.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-form-horizontal';
     }
 
+    /**
+     * Returns the search keywords of the Form widget.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['form', 'builder', 'contact', 'mail', 'submission'];
     }
 
+    /**
+     * Returns the stylesheet handles the Form widget needs.
+     *
+     * @since 1.0.0
+     */
     public function get_style_depends()
     {
         return [FormsBootstrap::ASSET_HANDLE];
     }
 
+    /**
+     * Returns the script handles the Form widget needs.
+     *
+     * @since 1.0.0
+     */
     public function get_script_depends()
     {
         return [FormsBootstrap::ASSET_HANDLE];
     }
 
+    /**
+     * Keeps Elementor from caching the form, so each instance has its own DOM IDs.
+     *
+     * @since 1.0.0
+     */
     protected function is_dynamic_content(): bool
     {
         // Rendered per request so each instance gets its own DOM IDs (a form in a
@@ -72,6 +113,11 @@ class Form extends BaseWidget
         return true;
     }
 
+    /**
+     * Registers the Form widget's content, action and style sections.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $this->register_form_fields_section();
@@ -85,6 +131,11 @@ class Form extends BaseWidget
         $this->register_messages_style_section();
     }
 
+    /**
+     * Registers the section with the field repeater and label switch.
+     *
+     * @since 1.0.0
+     */
     protected function register_form_fields_section()
     {
         $this->start_controls_section(
@@ -145,13 +196,23 @@ class Form extends BaseWidget
             ]));
         }
 
-        $repeater->add_control(
+        // Per device, at the site's own Elementor breakpoints. The desktop
+        // value also sets the field's column class; a device value overrides
+        // it through the rule Elementor writes for the row.
+        $repeater->add_responsive_control(
             'width',
             [
                 'label' => esc_html__('Column Width', 'elemacy'),
                 'type' => Controls_Manager::SELECT,
                 'default' => '100',
                 'options' => self::column_options(),
+                'selectors' => [
+                    '{{WRAPPER}} {{CURRENT_ITEM}}' => 'width: {{VALUE}}%;',
+                ],
+                'selectors_dictionary' => [
+                    '33' => '33.3333',
+                    '66' => '66.6666',
+                ],
             ]
         );
 
@@ -204,6 +265,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Registers the submit button text, alignment and width controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_submit_button_section()
     {
         $this->start_controls_section(
@@ -246,7 +312,15 @@ class Form extends BaseWidget
                     ],
                 ],
                 'default' => 'stretch',
-                'prefix_class' => 'elemacy-form-button-align%s-',
+                'selectors_dictionary' => [
+                    'start' => 'width: auto; margin-left: 0; margin-right: auto;',
+                    'center' => 'width: auto; margin-left: auto; margin-right: auto;',
+                    'end' => 'width: auto; margin-left: auto; margin-right: 0;',
+                    'stretch' => 'width: 100%; margin-left: 0; margin-right: 0;',
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} .elemacy-form-button' => '{{VALUE}}',
+                ],
             ]
         );
 
@@ -263,6 +337,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Registers the control that selects the submit actions.
+     *
+     * @since 1.0.0
+     */
     protected function register_actions_after_submit_section()
     {
         $this->start_controls_section(
@@ -297,7 +376,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
-    /** One section per registered action, shown while that action is selected. */
+    /**
+     * One section per registered action, shown while that action is selected.
+     *
+     * @since 1.0.0
+     */
     protected function register_action_sections()
     {
         foreach (Container::instance()->make(FormActionRegistry::class)->all() as $action) {
@@ -325,6 +408,11 @@ class Form extends BaseWidget
         }
     }
 
+    /**
+     * Registers the style controls for form gaps and labels.
+     *
+     * @since 1.0.0
+     */
     protected function register_form_style_section()
     {
         $this->start_controls_section(
@@ -427,6 +515,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Registers the style controls for the field inputs.
+     *
+     * @since 1.0.0
+     */
     protected function register_field_style_section()
     {
         $this->start_controls_section(
@@ -513,6 +606,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Registers the style controls for the submit button.
+     *
+     * @since 1.0.0
+     */
     protected function register_button_style_section()
     {
         $this->start_controls_section(
@@ -653,6 +751,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Registers the style controls for the response messages.
+     *
+     * @since 1.0.0
+     */
     protected function register_messages_style_section()
     {
         $this->start_controls_section(
@@ -868,6 +971,11 @@ class Form extends BaseWidget
         $this->end_controls_section();
     }
 
+    /**
+     * Renders the saved form, with a notice about unusable field IDs in the editor.
+     *
+     * @since 1.0.0
+     */
     protected function render()
     {
         $settings = $this->get_settings_for_display();
@@ -887,12 +995,40 @@ class Form extends BaseWidget
             'show_labels' => 'yes' === ($settings['labels_display'] ?? 'yes'),
             'button_text' => (string) ($settings['button_text'] ?? ''),
             'button_column' => (string) ($settings['button_width'] ?? '100'),
+            'field_classes' => self::repeater_item_classes($form),
         ]);
 
         echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- FormRenderer escapes every attribute and text it writes.
     }
 
-    /** Editor only: which field IDs could not be used as typed. */
+    /**
+     * The class Elementor's per-row CSS targets ({{CURRENT_ITEM}}), by field
+     * ID, so a row's per-device width reaches its field.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, string>
+     */
+    private static function repeater_item_classes(FormDefinition $form): array
+    {
+        $classes = [];
+
+        foreach ($form->fields() as $field) {
+            $row_id = (string) $field->setting('_id', '');
+
+            if ('' !== $row_id) {
+                $classes[$field->id()] = 'elementor-repeater-item-' . $row_id;
+            }
+        }
+
+        return $classes;
+    }
+
+    /**
+     * Editor only: which field IDs could not be used as typed.
+     *
+     * @since 1.0.0
+     */
     private function render_id_notice(array $rows): void
     {
         $result = FieldIdResolver::resolve($rows);
@@ -913,6 +1049,11 @@ class Form extends BaseWidget
         }
     }
 
+    /**
+     * Returns the column width choices keyed by percentage.
+     *
+     * @since 1.0.0
+     */
     private static function column_options(): array
     {
         $options = [];

@@ -21,7 +21,7 @@ use Elementor\Plugin as ElementorPlugin;
  * conditionally enqueues the engine, and renders each popup's container — top
  * bars at the top of the page (wp_body_open), everything else in the footer.
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupManager
 {
@@ -29,13 +29,24 @@ class PopupManager
      * TemplateAssetsRegistrar/TemplateRenderer preparation context for every
      * popup document, shared with PopupRenderer so both agree on the same
      * cache key without either hardcoding the other's string.
+     *
+     * @since 1.0.0
      */
     public const ASSET_CONTEXT = 'popup';
 
+    /**
+     * Shared instance of the popup manager.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
     /**
      * Memoized matched popups for the current request.
+     *
+     * @since 1.0.0
      *
      * @var \Elemacy\Modules\Popups\DTO\PopupDTO[]|null
      */
@@ -46,14 +57,42 @@ class PopupManager
      * wp_body_open more than once cannot print one twice, and the footer prints
      * only the bars the body-open hook missed.
      *
+     * @since 1.0.0
+     *
      * @var array<int, true>
      */
     protected array $printed_top_bars = [];
 
+    /**
+     * Registry of library item types, used to recognise popup types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
+    /**
+     * Finds the popups that apply to the current request.
+     *
+     * @since 1.0.0
+     *
+     * @var PopupDisplayResolver
+     */
     protected PopupDisplayResolver $display_resolver;
+    /**
+     * Prepares popup content and prints popup markup.
+     *
+     * @since 1.0.0
+     *
+     * @var PopupRenderer
+     */
     protected PopupRenderer $renderer;
 
+    /**
+     * Stores the type registry, display resolver and popup renderer.
+     *
+     * @since 1.0.0
+     */
     public function __construct(
         TypeRegistry $types,
         PopupDisplayResolver $display_resolver,
@@ -66,6 +105,8 @@ class PopupManager
 
     /**
      * Returns the shared PopupManager instance.
+     *
+     * @since 1.0.0
      *
      * @return self
      */
@@ -83,6 +124,8 @@ class PopupManager
      * used when a popup's saved conditions/rules/triggers change within the
      * same request, or the acting site changes mid-request, so a later call
      * re-resolves instead of returning a stale or cross-site list.
+     *
+     * @since 1.0.0
      */
     public function reset(): void
     {
@@ -92,6 +135,8 @@ class PopupManager
 
     /**
      * Wires the frontend hooks that enqueue and render matched popups.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -111,6 +156,8 @@ class PopupManager
      * rendering it once now so its widgets' script/style dependencies are
      * queued before this request's head/footer output deadlines.
      *
+     * @since 1.0.0
+     *
      * @param TemplateAssetsRegistrar $registrar
      * @return void
      */
@@ -124,6 +171,8 @@ class PopupManager
     /**
      * The IDs of the popups matched for the current request.
      *
+     * @since 1.0.0
+     *
      * @return int[]
      */
     public function get_matched_ids(): array
@@ -133,6 +182,8 @@ class PopupManager
 
     /**
      * Render a singular popup through Elementor's Canvas template.
+     *
+     * @since 1.0.0
      *
      * @param string $template The template path Elementor is about to load.
      * @return string
@@ -164,6 +215,8 @@ class PopupManager
 
     /**
      * Resolve and memoize the popups matching the current request.
+     *
+     * @since 1.0.0
      *
      * @return \Elemacy\Modules\Popups\DTO\PopupDTO[]
      */
@@ -197,6 +250,8 @@ class PopupManager
     /**
      * Enqueues the popup engine and localizes matched-popup config, but only
      * when at least one popup actually matches the current request.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -234,6 +289,8 @@ class PopupManager
      * Reads the fragments TemplateAssetsRegistrar prepared on
      * wp_enqueue_scripts (priority 10), which is why callers run after it.
      *
+     * @since 1.0.0
+     *
      * @return \Elemacy\Modules\Popups\DTO\PopupDTO[]
      */
     public function get_deliverable(): array
@@ -247,6 +304,8 @@ class PopupManager
     /**
      * Render top bars at the very top of the page (in normal flow) so they sit
      * above the content like a header, rather than overlaying it.
+     *
+     * @since 1.0.0
      */
     public function render_top_bars(): void
     {
@@ -263,6 +322,8 @@ class PopupManager
      * footer; CSS positions each one. Top bars are handled by render_top_bars(),
      * except on a theme that never fires wp_body_open: those are printed here,
      * marked for the engine to move to the top of <body>.
+     *
+     * @since 1.0.0
      */
     public function render_footer_popups(): void
     {
@@ -283,6 +344,8 @@ class PopupManager
      * is distinguishable from a real, selectable one — no extension
      * currently registers one, but the shape is ready for when one does.
      *
+     * @since 1.0.0
+     *
      * @return array<int, array{value: string, label: string, availability: array}>
      */
     public function get_available_popup_types(): array
@@ -300,6 +363,8 @@ class PopupManager
     /**
      * A top-positioned bar flows at the top of the document, so it is rendered
      * early (wp_body_open) instead of in the footer.
+     *
+     * @since 1.0.0
      *
      * @param \Elemacy\Modules\Popups\DTO\PopupDTO $popup The popup to check.
      * @return bool

@@ -21,18 +21,56 @@ use Throwable;
  * item root first with its template on the lineage stacks, exactly as the
  * first page had them. leave() undoes all of it.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SignedParentChain
 {
-    /** @var \Elemacy\Loop\Contracts\LoopItemInterface[] Entered items, outermost first. */
+    /**
+     * Loop items that have been entered, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @var \Elemacy\Loop\Contracts\LoopItemInterface[] Entered items, outermost first.
+     */
     private array $entered = [];
+    /**
+     * Number of loop context frames pushed.
+     *
+     * @since 1.0.0
+     *
+     * @var int
+     */
     private int $frames = 0;
+    /**
+     * Number of templates pushed onto the render stacks.
+     *
+     * @since 1.0.0
+     *
+     * @var int
+     */
     private int $templates = 0;
+    /**
+     * Stores whether the signed post was set as the current one.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     private bool $assumed = false;
+    /**
+     * Previously assumed post ID, restored when the chain is left.
+     *
+     * @since 1.0.0
+     *
+     * @var int|null
+     */
     private ?int $previous_post = null;
 
     /**
+     * Restores the signed post and parent items for a later-page render.
+     *
+     * @since 1.0.0
+     *
      * @param array               $facts Facts from a verified PaginationContextSigner token.
      * @param ItemAddressResolver $resolver A resolver for this request.
      * @throws ValidationException When the chain cannot be rebuilt as signed.
@@ -61,6 +99,11 @@ final class SignedParentChain
         return $chain;
     }
 
+    /**
+     * Exits the entered items and undoes everything that was set up.
+     *
+     * @since 1.0.0
+     */
     public function leave(): void
     {
         foreach (array_reverse($this->entered) as $item) {
@@ -84,6 +127,10 @@ final class SignedParentChain
     }
 
     /**
+     * Rebuilds, checks and enters the signed chain of parent items.
+     *
+     * @since 1.0.0
+     *
      * @throws ValidationException When the chain no longer rebuilds or no longer matches its signed content.
      * @throws TemplateRecursionException When the signed lineage would exceed the nesting limit.
      */

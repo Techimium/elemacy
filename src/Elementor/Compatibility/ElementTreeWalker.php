@@ -11,12 +11,24 @@ defined('ABSPATH') || exit;
  * Document::get_elements_data, DB::iterate_data), none of which belong to the
  * optional Atomic Widgets module.
  *
- * @internal
+ * @since 1.0.0
  */
 class ElementTreeWalker
 {
+    /**
+     * Checks which Elementor features are available.
+     *
+     * @since 1.0.0
+     *
+     * @var Capabilities
+     */
     protected Capabilities $capabilities;
 
+    /**
+     * Sets up the walker with an Elementor capability checker.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?Capabilities $capabilities = null)
     {
         $this->capabilities = $capabilities ?? new Capabilities();
@@ -26,6 +38,8 @@ class ElementTreeWalker
      * Walks every element of $post_id's published content, calling $callback
      * once per element with its raw `$element_data` array (including a
      * `settings` key).
+     *
+     * @since 1.0.0
      *
      * @param int      $post_id
      * @param callable $callback

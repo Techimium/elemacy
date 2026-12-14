@@ -12,20 +12,35 @@ use Elementor\Group_Control_Typography;
 /**
  * What most parts share: a plain text style section and no row grouping.
  *
- * @internal
+ * @since 1.0.0
  */
 abstract class AbstractPostCardPart implements PostCardPartInterface
 {
+    /**
+     * Returns false so adjacent rows of a part are not grouped by default.
+     *
+     * @since 1.0.0
+     */
     public function groups_adjacent_rows(): bool
     {
         return false;
     }
 
+    /**
+     * Returns the markup placed between grouped rows, which is empty by default.
+     *
+     * @since 1.0.0
+     */
     public function join(array $row): string
     {
         return '';
     }
 
+    /**
+     * Adds a style section with the part's text styling controls.
+     *
+     * @since 1.0.0
+     */
     public function register_style_section(BaseWidget $widget): void
     {
         $this->open_style_section($widget);
@@ -33,6 +48,11 @@ abstract class AbstractPostCardPart implements PostCardPartInterface
         $widget->end_controls_section();
     }
 
+    /**
+     * Starts the part's section on the widget's Style tab.
+     *
+     * @since 1.0.0
+     */
     protected function open_style_section(BaseWidget $widget): void
     {
         $widget->start_controls_section(
@@ -45,6 +65,10 @@ abstract class AbstractPostCardPart implements PostCardPartInterface
     }
 
     /**
+     * Adds colour, typography, alignment and spacing controls for the selector.
+     *
+     * @since 1.0.0
+     *
      * @param BaseWidget $widget
      * @param string     $selector The part's CSS selector.
      * @return void
@@ -120,7 +144,11 @@ abstract class AbstractPostCardPart implements PostCardPartInterface
         );
     }
 
-    /** A control limiting a selector to a number of lines per device. */
+    /**
+     * A control limiting a selector to a number of lines per device.
+     *
+     * @since 1.0.0
+     */
     protected function add_line_limit_control(BaseWidget $widget, string $selector): void
     {
         $widget->add_responsive_control(

@@ -26,6 +26,9 @@ class Plugin
     /** @var object|null */
     public $preview;
 
+    /** @var object|null */
+    public $experiments;
+
     /** @var \Elementor\Core\Documents_Manager */
     public $documents;
 

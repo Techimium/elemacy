@@ -13,17 +13,34 @@ use WP_Post;
  * HTTP request, never a builder-specific decision. {@see DocumentWriter}
  * coordinates those on top of this.
  *
- * @internal
+ * @since 1.0.0
  */
 class LibraryRepository
 {
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
 
+    /**
+     * Stores the type registry, using the shared one by default.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?TypeRegistry $types = null)
     {
         $this->types = $types ?? TypeRegistry::instance();
     }
 
+    /**
+     * Returns the post with this ID, or null.
+     *
+     * @since 1.0.0
+     */
     public function find(int $id): ?WP_Post
     {
         $post = get_post($id);
@@ -35,6 +52,8 @@ class LibraryRepository
      * Whether a post is a library item belonging to the given group. A
      * popup service (group `popup`) cannot mutate a block or theme item
      * simply because its ID exists, and vice versa.
+     *
+     * @since 1.0.0
      */
     public function owns(?WP_Post $post, string $group): bool
     {
@@ -48,6 +67,10 @@ class LibraryRepository
     }
 
     /**
+     * Inserts a library post and returns its ID, throwing on failure.
+     *
+     * @since 1.0.0
+     *
      * @param array $post_fields wp_insert_post()'s own $postarr, minus post_type (pinned here).
      * @throws HttpException When WordPress refuses the insert.
      */
@@ -65,6 +88,10 @@ class LibraryRepository
     }
 
     /**
+     * Updates the given post fields, throwing on failure.
+     *
+     * @since 1.0.0
+     *
      * @param int   $id The library item to update.
      * @param array $post_fields wp_update_post()'s own $postarr, minus ID (pinned here).
      * @throws HttpException When WordPress refuses the update.
@@ -83,6 +110,10 @@ class LibraryRepository
     }
 
     /**
+     * Permanently deletes a post, throwing on failure.
+     *
+     * @since 1.0.0
+     *
      * @throws HttpException When WordPress refuses the delete.
      */
     public function delete(int $id): void
@@ -93,6 +124,10 @@ class LibraryRepository
     }
 
     /**
+     * Returns a single meta value of a post.
+     *
+     * @since 1.0.0
+     *
      * @return mixed
      */
     public function get_meta(int $id, string $key)
@@ -105,6 +140,8 @@ class LibraryRepository
      * what is stored — nothing was wrong, there was simply nothing to write.
      * Callers must never treat that as a failure; this wrapper intentionally
      * has no return value so nothing here is tempted to.
+     *
+     * @since 1.0.0
      */
     public function set_meta(int $id, string $key, $value): void
     {

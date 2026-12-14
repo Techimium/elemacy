@@ -40,40 +40,75 @@ use Elemacy\TemplateLibrary\TypeRegistry;
  * loop engine itself (src/Loop) is shared, because Theme Builder, Popups,
  * Dynamic Tags and Pro use it too.
  *
- * @internal
+ * @since 1.0.0
  */
 class LoopBuilder extends Module
 {
+    /**
+     * Returns the Loop Builder module's slug.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'loop-builder';
     }
 
+    /**
+     * Makes the Loop Builder module active on newly seeded sites.
+     *
+     * @since 1.0.0
+     */
     public function is_default_active(): bool
     {
         return true;
     }
 
+    /**
+     * Reports that the Loop Builder module has no management screen of its own.
+     *
+     * @since 1.0.0
+     */
     public function is_headless(): bool
     {
         return true;
     }
 
+    /**
+     * Returns the Loop Builder module's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title(): string
     {
         return __('Loop Builder', 'elemacy');
     }
 
+    /**
+     * Returns the Loop Builder module's icon name.
+     *
+     * @since 1.0.0
+     */
     public function get_icon(): string
     {
         return 'layout-panel-top';
     }
 
+    /**
+     * Returns the Loop Builder module's description.
+     *
+     * @since 1.0.0
+     */
     public function get_description(): string
     {
         return __('List posts with Post Grid and Post Carousel, or design a Loop Item template to show posts, terms or users in a grid or carousel.', 'elemacy');
     }
 
+    /**
+     * Sets up the loop documents, assets, registries, item presenters and AJAX handlers.
+     *
+     * @since 1.0.0
+     */
     public function boot(): void
     {
         new DocumentManager();
@@ -90,6 +125,11 @@ class LoopBuilder extends Module
         require_once Utils::get_plugin_path('src/Modules/LoopBuilder/Config/ajax.php');
     }
 
+    /**
+     * Returns the Loop Builder widgets listed in the module config.
+     *
+     * @since 1.0.0
+     */
     public function get_widgets(): array
     {
         return require Utils::get_plugin_path('src/Modules/LoopBuilder/Config/widgets.php');
@@ -99,6 +139,8 @@ class LoopBuilder extends Module
      * The loop data sources Loop Grid / Loop Carousel / AJAX pagination
      * consume. Registers the built-in sources directly, then fires
      * LOOP_DATA_SOURCES_REGISTER_ACTION so add-ons can register more.
+     *
+     * @since 1.0.0
      */
     protected function register_data_sources(): void
     {
@@ -111,6 +153,11 @@ class LoopBuilder extends Module
             $registry->register(new ManualPostsDataSource());
             $registry->register(new RelatedPostsDataSource());
 
+            /**
+             * Fires after the built-in loop data sources are registered, so more can be added.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::LOOP_DATA_SOURCES_REGISTER_ACTION, $registry);
         }, 99);
     }
@@ -118,6 +165,8 @@ class LoopBuilder extends Module
     /**
      * The placement resolvers public pagination uses to prove an owner
      * document is the one actually resolved for the current request.
+     *
+     * @since 1.0.0
      */
     protected function register_placement_resolvers(): void
     {
@@ -126,6 +175,11 @@ class LoopBuilder extends Module
             $registry->register(new PagePlacementResolver());
             $registry->register(new NestedLoopPlacementResolver());
 
+            /**
+             * Fires after the built-in loop placement resolvers are registered.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::LOOP_PLACEMENT_RESOLVERS_REGISTER_ACTION, $registry);
         }, 99);
     }
@@ -134,6 +188,8 @@ class LoopBuilder extends Module
      * The resolvers that rebuild the built-in loop items (posts, terms, users)
      * from a signed address, so a later page of a loop nested inside one of
      * them renders inside its real parent.
+     *
+     * @since 1.0.0
      */
     protected function register_address_step_resolvers(): void
     {
@@ -143,6 +199,11 @@ class LoopBuilder extends Module
             $registry->register(new TermStepResolver());
             $registry->register(new UserStepResolver());
 
+            /**
+             * Fires after the built-in loop address step resolvers are registered.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::LOOP_ADDRESS_STEP_RESOLVERS_REGISTER_ACTION, $registry);
         }, 99);
     }
@@ -151,6 +212,8 @@ class LoopBuilder extends Module
      * The "Loop Item" block library type, owned by this module because its
      * widgets consume it. Registered on `init` (the label is translated); the
      * Template Library page surfaces it via the shared `block` group.
+     *
+     * @since 1.0.0
      */
     protected function register_types(): void
     {

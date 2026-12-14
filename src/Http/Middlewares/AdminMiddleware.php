@@ -12,7 +12,6 @@ use Elemacy\Http\Exceptions\AuthorizationException;
  * Middleware to ensure the user can manage options.
  *
  * @since 1.0.0
- * @api
  */
 class AdminMiddleware implements MiddlewareInterface
 {

@@ -10,36 +10,59 @@ defined('ABSPATH') || exit;
  * unbalanced: the opening tags it never closes and the closing tags it closes
  * without having opened them. A classic theme opens #page, #content and main
  * in header.php and closes them in footer.php, so replacing one side without
- * these would leave the page unbalanced. See docs/ARCHITECTURE.md § Native
- * chrome replacement.
+ * these would leave the page unbalanced. See
+ * docs/features/theme-builder.md.
  *
  * Only wrapper tags are returned, as written, attributes included. Text,
  * navigation, scripts, comments and the chrome element are never returned. Any
  * markup this cannot read with certainty makes the whole result "unreadable"
  * (null), and the caller then re-emits nothing for that side.
  *
- * @internal
+ * @since 1.0.0
  */
 final class LayoutWrapperReader
 {
-    /** Structural containers whose ids and classes carry the theme's layout CSS. */
+    /**
+     * Structural containers whose ids and classes carry the theme's layout CSS.
+     *
+     * @since 1.0.0
+     */
     private const WRAPPERS = ['div', 'main', 'section', 'article', 'aside'];
 
+    /**
+     * Elements that never have a closing tag.
+     *
+     * @since 1.0.0
+     */
     private const VOID = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'];
 
-    /** Elements HTML allows to end without a closing tag. */
+    /**
+     * Elements HTML allows to end without a closing tag.
+     *
+     * @since 1.0.0
+     */
     private const OPTIONAL_END = ['p', 'li', 'dt', 'dd', 'option', 'optgroup', 'tr', 'td', 'th', 'thead', 'tbody', 'tfoot', 'colgroup', 'caption', 'rt', 'rp'];
 
-    /** The document shell belongs to Elemacy's views, not to the theme file. */
+    /**
+     * The document shell belongs to Elemacy's views, not to the theme file.
+     *
+     * @since 1.0.0
+     */
     private const SHELL = ['html', 'head', 'body'];
 
     /**
      * Comments, doctype, processing instructions and raw-text elements are
      * skipped whole; everything else matching is a tag.
+     *
+     * @since 1.0.0
      */
     private const TOKEN = '~<!--.*?-->|<![^>]*>|<\?.*?\?>|<script\b.*?</script\s*>|<style\b.*?</style\s*>|<textarea\b.*?</textarea\s*>|<(/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:"[^"]*"|\'[^\']*\'|[^\'">])*)>~is';
 
     /**
+     * Returns the unbalanced wrapper tags before and after the side's chrome element.
+     *
+     * @since 1.0.0
+     *
      * @param string $html The discarded output.
      * @param string $side 'header' (chrome element: the first <header>) or 'footer' (the last <footer>).
      * @return array{before: string, after: string}|null The tags to print before and after the Elemacy
@@ -113,6 +136,10 @@ final class LayoutWrapperReader
     }
 
     /**
+     * Splits the markup into its tags with their offsets, or returns null if unreadable.
+     *
+     * @since 1.0.0
+     *
      * @return array<int, array{int, string, bool, string}>|null [offset, raw tag, is closing, lowercase name];
      *         null when text between tags still contains markup that is not a tag (a tag cut off, an unterminated script).
      */
@@ -139,12 +166,23 @@ final class LayoutWrapperReader
         return $this->has_stray_markup(substr($html, $cursor)) ? null : $tags;
     }
 
+    /**
+     * Checks whether text between tags still holds the start of a tag.
+     *
+     * @since 1.0.0
+     */
     private function has_stray_markup(string $text): bool
     {
         return 1 === preg_match('~<[a-zA-Z/!?]~', $text);
     }
 
-    /** @param array<int, array{string, int, string}> $open */
+    /**
+     * Returns the stack index of the latest open tag with this name, or null.
+     *
+     * @since 1.0.0
+     *
+     * @param array<int, array{string, int, string}> $open
+     */
     private function last_open(array $open, string $name): ?int
     {
         for ($i = count($open) - 1; $i >= 0; $i--) {

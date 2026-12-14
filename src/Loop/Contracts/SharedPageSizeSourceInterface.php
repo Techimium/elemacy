@@ -12,7 +12,7 @@ defined('ABSPATH') || exit;
  * value that is absent, as it is in the raw settings a later page reads, or
  * malformed, runs the same everywhere.
  *
- * @internal
+ * @since 1.0.0
  */
 interface SharedPageSizeSourceInterface
 {

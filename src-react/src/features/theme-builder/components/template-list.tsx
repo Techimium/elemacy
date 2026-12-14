@@ -21,6 +21,7 @@ import { LayoutTemplateIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditTemplateModal } from "./edit-template-modal";
 import { DeleteTemplateDialog } from "./delete-template-dialog";
+import { LoadError } from "@/components/load-error";
 import Spinner from "@/components/spinner";
 import { ListToolbar, type FilterOption } from "@/components/list/list-toolbar";
 import { InfiniteScrollSentinel } from "@/components/list/infinite-scroll-sentinel";
@@ -98,15 +99,11 @@ function TemplateList({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
                 </div>
             ) : isError ? (
                 <Card>
-                    <Empty>
-                        <EmptyHeader>
-                            <EmptyTitle>{__('Templates could not be loaded', 'elemacy')}</EmptyTitle>
-                            <EmptyDescription>{__('Something went wrong while loading your templates. They have not been changed.', 'elemacy')}</EmptyDescription>
-                        </EmptyHeader>
-                        <EmptyContent>
-                            <Button className="cursor-pointer" onClick={() => refetch()}>{__('Try again', 'elemacy')}</Button>
-                        </EmptyContent>
-                    </Empty>
+                    <LoadError
+                        title={__('Templates could not be loaded', 'elemacy')}
+                        description={__('Something went wrong while loading your templates. They have not been changed.', 'elemacy')}
+                        onRetry={() => refetch()}
+                    />
                 </Card>
             ) : templates.length > 0 ? (
                 <>

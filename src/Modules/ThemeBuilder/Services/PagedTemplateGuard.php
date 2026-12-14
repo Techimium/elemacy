@@ -16,16 +16,25 @@ use Elemacy\TemplateLibrary\TemplateResolver;
  * loop widget that reaches the requested page, the request is handled as found;
  * a page beyond the widget's last page still is a 404.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PagedTemplateGuard
 {
+    /**
+     * Hooks into the 404 check that WordPress runs for a request.
+     *
+     * @since 1.0.0
+     */
     public function register_hooks(): void
     {
         add_filter('pre_handle_404', [$this, 'allow_reachable_page'], 11, 2);
     }
 
     /**
+     * Stops a 404 when the template's loop widget reaches the requested page.
+     *
+     * @since 1.0.0
+     *
      * @param bool      $handled  Whether another filter already handled the 404.
      * @param \WP_Query $wp_query The main query.
      * @return bool
@@ -63,6 +72,11 @@ final class PagedTemplateGuard
         return null !== $template && PageReach::includes($template, $page) ? true : $handled;
     }
 
+    /**
+     * Checks whether the requested term or author does not exist.
+     *
+     * @since 1.0.0
+     */
     private function is_missing_archive_subject(\WP_Query $wp_query): bool
     {
         return (is_category() || is_tag() || is_tax() || is_author()) && !$wp_query->get_queried_object();

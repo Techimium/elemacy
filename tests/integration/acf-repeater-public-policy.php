@@ -49,7 +49,7 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testPublishedSpecificPostRowsRender(): void
     {
         $settings = $this->source->get_public_settings($this->catalog['sources']['acf_repeater'], [], 1);
-        self::assertSame($this->catalog['posts']['published'], $settings['specific_post_id']);
+        self::assertSame($this->catalog['posts']['published'], $settings['acf_repeater_post_id']);
 
         $result = $this->source->get_items($settings);
         self::assertCount(2, $result->items);
@@ -59,7 +59,7 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testInaccessibleSpecificPostIsRejectedForGuests(string $status): void
     {
         $saved = $this->catalog['sources']['acf_repeater'];
-        $saved['specific_post_id'] = $this->catalog['posts'][$status];
+        $saved['acf_repeater_post_id'] = $this->catalog['posts'][$status];
 
         $this->expectException(ValidationException::class);
         $this->source->get_public_settings($saved, [], 1);
@@ -77,10 +77,10 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testUnregisteredOptionsPageIsRejectedForGuests(): void
     {
         $saved = [
-            'repeater_field' => $this->catalog['acf']['name'],
-            'source_type' => 'options_page',
-            'options_page_id' => 'not_a_registered_options_page',
-            'rows_number' => 2, 'rows_offset' => 0,
+            'acf_repeater_field' => $this->catalog['acf']['name'],
+            'acf_repeater_source' => 'options_page',
+            'acf_repeater_options_page' => 'not_a_registered_options_page',
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 0,
         ];
 
         $this->expectException(ValidationException::class);
@@ -90,10 +90,10 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testRegisteredOptionsPageRowsRender(): void
     {
         $saved = [
-            'repeater_field' => $this->catalog['acf']['name'],
-            'source_type' => 'options_page',
-            'options_page_id' => $this->catalog['acf']['options_id'],
-            'rows_number' => 2, 'rows_offset' => 0,
+            'acf_repeater_field' => $this->catalog['acf']['name'],
+            'acf_repeater_source' => 'options_page',
+            'acf_repeater_options_page' => $this->catalog['acf']['options_id'],
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 0,
         ];
 
         $settings = $this->source->get_public_settings($saved, [], 1);
@@ -104,9 +104,9 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testCurrentPostComesFromVerifiedContextNeverFromSettings(): void
     {
         $saved = [
-            'repeater_field' => $this->catalog['acf']['name'],
-            'source_type' => 'current_post',
-            'rows_number' => 2, 'rows_offset' => 0,
+            'acf_repeater_field' => $this->catalog['acf']['name'],
+            'acf_repeater_source' => 'current_post',
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 0,
             // A spoofed current_post_id alongside saved settings must be
             // ignored — only the placement-verified $context supplies it.
             'current_post_id' => $this->catalog['posts']['draft'],
@@ -119,9 +119,9 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testCurrentPostWithoutVerifiedContextIsRejected(): void
     {
         $saved = [
-            'repeater_field' => $this->catalog['acf']['name'],
-            'source_type' => 'current_post',
-            'rows_number' => 2, 'rows_offset' => 0,
+            'acf_repeater_field' => $this->catalog['acf']['name'],
+            'acf_repeater_source' => 'current_post',
+            'acf_repeater_number' => 2, 'acf_repeater_offset' => 0,
         ];
 
         $this->expectException(ValidationException::class);
@@ -131,7 +131,7 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testUnregisteredOrRenamedFieldIsRejected(): void
     {
         $saved = $this->catalog['sources']['acf_repeater'];
-        $saved['repeater_field'] = 'not_a_registered_field_' . bin2hex(random_bytes(4));
+        $saved['acf_repeater_field'] = 'not_a_registered_field_' . bin2hex(random_bytes(4));
 
         $this->expectException(ValidationException::class);
         $this->source->get_public_settings($saved, [], 1);
@@ -140,9 +140,9 @@ final class AcfRepeaterPublicPolicyTest extends IntegrationTestCase
     public function testLegacyUnlimitedRowsNumberIsBounded(): void
     {
         $saved = $this->catalog['sources']['acf_repeater'];
-        $saved['rows_number'] = 0;
+        $saved['acf_repeater_number'] = 0;
 
         $settings = $this->source->get_public_settings($saved, [], 1);
-        self::assertSame(100, $settings['rows_number']);
+        self::assertSame(100, $settings['acf_repeater_number']);
     }
 }
