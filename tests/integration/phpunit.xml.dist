@@ -24,6 +24,7 @@
             <file>preview-settings.php</file>
             <file>editor-preview-context.php</file>
             <file>template-type-change.php</file>
+            <file>block-theme-menus.php</file>
             <file>condition-search.php</file>
             <file>query-pickers.php</file>
             <file>archive-title-preview.php</file>
