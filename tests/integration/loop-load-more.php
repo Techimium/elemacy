@@ -238,6 +238,20 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         self::assertEqualsCanonicalizing([(string) $this->posts[0], (string) $this->posts[1]], $shown);
     }
 
+    public function testAnEmptyLoopGridSaysNothingFoundToVisitors(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('', ['offset' => 10000]));
+        $this->request->visit(get_permalink($owner));
+        $administrator = get_current_user_id();
+        wp_set_current_user(0);
+
+        try {
+            self::assertStringContainsString('Nothing found.', $this->renderWidget($owner));
+        } finally {
+            wp_set_current_user($administrator);
+        }
+    }
+
     public function testAGridWithoutPaginationShowsTheSameItemsOnEveryUrl(): void
     {
         $owner = $this->hostPage($this->postsGrid(''));

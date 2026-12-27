@@ -538,9 +538,18 @@ final class PostWidgetsTest extends IntegrationTestCase
         self::assertStringContainsString('Nothing here yet', $this->renderWidget($owner));
     }
 
-    public function testNothingFoundWithoutAMessageIsEmptyForVisitors(): void
+    public function testANewWidgetSaysNothingFoundToVisitors(): void
     {
         $owner = $this->host($this->settings());
+        $this->request->visit(get_permalink($owner));
+        wp_set_current_user(0);
+
+        self::assertStringContainsString('<div class="elemacy-post-widget__empty elemacy-loop-empty">Nothing found.</div>', $this->renderWidget($owner));
+    }
+
+    public function testAClearedNothingFoundMessageIsEmptyForVisitors(): void
+    {
+        $owner = $this->host($this->settings(['nothing_found_message' => '']));
         $this->request->visit(get_permalink($owner));
         wp_set_current_user(0);
 

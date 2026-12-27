@@ -558,6 +558,7 @@ class SiteLogo extends BaseWidget
         $attachment_id = $this->logo_resolver->resolve($settings);
 
         if (!$attachment_id) {
+            $this->render_site_title();
             return;
         }
 
@@ -565,6 +566,7 @@ class SiteLogo extends BaseWidget
         $image_html = $this->get_attachment_image_html($attachment_id, $image_size, $settings);
 
         if (!$image_html) {
+            $this->render_site_title();
             return;
         }
 
@@ -602,6 +604,27 @@ class SiteLogo extends BaseWidget
             echo wp_kses_post($this->get_caption_text($settings, $attachment_id));
             echo '</figcaption></figure>';
         }
+    }
+
+    /**
+     * Prints the site title linked to the home page, for a site with no logo:
+     * a header still names the site and leads home.
+     *
+     * @since 1.0.0
+     */
+    private function render_site_title(): void
+    {
+        $name = get_bloginfo('name');
+
+        if ('' === $name) {
+            return;
+        }
+
+        printf(
+            '<p class="elemacy-site-logo elemacy-site-logo__title"><a href="%s" rel="home">%s</a></p>',
+            esc_url(home_url('/')),
+            esc_html($name)
+        );
     }
 
     /**

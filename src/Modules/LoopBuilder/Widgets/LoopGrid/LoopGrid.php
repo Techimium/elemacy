@@ -205,6 +205,8 @@ class LoopGrid extends LoopWidget
             ]
         );
 
+        $this->register_nothing_found_control();
+
         $this->end_controls_section();
     }
 
@@ -247,7 +249,7 @@ class LoopGrid extends LoopWidget
         $result = $this->items_for_display($settings, $source, $page);
 
         if (empty($result->items)) {
-            $this->print_empty_notice();
+            $this->render_nothing_found($settings);
             return;
         }
 

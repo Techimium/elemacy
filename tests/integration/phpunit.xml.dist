@@ -28,6 +28,7 @@
             <file>post-comments-widget.php</file>
             <file>acf-field-tag.php</file>
             <file>widget-titles.php</file>
+            <file>site-logo-widget.php</file>
             <file>condition-search.php</file>
             <file>query-pickers.php</file>
             <file>archive-title-preview.php</file>

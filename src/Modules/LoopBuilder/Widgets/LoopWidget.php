@@ -639,6 +639,42 @@ abstract class LoopWidget extends BaseWidget
     abstract protected function render_loop(): void;
 
     /**
+     * Adds the message visitors see when the list is empty, "Nothing found."
+     * until the author changes or clears it.
+     *
+     * @since 1.0.0
+     */
+    protected function register_nothing_found_control(): void
+    {
+        $this->add_control(
+            'nothing_found_message',
+            [
+                'label' => esc_html__('Nothing Found Message', 'elemacy'),
+                'type' => Controls_Manager::TEXTAREA,
+                'separator' => 'before',
+                'default' => esc_html__('Nothing found.', 'elemacy'),
+                'description' => esc_html__('Shown to visitors when the list is empty. Leave empty to show nothing.', 'elemacy'),
+            ]
+        );
+    }
+
+    /**
+     * Prints the empty notice and, outside the editor, the nothing found message.
+     *
+     * @since 1.0.0
+     */
+    protected function render_nothing_found(array $settings): void
+    {
+        $this->print_empty_notice();
+
+        $message = (string) ($settings['nothing_found_message'] ?? '');
+
+        if ('' !== $message && !Plugin::instance()->editor->is_edit_mode()) {
+            echo '<div class="elemacy-post-widget__empty elemacy-loop-empty">' . wp_kses_post($message) . '</div>';
+        }
+    }
+
+    /**
      * What a render with no items shows: an editor hint, or why visitors see nothing.
      *
      * @since 1.0.0

@@ -3777,6 +3777,11 @@
       "path": "tests/integration/widget-titles.php"
     },
     {
+      "id": "elemacy:integration:site-logo-widget",
+      "layer": "native-integration",
+      "path": "tests/integration/site-logo-widget.php"
+    },
+    {
       "id": "elemacy:integration:condition-search",
       "layer": "native-integration",
       "path": "tests/integration/condition-search.php"

@@ -156,22 +156,6 @@ abstract class PostWidget extends LoopWidget
     }
 
     /**
-     * Prints the empty notice and, outside the editor, the nothing found message.
-     *
-     * @since 1.0.0
-     */
-    private function render_nothing_found(array $settings): void
-    {
-        $this->print_empty_notice();
-
-        $message = (string) ($settings['nothing_found_message'] ?? '');
-
-        if ('' !== $message && !Plugin::instance()->editor->is_edit_mode()) {
-            echo '<div class="elemacy-post-widget__empty">' . wp_kses_post($message) . '</div>';
-        }
-    }
-
-    /**
      * Adds the card parts, image position, link and empty message controls.
      *
      * @since 1.0.0
@@ -235,16 +219,7 @@ abstract class PostWidget extends LoopWidget
             ]
         );
 
-        $this->add_control(
-            'nothing_found_message',
-            [
-                'label' => esc_html__('Nothing Found Message', 'elemacy'),
-                'type' => Controls_Manager::TEXTAREA,
-                'separator' => 'before',
-                'default' => '',
-                'description' => esc_html__('Shown to visitors when the list is empty. Leave empty to show nothing.', 'elemacy'),
-            ]
-        );
+        $this->register_nothing_found_control();
 
         $this->end_controls_section();
     }

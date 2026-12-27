@@ -349,6 +349,10 @@
                 "type": "elemacy_query",
                 "default": []
             },
+            "nothing_found_message": {
+                "type": "textarea",
+                "default": "Nothing found."
+            },
             "offset": {
                 "type": "number",
                 "default": 0
@@ -1929,7 +1933,7 @@
             },
             "nothing_found_message": {
                 "type": "textarea",
-                "default": ""
+                "default": "Nothing found."
             },
             "offset": {
                 "type": "number",
@@ -3300,7 +3304,7 @@
             },
             "nothing_found_message": {
                 "type": "textarea",
-                "default": ""
+                "default": "Nothing found."
             },
             "offset": {
                 "type": "number",
