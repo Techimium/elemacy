@@ -299,6 +299,13 @@ Frontend `admin-ajax.php` actions:
 
 Both actions serve guests and authenticated users, and each handler applies its own application policy. The loop action takes no public nonce, because a cached page keeps paginating however old it is; the signed context has no expiry and is invalidated only when the widget definition changes. The browser answers any failed request by loading the activated page link. The successful loop response keys are `items` and `pagination`; the loop request is the signed envelope described in `docs/features/loop-builder.md`. The form endpoint deliberately takes no public nonce, so a cached page keeps submitting however old it is.
 
+Elementor editor ajax actions (sent through Elementor's own `elementor_ajax` request, with Elementor's nonce, by `elementor/ajax/register_actions`):
+
+| Action | Registered by | Authorization |
+| --- | --- | --- |
+| `elemacy_save_preview_settings` | `Elementor\Preview\PreviewManager::SAVE_SETTINGS_ACTION` | `edit_post` on the template. Stores only the keys `PreviewablePageBase::get_preview_setting_keys()` returns into the template's page settings and the user's autosave; never saves or publishes the document (§ Editor preview in `docs/features/theme-builder.md`). |
+| `render_widget` (Elementor's own, re-registered) | `PreviewManager::register_ajax_actions()` | Elementor's own handler, run inside the template's preview context so dynamic tags read the previewed post. |
+
 ## PHP extension contract
 
 What Pro and third-party add-ons may build on: the hooks in § Public hook inventory, the registration and service contracts below, and the admin and browser entry points. These, and any other Free class, method or function that a released Pro uses, follow the deprecation policy. Everything else may change in any release.
