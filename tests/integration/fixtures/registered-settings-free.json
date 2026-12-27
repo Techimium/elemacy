@@ -338,7 +338,7 @@
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"field_typography_typography","default":""},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"field_typography_word_spacing","default":{"size":"","sizes":[],"unit":"px"},"responsive":true},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"fixture_log_note","default":""},
-        {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"form_fields","default":[{"custom_id":"name","label":"Name","placeholder":"Name","type":"text","width":"100"},{"custom_id":"email","label":"Email","placeholder":"Email","type":"email","width":"100"},{"custom_id":"message","label":"Message","placeholder":"Message","type":"textarea","width":"100"}]},
+        {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"form_fields","default":[{"custom_id":"name","label":"Name","placeholder":"Name","type":"text","width":"100"},{"custom_id":"email","label":"Email","placeholder":"Email","required":"yes","type":"email","width":"100"},{"custom_id":"message","label":"Message","placeholder":"Message","required":"yes","type":"textarea","width":"100"}]},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"form_fields[_id]","default":""},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"form_fields[acceptance_text]","default":""},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"form_fields[checked_by_default]","default":""},

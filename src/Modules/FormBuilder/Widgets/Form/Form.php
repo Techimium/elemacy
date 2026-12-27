@@ -3,6 +3,7 @@
 namespace Elemacy\Modules\FormBuilder\Widgets\Form;
 
 use Elementor\Controls_Manager;
+use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
 use Elementor\Group_Control_Typography;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
@@ -234,6 +235,7 @@ class Form extends BaseWidget
                         'type' => 'email',
                         'label' => esc_html__('Email', 'elemacy'),
                         'placeholder' => esc_html__('Email', 'elemacy'),
+                        'required' => 'yes',
                         'width' => '100',
                         'custom_id' => 'email',
                     ],
@@ -241,6 +243,7 @@ class Form extends BaseWidget
                         'type' => 'textarea',
                         'label' => esc_html__('Message', 'elemacy'),
                         'placeholder' => esc_html__('Message', 'elemacy'),
+                        'required' => 'yes',
                         'width' => '100',
                         'custom_id' => 'message',
                     ],
@@ -654,6 +657,7 @@ class Form extends BaseWidget
             [
                 'label' => esc_html__('Background Color', 'elemacy'),
                 'type' => Controls_Manager::COLOR,
+                'global' => ['default' => Global_Colors::COLOR_ACCENT],
                 'selectors' => [
                     '{{WRAPPER}} .elemacy-form-button' => 'background-color: {{VALUE}};',
                 ],

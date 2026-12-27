@@ -398,6 +398,25 @@ final class FormSubmissionsTest extends IntegrationTestCase
         }
     }
 
+    public function testANewFormRequiresEmailAndMessageButNotName(): void
+    {
+        // A widget as Elementor saves it when the author kept the default fields.
+        $id = $this->page('publish', 'elemacy-form', '', [$this->widget('form123', ['submit_actions' => ['email']])]);
+        wp_set_current_user(0);
+
+        foreach (['email' => ['name' => 'Ada', 'email' => '', 'message' => 'Hi'], 'message' => ['name' => 'Ada', 'email' => 'ada@example.invalid', 'message' => '']] as $missing => $values) {
+            try {
+                $this->submit($id, $values);
+                self::fail("An empty $missing was accepted.");
+            } catch (ValidationException $error) {
+                self::assertArrayHasKey($missing, $error->get_errors(), wp_json_encode($error->get_errors()));
+            }
+        }
+
+        $this->submit($id, ['name' => '', 'email' => 'ada@example.invalid', 'message' => 'Hi']);
+        self::assertCount(1, $this->mail, 'Name stays optional.');
+    }
+
     public function testTheDefaultSenderIsOnTheSitesDomainAndRepliesGoToTheVisitor(): void
     {
         $id = $this->page();
