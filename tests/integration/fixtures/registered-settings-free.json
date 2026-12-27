@@ -147,6 +147,7 @@
         {"owner":"free","kind":"tag","subject":"elemacy-acf-color","setting":"loop_level","default":"0"},
         {"owner":"free","kind":"tag","subject":"elemacy-acf-date-time","setting":"key","default":""},
         {"owner":"free","kind":"tag","subject":"elemacy-acf-date-time","setting":"loop_level","default":"0"},
+        {"owner":"free","kind":"tag","subject":"elemacy-acf-field","setting":"field","default":""},
         {"owner":"free","kind":"tag","subject":"elemacy-acf-field","setting":"key","default":""},
         {"owner":"free","kind":"tag","subject":"elemacy-acf-field","setting":"loop_level","default":"0"},
         {"owner":"free","kind":"tag","subject":"elemacy-acf-gallery","setting":"key","default":""},

@@ -192,6 +192,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:template-type-change` | native-integration | `tests/integration/template-type-change.php` |
 | `elemacy:integration:block-theme-menus` | native-integration | `tests/integration/block-theme-menus.php` |
 | `elemacy:integration:post-comments-widget` | native-integration | `tests/integration/post-comments-widget.php` |
+| `elemacy:integration:acf-field-tag` | native-integration | `tests/integration/acf-field-tag.php` |
 | `elemacy:integration:condition-search` | native-integration | `tests/integration/condition-search.php` |
 | `elemacy:integration:query-pickers` | native-integration | `tests/integration/query-pickers.php` |
 | `elemacy:integration:archive-title-preview` | native-integration | `tests/integration/archive-title-preview.php` |

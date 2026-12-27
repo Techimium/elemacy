@@ -3767,6 +3767,11 @@
       "path": "tests/integration/post-comments-widget.php"
     },
     {
+      "id": "elemacy:integration:acf-field-tag",
+      "layer": "native-integration",
+      "path": "tests/integration/acf-field-tag.php"
+    },
+    {
       "id": "elemacy:integration:condition-search",
       "layer": "native-integration",
       "path": "tests/integration/condition-search.php"

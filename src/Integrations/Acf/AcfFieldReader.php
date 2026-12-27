@@ -110,6 +110,19 @@ class AcfFieldReader implements FieldReaderInterface
 
         if (!$in_row) {
             $field = get_field_object($key, $post_id, false);
+
+            // ACF finds a field by name only through the reference a save
+            // writes, so on a post that never saved it, look the name up in
+            // the field groups shown for that post: ACF then applies the
+            // field's default value, as it does for a field key.
+            if (empty($field)) {
+                $field_key = $this->field_key_for($key, $post_id);
+
+                if ('' !== $field_key) {
+                    $key = $field_key;
+                    $field = get_field_object($key, $post_id, false);
+                }
+            }
         }
 
         if (empty($field['type']) || in_array($field['type'], ['oembed', 'date_time_picker'], true)) {
@@ -117,6 +130,38 @@ class AcfFieldReader implements FieldReaderInterface
         }
 
         return $in_row ? get_sub_field_object($key) : get_field_object($key, $post_id);
+    }
+
+    /**
+     * Returns the key of the field named $name in the field groups that apply
+     * to the object, or an empty string.
+     *
+     * @since 1.0.0
+     *
+     * @param string           $name
+     * @param int|string|false $post_id
+     */
+    private function field_key_for(string $name, $post_id): string
+    {
+        if (!function_exists('acf_get_field_groups') || !function_exists('acf_get_fields') || !function_exists('acf_get_valid_post_id')) {
+            return '';
+        }
+
+        $object_id = acf_get_valid_post_id($post_id);
+
+        if (!$object_id) {
+            return '';
+        }
+
+        foreach (acf_get_field_groups(['post_id' => $object_id]) as $group) {
+            foreach ((array) acf_get_fields($group) as $field) {
+                if (($field['name'] ?? '') === $name && !empty($field['key'])) {
+                    return (string) $field['key'];
+                }
+            }
+        }
+
+        return '';
     }
 
     /**
