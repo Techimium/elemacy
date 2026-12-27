@@ -5,6 +5,9 @@ namespace Elemacy\Modules\ThemeBuilder\Services;
 defined('ABSPATH') || exit;
 
 use Elemacy\Conditions\ConditionRepository;
+use Elemacy\TemplateLibrary\TypeDefinition;
+use Elemacy\Conditions\DTO\ConditionRuleDTO;
+use Elemacy\Conditions\ConditionManager;
 use Elemacy\Core\Constants\PostStatus;
 use Elemacy\Http\DTO\PaginatedResultDTO;
 use Elemacy\Http\Exceptions\NotFoundException;
@@ -271,8 +274,17 @@ class TemplateService
             $this->repository->set_meta($id, '_wp_page_template', $this->page_template_for_type((string) $dto->type));
         }
 
-        if (isset($dto->conditions)) {
-            $this->conditions->save($id, (array) $dto->conditions);
+        $conditions = isset($dto->conditions) ? (array) $dto->conditions : null;
+
+        if (isset($dto->type) && (string) $dto->type !== $previous_type) {
+            $conditions = $this->conditions_for_type(
+                (string) $dto->type,
+                $conditions ?? ConditionRuleDTO::to_arrays($this->conditions->get($id))
+            );
+        }
+
+        if (null !== $conditions) {
+            $this->conditions->save($id, $conditions);
         }
 
         $this->notify($id, LibraryChanged::UPDATED);
@@ -339,6 +351,51 @@ class TemplateService
     protected function theme_types(): array
     {
         return $this->types->names_in_group(self::GROUP);
+    }
+
+    /**
+     * The rules a template keeps when it moves to $type: those the new type
+     * offers, plus any whose condition is unknown here (kept for repair).
+     * When no include rule is left, the type's default conditions; a type
+     * targeted by location (the 404) has none.
+     *
+     * @since 1.0.0
+     *
+     * @param string $type  The new template type.
+     * @param array  $rules ConditionRuleDTOs and/or their array form.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function conditions_for_type(string $type, array $rules): array
+    {
+        $definition = $this->types->get($type);
+
+        if (null === $definition) {
+            return ConditionRuleDTO::to_arrays(ConditionRuleDTO::collection($rules));
+        }
+
+        if (TypeDefinition::TARGETS_CONDITIONS !== $definition->targeting) {
+            return [];
+        }
+
+        $manager = ConditionManager::instance();
+        $kept = array_values(array_filter(
+            ConditionRuleDTO::collection($rules),
+            static function (ConditionRuleDTO $rule) use ($manager, $type): bool {
+                $condition = $manager->get((string) $rule->type);
+
+                return null === $condition || $condition->applies_to($type);
+            }
+        ));
+
+        if (ConditionRuleDTO::any_include($kept)) {
+            return ConditionRuleDTO::to_arrays($kept);
+        }
+
+        return array_values(array_map(
+            static fn (array $rule): array => ['id' => 'cond_' . str_replace('-', '', wp_generate_uuid4())] + $rule,
+            $definition->default_conditions
+        ));
     }
 
     /**

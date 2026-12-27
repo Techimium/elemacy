@@ -68,6 +68,10 @@ Every other adapter is exercised against the current release of its theme by `te
 
 Elemacy keeps the side the user did not configure, serves block themes, and, with wrapper recovery, keeps the markup balanced. This is a record of a test run, not something the suite asserts: Pro is commercial and not installed in CI.
 
+## Changing a template's type
+
+When a template's type changes, `TemplateService::update()` keeps the rules the new type offers (and any whose condition is unknown, for repair). When no include rule is left, it stores the new type's `default_conditions`. A type targeted by location (the 404) stores none. The admin dialog does the same before it saves, so the author sees the rules that will be stored.
+
 ## Editor preview
 
 Every previewable document (Single, Archive, Search, Loop Item) has a Preview Settings section. Its Apply & Preview button calls the editor ajax action `elemacy_save_preview_settings`, which stores only that section's settings in the template's page settings (and in the current user's autosave), then reloads the preview. It never saves the document: Elementor's default save publishes a draft and would push unsaved edits of a published template live. The action checks `edit_post` and keeps only the keys `PreviewablePageBase::get_preview_setting_keys()` returns.
