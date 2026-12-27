@@ -311,7 +311,7 @@
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"button_width","default":"100"},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"column_gap","default":{"size":10,"sizes":[],"unit":"px"},"responsive":true},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"email_content","default":"[all-fields]"},
-        {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"email_from","default":"admin@example.invalid"},
+        {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"email_from","default":""},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"email_from_name","default":"Elemacy integration"},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"email_reply_to","default":"email"},
         {"owner":"free","kind":"widget","subject":"elemacy-form","setting":"email_subject","default":"New message from Elemacy integration"},

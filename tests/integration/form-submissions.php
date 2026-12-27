@@ -3,6 +3,7 @@
 namespace Elemacy\Tests\Integration;
 
 use Elemacy\Core\Container;
+use Elemacy\Modules\FormBuilder\Actions\EmailAction;
 use Elemacy\Core\Hooks;
 use Elemacy\Modules\FormBuilder\Services\SubmissionRateLimiter;
 use Elemacy\Modules\FormBuilder\Services\SubmissionService;
@@ -397,6 +398,80 @@ final class FormSubmissionsTest extends IntegrationTestCase
         }
     }
 
+    public function testTheDefaultSenderIsOnTheSitesDomainAndRepliesGoToTheVisitor(): void
+    {
+        $id = $this->page();
+        wp_set_current_user(0);
+
+        $this->submit($id);
+
+        self::assertCount(1, $this->mail);
+        $host = (string) wp_parse_url(network_home_url(), PHP_URL_HOST);
+        $domain_address = 'wordpress@' . preg_replace('/^www\./', '', $host);
+        self::assertSame(is_email($domain_address) ? $domain_address : get_option('admin_email'), EmailAction::default_from());
+        self::assertCount(1, preg_grep('/\AFrom: .+ <' . preg_quote(EmailAction::default_from(), '/') . '>\z/', $this->mail[0]['headers']), implode(' | ', $this->mail[0]['headers']));
+        self::assertContains('Reply-To: ' . $this->values()['email'], $this->mail[0]['headers']);
+    }
+
+    public function testTheDomainSenderDropsWwwAndFallsBackOnAHostWithoutADot(): void
+    {
+        $home = static fn (string $url): \Closure => static fn (): string => $url;
+
+        foreach (['https://www.example.org' => 'wordpress@example.org', 'http://shop.example.org:8080/sub' => 'wordpress@shop.example.org', 'http://localhost:8080' => (string) get_option('admin_email')] as $url => $expected) {
+            $filter = $home($url);
+            // A single site answers network_home_url() with home_url().
+            add_filter('home_url', $filter);
+            add_filter('network_home_url', $filter);
+            try {
+                self::assertSame($expected, EmailAction::default_from(), $url);
+            } finally {
+                remove_filter('home_url', $filter);
+                remove_filter('network_home_url', $filter);
+            }
+        }
+    }
+
+    public function testAFailedSendLogsItsReasonAndShowsItToAdministratorsOnly(): void
+    {
+        $id = $this->page();
+        // The test site captures mail before PHPMailer runs, so fail the way
+        // wp_mail() does when its transport throws: wp_mail_failed, then false.
+        $refuse = static function ($result, array $atts) {
+            do_action('wp_mail_failed', new \WP_Error('wp_mail_failed', 'SMTP Error: Could not authenticate.', $atts));
+
+            return false;
+        };
+        add_filter('pre_wp_mail', $refuse, 1000, 2);
+        $log = tempnam(sys_get_temp_dir(), 'elemacy-mail-log');
+        $previous_log = ini_set('error_log', $log);
+
+        try {
+            foreach ([true, false] as $administrator) {
+                if (!$administrator) {
+                    wp_set_current_user(0);
+                }
+                try {
+                    $this->submit($id);
+                    self::fail('Mail failure reported success.');
+                } catch (HttpException $error) {
+                    $message = $error->getMessage();
+                }
+                self::assertStringStartsWith('Your message could not be sent. Please try again.', $message);
+                if ($administrator) {
+                    self::assertStringContainsString('SMTP Error: Could not authenticate.', $message);
+                } else {
+                    self::assertSame('Your message could not be sent. Please try again.', $message, 'A visitor never sees the server\'s reason.');
+                }
+            }
+
+            self::assertStringContainsString('[Elemacy] Form form123: email not sent: SMTP Error: Could not authenticate.', (string) file_get_contents($log));
+        } finally {
+            ini_set('error_log', (string) $previous_log);
+            @unlink($log);
+            remove_filter('pre_wp_mail', $refuse, 1000);
+        }
+    }
+
     public function testEmailHeadersTakeAFieldOrLiteralReplyToAndStayOnOneLine(): void
     {
         $id = $this->page();
@@ -417,7 +492,7 @@ final class FormSubmissionsTest extends IntegrationTestCase
 
         $mail = $send(['email_subject' => "Hello\r\nBcc: other@example.invalid", 'email_from_name' => "Site > Team\r\nBcc: x", 'email_from' => 'not-an-address']);
         self::assertSame('HelloBcc: other@example.invalid', $mail['subject']);
-        self::assertCount(1, preg_grep('/\AFrom: Site  ?TeamBcc: x <' . preg_quote((string) get_option('admin_email'), '/') . '>\z/', $mail['headers']), implode(' | ', $mail['headers']));
+        self::assertCount(1, preg_grep('/\AFrom: Site  ?TeamBcc: x <' . preg_quote(EmailAction::default_from(), '/') . '>\z/', $mail['headers']), implode(' | ', $mail['headers']));
         foreach ($mail['headers'] as $header) {
             self::assertDoesNotMatchRegularExpression('/[\r\n]/', $header);
         }
@@ -444,7 +519,7 @@ final class FormSubmissionsTest extends IntegrationTestCase
         }
 
         self::assertSame("New message from Joe's Cafe & Bar", $mail['subject']);
-        self::assertContains("From: Joe's Cafe & Bar <" . get_option('admin_email') . '>', $mail['headers']);
+        self::assertContains("From: Joe's Cafe & Bar <" . EmailAction::default_from() . '>', $mail['headers']);
         self::assertSame(null === $reply_to ? [] : ['Reply-To: ' . $reply_to], array_values(preg_grep('/^Reply-To:/', $mail['headers'])));
     }
 
@@ -475,7 +550,7 @@ final class FormSubmissionsTest extends IntegrationTestCase
             update_option('blogname', $previous);
         }
 
-        self::assertContains("From: Joe's Cafe & Bar <" . get_option('admin_email') . '>', $this->mail[0]['headers']);
+        self::assertContains("From: Joe's Cafe & Bar <" . EmailAction::default_from() . '>', $this->mail[0]['headers']);
     }
 
     public function testExtensionFieldAndActionRegisterThroughHooksRenderAndRun(): void
