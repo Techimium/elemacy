@@ -45,7 +45,10 @@ lint_php() {
 }
 
 create_site() {
-    local options=(--private-mysql --wordpress-source "$wordpress_dir")
+    # A private mysqld needs MySQL's --initialize-insecure, which MariaDB lacks. With
+    # ELEMACY_TEST_DB_USER set, the site gets its own database on that server instead.
+    local options=(--wordpress-source "$wordpress_dir")
+    [ -n "${ELEMACY_TEST_DB_USER:-}" ] || options+=(--private-mysql)
     for theme in "${themes[@]}"; do
         local name="${theme%%.*}"
         if [ "$name" = hello-elementor ]; then
@@ -71,6 +74,13 @@ remove_site() {
         [ -d "$directory" ] || continue
         mysqladmin --no-defaults --socket="$directory/mysql.sock" --user=root shutdown 2>/dev/null ||
             kill "$(cat "$directory/mysql.pid" 2>/dev/null)" 2>/dev/null
+        if [ -n "${ELEMACY_TEST_DB_USER:-}" ] && [ -f "$directory/environment.json" ]; then
+            local database
+            database="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["database"])' "$directory/environment.json")"
+            MYSQL_PWD="${ELEMACY_TEST_DB_PASSWORD:-}" mysql --no-defaults --user="$ELEMACY_TEST_DB_USER" \
+                ${ELEMACY_TEST_DB_SOCKET:+--socket="$ELEMACY_TEST_DB_SOCKET"} \
+                -e "DROP DATABASE IF EXISTS \`$database\`" 2>/dev/null
+        fi
         rm -rf "$directory"
     done
     unset ELEMACY_TEST_ENV
