@@ -118,7 +118,7 @@ jobs:
           - label: min
             elementor: '3.35.9'
           - label: current
-            elementor: '4.3.5'
+            elementor: '4.4.4'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -251,7 +251,7 @@ jobs:
       - name: Install exact ZIP in clean WordPress
         working-directory: elemacy
         run: |
-          wp core download --path=/tmp/elemacy-package-core --version=7.1 --skip-content
+          wp core download --path=/tmp/elemacy-package-core --version=7.2 --skip-content
           mkdir -p /tmp/elemacy-package-core/wp-content/plugins
           curl --fail --silent --show-error --location https://downloads.wordpress.org/plugin/elementor.4.3.5.zip -o /tmp/elementor.zip
           unzip -q /tmp/elementor.zip -d /tmp/elemacy-package-core/wp-content/plugins

@@ -4,8 +4,8 @@ free_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 pro_dir="$free_dir/../elemacy-pro"
 cache="${ELEMACY_TEST_CACHE:-$HOME/.cache/elemacy-test}"
 
-wordpress_version=7.1.4
-elementor_version=4.3.5
+wordpress_version=7.2
+elementor_version=4.4.4
 acf_version=6.8.9
 wp_cli_version=2.12.0
 # The set CI installs; see .github/workflows/ci.yml.
