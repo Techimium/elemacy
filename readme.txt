@@ -310,6 +310,7 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 * Popups start as a white box with dark text (Style > Box), and a Top Bar always spans the screen
 * Elemacy Nav Menu turns on Appearance > Menus for block themes such as Twenty Twenty-Five
 * Load More and Infinite Scroll keep the page's URL parameters, and work in a draft preview
+* A new Single template starts with Posts, and "All" conditions leave WooCommerce's shop, products, cart, checkout and account pages to WooCommerce
 
 == Upgrade Notice ==
 
