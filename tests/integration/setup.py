@@ -264,9 +264,13 @@ require_once ABSPATH . 'wp-settings.php';
         wp("plugin", "is-active", plugin)
     # A fresh site shows Elementor's own first-visit screens once: activation
     # sends the next admin request (within a minute) to its onboarding wizard
-    # instead of the page asked for (deleted above), and the editor auto-opens its Angie guide
-    # over the panel. Neither is Elemacy's; provision a site past both, so a
-    # browser test opening the editor right after setup gets the editor.
+    # instead of the page asked for (deleted above), Elementor 4.4 and later
+    # also send the first admin page within 14 days of activation there (the
+    # pending flag, deleted here; absent on older releases), and the editor
+    # auto-opens its Angie guide over the panel. None is Elemacy's; provision a
+    # site past them, so a browser test opening the editor right after setup
+    # gets the editor.
+    wp("eval", "delete_option('elementor_onboarding_pending');")
     wp("option", "update", "elementor_angie_guide_auto_shown", "yes")
     print("ELEMACY_TEST_ENV=" + str(manifest))
     print("Disposable schema: " + database)
