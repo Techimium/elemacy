@@ -134,6 +134,21 @@ final class PopupDisplayDefaultsTest extends IntegrationTestCase
      *
      * @return array<string, array{type: string, default: mixed}>
      */
+    public function testANewPopupHasAWhiteBoxWithDarkText(): void
+    {
+        foreach ([PopupTypes::POPUP, PopupTypes::TOPBAR] as $type) {
+            $id = $this->documents->create('White box (' . $type . ')', 'popup', 'publish');
+            update_post_meta($id, MetaKeys::TEMPLATE_TYPE, $type);
+            \Elementor\Plugin::instance()->documents->get($id, false);
+            $css = \Elementor\Core\Files\CSS\Post::create($id);
+            $css->update();
+            $content = (string) $css->get_content();
+
+            self::assertStringContainsString('background-color:#ffffff', $content, "$type: the box starts white.");
+            self::assertStringContainsString('color:#333333', $content, "$type: its text starts dark.");
+        }
+    }
+
     private function registered_controls(string $type): array
     {
         $id = $this->documents->create('Control defaults (' . $type . ')', 'popup', 'draft');

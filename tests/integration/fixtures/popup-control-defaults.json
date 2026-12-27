@@ -12,6 +12,18 @@
             "type": "number",
             "default": 0
         },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
+        },
         "elemacy_close_active_tab": {
             "type": "tab",
             "default": null
@@ -235,6 +247,18 @@
             "type": "number",
             "default": 0
         },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
+        },
         "elemacy_close_active_tab": {
             "type": "tab",
             "default": null
@@ -389,6 +413,18 @@
         "elemacy_auto_close": {
             "type": "number",
             "default": 0
+        },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
         },
         "elemacy_close_active_tab": {
             "type": "tab",
@@ -576,6 +612,18 @@
         "elemacy_auto_close": {
             "type": "number",
             "default": 0
+        },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
         },
         "elemacy_close_active_tab": {
             "type": "tab",

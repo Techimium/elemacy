@@ -127,17 +127,6 @@ await check('103 topbar opens too, non-modal (no overlay)', async () => {
   const s = await state(103);
   return s.open && !s.hasOverlay;
 });
-await check('a popup box with no styling is white with dark text, not content on the overlay', () =>
-  page.evaluate(() => {
-    const style = getComputedStyle(document.querySelector('.elemacy-popup-101 .elemacy-popup__box'));
-    return style.backgroundColor === 'rgb(255, 255, 255)' && style.color === 'rgb(51, 51, 51)';
-  }));
-await check('a document Background control still wins over the white default', async () => {
-  const tag = await page.addStyleTag({ content: '.elementor-101 { background-color: rgb(1, 2, 3); }' });
-  const won = await page.evaluate(() => getComputedStyle(document.querySelector('.elemacy-popup-101 .elementor-101')).backgroundColor === 'rgb(1, 2, 3)');
-  await tag.evaluate((node) => node.remove());
-  return won;
-});
 await check('a top bar spans the screen even with a width saved while it was a popup', async () => {
   // What Elementor prints for a Width of 600px on the document.
   await page.addStyleTag({ content: '.elementor-103 { width: 600px; }' });

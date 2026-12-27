@@ -136,6 +136,7 @@ class PopupDocument extends PageBase
         $defaults = DisplayDefaults::for_type($type);
 
         $this->register_layout_controls($type, $defaults);
+        $this->register_box_style_controls();
         $this->register_close_style_controls();
     }
 
@@ -585,6 +586,50 @@ class PopupDocument extends PageBase
                 ],
             ]
         );
+    }
+
+    /**
+     * Adds the box's background and text colour, white and dark by default.
+     *
+     * @since 1.0.0
+     */
+    protected function register_box_style_controls()
+    {
+        $this->start_controls_section(
+            'elemacy_box_style_section',
+            [
+                'label' => esc_html__('Box', 'elemacy'),
+                'tab'   => Controls_Manager::TAB_STYLE,
+            ]
+        );
+
+        // A new popup is readable before it is styled: content sits on a
+        // white box with dark text, not straight on the overlay.
+        $this->add_control(
+            'elemacy_box_background',
+            [
+                'label'     => esc_html__('Background Color', 'elemacy'),
+                'type'      => Controls_Manager::COLOR,
+                'default'   => '#ffffff',
+                'selectors' => [
+                    '{{WRAPPER}}' => 'background-color: {{VALUE}};',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'elemacy_box_color',
+            [
+                'label'     => esc_html__('Text Color', 'elemacy'),
+                'type'      => Controls_Manager::COLOR,
+                'default'   => '#333333',
+                'selectors' => [
+                    '{{WRAPPER}}' => 'color: {{VALUE}};',
+                ],
+            ]
+        );
+
+        $this->end_controls_section();
     }
 
     /**
