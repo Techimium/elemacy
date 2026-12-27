@@ -2,6 +2,7 @@
 namespace Elemacy\Modules\DynamicTags\Tags\Utility;
 
 use Elemacy\Modules\DynamicTags\Support\VisitorText;
+use Elemacy\Support\RequestQuery;
 use Elementor\Controls_Manager;
 use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
@@ -113,12 +114,14 @@ class RequestParameter extends Tag
             return;
         }
 
-        $source = 'post' === $this->get_settings('type') ? $_POST : $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
+        // GET reads the page's URL parameters, also on a later page a loop
+        // loaded through AJAX (RequestQuery).
+        $source = 'post' === $this->get_settings('type') ? wp_unslash($_POST) : RequestQuery::params(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-        if (!isset($source[$param])) {
+        if (!isset($source[$param]) || !is_string($source[$param])) {
             return;
         }
 
-        echo VisitorText::without_shortcodes(esc_html(sanitize_text_field(wp_unslash($source[$param])))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
+        echo VisitorText::without_shortcodes(esc_html(sanitize_text_field($source[$param]))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
     }
 }

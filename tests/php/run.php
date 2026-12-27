@@ -6789,4 +6789,21 @@ foreach ((array) $tag_results as $tag_check => $tag_passed) {
     check((string) $tag_check, static fn() => true === $tag_passed);
 }
 
+check('RequestQuery takes a page query string within its limits and restores the request after a scoped render', static function () {
+    $q = \Elemacy\Support\RequestQuery::class;
+    $many = implode('&', array_map(static fn($i) => "k$i=v$i", range(1, 25)));
+    $_GET['ref'] = 'own';
+
+    try {
+        $inside = $q::within($q::from_search('?ref=news&tag[]=x&name=a%20b'), static fn() => $q::params());
+
+        return ['ref' => 'news', 'name' => 'a b'] === $inside
+            && 'own' === $q::params()['ref']
+            && [] === $q::from_search('?a=' . str_repeat('x', 2048))
+            && 20 === count($q::from_search($many));
+    } finally {
+        unset($_GET['ref']);
+    }
+});
+
 conclude();

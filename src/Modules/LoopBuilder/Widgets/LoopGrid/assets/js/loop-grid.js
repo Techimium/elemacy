@@ -368,7 +368,9 @@
                 data: {
                     action: 'elemacy_loop_builder_pagination',
                     request: JSON.stringify(requestPayload),
-                    paginate_base: paginateBase
+                    paginate_base: paginateBase,
+                    // The page's URL parameters, which the loaded items read (none past 2 KB).
+                    query: window.location.search.length <= 2048 ? window.location.search : ''
                 },
                 success: function (response) {
                     if (response.success && response.data) {

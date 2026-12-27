@@ -96,6 +96,11 @@ try {
                 'elements' => [
                     ['id' => 'elm2002', 'elType' => 'widget', 'widgetType' => 'html', 'settings' => ['html' => '<div style="height:700px"></div>'], 'elements' => []],
                     ['id' => 'elm2003', 'elType' => 'widget', 'widgetType' => 'elemacy-fixture-thirdparty', 'settings' => [], 'elements' => []],
+                    // The page's ?ref=, through the Request Parameter tag, on every item.
+                    ['id' => 'elm2004', 'elType' => 'widget', 'widgetType' => 'heading', 'settings' => [
+                        'title' => '', '_css_classes' => 'lm-ref', 'header_size' => 'p',
+                        '__dynamic__' => ['title' => '[elementor-tag id="elm2005" name="elemacy-request-parameter" settings="' . rawurlencode(wp_json_encode(['param' => 'ref'])) . '"]'],
+                    ], 'elements' => []],
                 ],
             ]]);
             $owned_posts[] = $template;

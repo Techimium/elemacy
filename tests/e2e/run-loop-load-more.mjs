@@ -131,6 +131,17 @@ const scenarios = {
     await page.close();
   },
 
+  async 'Loaded items read the URL parameters of the page they join'(context) {
+    const url = fixture.load_more_url + (fixture.load_more_url.includes('?') ? '&' : '?') + 'ref=news';
+    const page = await open(context, url);
+    const refs = () => page.locator(`${LOOP} .lm-ref`).allTextContents().then(texts => texts.map(text => text.trim()));
+    assert.deepEqual(await refs(), ['news', 'news'], 'The first page reads ?ref=.');
+    await page.locator(NEXT).first().click();
+    await waitForItemCount(page, 4);
+    assert.deepEqual(await refs(), ['news', 'news', 'news', 'news'], 'Appended items read the same ?ref=.');
+    await page.close();
+  },
+
   async 'Load More continues from a later page and works by keyboard'(context) {
     const all = fixture.post_ids;
     const page = await open(context, fixture.load_more_url);

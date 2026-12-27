@@ -17,6 +17,8 @@ use Elemacy\Loop\Rendering\ItemPlacement;
 use Elemacy\Loop\Access\PublicLoopLimits;
 use Elemacy\Loop\Access\PublicLoopRequest;
 use Elemacy\Loop\LoopQueryDispatcher;
+use Elemacy\Http\Sanitizer;
+use Elemacy\Support\RequestQuery;
 
 /**
  * Resolves request → authored definition → policy → source query → render,
@@ -127,10 +129,16 @@ class AjaxPaginationController
             $placement = $definition->owner_id() . '-' . $definition->widget_id();
             $batch = (string) $public_request->page();
 
+            // The items read the URL parameters of the page they join, as the
+            // first page's items did.
+            $page_query = RequestQuery::from_search((string) $request->get('query', Sanitizer::TRIM, ''));
+
             ob_start();
-            foreach ($result->items as $occurrence => $item) {
-                $presenter->render_item($item, $definition->settings(), new ItemPlacement($placement, $definition->source_key(), $occurrence, $batch, $public_request->page()));
-            }
+            RequestQuery::within($page_query, static function () use ($result, $presenter, $definition, $placement, $batch, $public_request) {
+                foreach ($result->items as $occurrence => $item) {
+                    $presenter->render_item($item, $definition->settings(), new ItemPlacement($placement, $definition->source_key(), $occurrence, $batch, $public_request->page()));
+                }
+            });
             $items_html = ob_get_clean();
 
             // Pagination HTML, using the widget's own saved display settings —
