@@ -149,6 +149,20 @@ final class PopupDisplayDefaultsTest extends IntegrationTestCase
         }
     }
 
+    public function testANewPopupNamesItselfInTheEditorTopBar(): void
+    {
+        // Elementor's top bar reads the document's Title setting.
+        $id = $this->documents->create('Spring Sale', 'popup', 'draft');
+        $document = \Elementor\Plugin::instance()->documents->get($id, false);
+        \Elementor\Plugin::instance()->controls_manager->delete_stack($document);
+
+        $controls = $document->get_controls();
+
+        self::assertArrayHasKey('post_title', $controls);
+        self::assertSame('Spring Sale', $controls['post_title']['default']);
+        self::assertSame('Spring Sale', $document->get_settings('post_title'));
+    }
+
     private function registered_controls(string $type): array
     {
         $id = $this->documents->create('Control defaults (' . $type . ')', 'popup', 'draft');

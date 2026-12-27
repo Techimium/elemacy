@@ -135,6 +135,9 @@ class PopupDocument extends PageBase
         $type     = $type ? $type : PopupTypes::POPUP;
         $defaults = DisplayDefaults::for_type($type);
 
+        // Elementor's own Title and Status: its top bar names the document
+        // from the Title setting, so without it a popup shows as "(Draft)".
+        $this->register_document_controls();
         $this->register_layout_controls($type, $defaults);
         $this->register_box_style_controls();
         $this->register_close_style_controls();

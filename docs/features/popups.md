@@ -9,3 +9,5 @@ A layer opened above a modal, meaning an element outside its root that comes aft
 ## Rationale
 
 **Counter leases.** `add_post_meta(..., true)` is not a unique constraint, so a counter's first creation takes a 30-second database lease and rechecks under it; existing counters increment database-side.
+
+**Editor title and box.** `PopupDocument::register_controls()` calls Elementor's `register_document_controls()`, so a popup has Elementor's Title and Status settings: Elementor's top bar names the document from Title, and without it a new popup showed only "(Draft)". The Style tab's Box section (`elemacy_box_background`, `elemacy_box_color`) starts a popup as a white box with dark text; `popups.css` itself adds no decoration. A Top Bar has no Width control and always spans the screen.
