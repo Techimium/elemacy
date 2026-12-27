@@ -203,6 +203,7 @@ export function PopupForm({
                                         value={field.value ?? []}
                                         onChange={field.onChange}
                                         context="popup"
+                                        emptyMessage={__('No conditions — this popup is shown on every page of the site. Add one to choose where it appears.', 'elemacy')}
                                     />
                                     <FormMessage />
                                 </FormItem>
