@@ -133,12 +133,58 @@ class PostType extends BaseCondition
     }
 
     /**
-     * Returns the post types offered as the Post Type Archive condition's values.
+     * Returns the Post Type Archive condition's values: first the label of
+     * its no-post-type choice (value ''), then the post types that have an
+     * archive or a public taxonomy, Posts always. Other public types (Pages)
+     * are marked hidden: a rule saved with one keeps its value and label,
+     * but it is not offered.
      *
      * @since 1.0.0
      */
     public function get_sub_values(): array
     {
-        return PostTypes::as_sub_values();
+        $values = [
+            [
+                'value' => '',
+                'label' => __('All archives (blog, categories, tags, dates, authors)', 'elemacy'),
+            ],
+        ];
+
+        foreach (PostTypes::as_sub_values() as $choice) {
+            if (!$this->has_archives($choice['value'])) {
+                $choice['hidden'] = true;
+            }
+            $values[] = $choice;
+        }
+
+        return $values;
+    }
+
+    /**
+     * Checks that a post type has archive pages of its own: a post type
+     * archive, or a public taxonomy. Posts always do (the blog, categories,
+     * tags, dates and authors).
+     *
+     * @since 1.0.0
+     */
+    private function has_archives(string $post_type): bool
+    {
+        if ('post' === $post_type) {
+            return true;
+        }
+
+        $object = get_post_type_object($post_type);
+
+        if ($object && !empty($object->has_archive)) {
+            return true;
+        }
+
+        foreach (get_object_taxonomies($post_type, 'objects') as $taxonomy) {
+            if (!empty($taxonomy->public)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

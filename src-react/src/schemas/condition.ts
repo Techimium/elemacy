@@ -27,6 +27,8 @@ export const ConditionRulesHaveRequiredValues = (rules: ConditionRule[] | undefi
 export const ConditionSubValueSchema = z.object({
     value: z.string(),
     label: z.string(),
+    /** Not offered; shown only as a rule's saved value. */
+    hidden: z.boolean().optional(),
 });
 
 export const ConditionValueType = z.enum(['none', 'select', 'search']);

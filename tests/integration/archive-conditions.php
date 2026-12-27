@@ -118,6 +118,31 @@ final class ArchiveConditionsTest extends IntegrationTestCase
         self::assertFalse($this->archive_matches(self::BOOK));
     }
 
+    public function testTheValuesOfferPostTypesWithArchivesAndLabelTheAllChoice(): void
+    {
+        $values = ConditionManager::instance()->get('archive/post_type')->get_sub_values();
+        $offered = array_column(array_filter($values, static fn (array $v): bool => empty($v['hidden'])), 'label', 'value');
+        $hidden = array_column(array_filter($values, static fn (array $v): bool => !empty($v['hidden'])), 'value');
+
+        self::assertSame('', $values[0]['value'], 'The All choice comes first.');
+        self::assertSame('All archives (blog, categories, tags, dates, authors)', $values[0]['label']);
+        self::assertArrayHasKey('post', $offered);
+        self::assertArrayHasKey(self::BOOK, $offered, 'A type with an archive is offered.');
+        self::assertArrayNotHasKey('page', $offered, 'Pages have no archive.');
+        self::assertContains('page', $hidden, 'Pages stay known, for rules saved earlier.');
+    }
+
+    public function testARuleSavedForPagesKeepsItsLabelAndBehaviour(): void
+    {
+        $rule = ConditionRuleDTO::from_array(['id' => 'r1', 'type' => 'archive/post_type', 'operator' => 'include', 'value' => 'page']);
+        $summary = (new \Elemacy\Modules\ThemeBuilder\Services\TemplateDisplaySummary())->describe(0, 'archive', 'draft', [$rule]);
+
+        self::assertStringEndsWith(': Page', $summary['summary'][0]);
+
+        $this->request->visit('/?post_type=page');
+        self::assertFalse(ConditionManager::instance()->get('archive/post_type')->check($rule), 'As before, no page archive matches.');
+    }
+
     public function testAllArchivesLeavesWooCommerceProductArchivesAlone(): void
     {
         // Registered like WooCommerce does, so the rule holds whether or not

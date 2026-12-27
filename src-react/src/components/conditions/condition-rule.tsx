@@ -134,6 +134,13 @@ function SubValueSelect({
     rule: ConditionRule;
     onChange: (rule: ConditionRule) => void;
 }) {
+    // A sub-value '' names the "All" choice; a hidden one is shown only as
+    // the rule's saved value, so an old rule keeps its label.
+    const anyLabel = condition.sub_values.find((sv) => sv.value === '')?.label ?? __('All', 'elemacy');
+    const choices = condition.sub_values.filter(
+        (sv) => sv.value !== '' && (!sv.hidden || sv.value === rule.value),
+    );
+
     return (
         <Select
             value={rule.value === '' ? ANY_VALUE : rule.value}
@@ -143,8 +150,8 @@ function SubValueSelect({
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
-                <SelectItem value={ANY_VALUE}>{__('All', 'elemacy')}</SelectItem>
-                {condition.sub_values.map((sv) => (
+                <SelectItem value={ANY_VALUE}>{anyLabel}</SelectItem>
+                {choices.map((sv) => (
                     <SelectItem key={sv.value} value={sv.value}>
                         {sv.label}
                     </SelectItem>
