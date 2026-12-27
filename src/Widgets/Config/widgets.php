@@ -6,6 +6,7 @@ use Elemacy\Widgets\AcfAccordion\AcfAccordion;
 use Elemacy\Widgets\AcfGallery\AcfGallery;
 use Elemacy\Widgets\AcfIconList\AcfIconList;
 use Elemacy\Widgets\NavMenu\NavMenu;
+use Elemacy\Widgets\PostComments\PostComments;
 use Elemacy\Widgets\Search\Search;
 use Elemacy\Widgets\SiteLogo\SiteLogo;
 
@@ -39,6 +40,13 @@ return [
         'icon'  => 'search',
         'description' => __('A search box or icon that opens a full-screen search overlay for your visitors.', 'elemacy'),
         'class' => Search::class,
+    ],
+    [
+        'name'  => 'elemacy-post-comments',
+        'title' => __('Post Comments', 'elemacy'),
+        'icon'  => 'message-square',
+        'description' => __('Show the current post\'s comments and comment form in a Single template.', 'elemacy'),
+        'class' => PostComments::class,
     ],
     [
         'name'     => 'elemacy-acf-accordion',

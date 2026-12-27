@@ -138,6 +138,7 @@ Taxonomy identifiers with `{taxonomy}` represent a family; native tests must exe
 | `widget:elemacy-nav-menu` | real | Elementor Free | implemented |
 | `widget:elemacy-post-carousel` | real | Elementor Free | pending |
 | `widget:elemacy-post-grid` | real | Elementor Free | pending |
+| `widget:elemacy-post-comments` | real | Elementor Free | pending |
 | `widget:elemacy-search` | real | Elementor Free | pending |
 | `widget:elemacy-site-logo` | real | Elementor Free | pending |
 
@@ -186,6 +187,11 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:loop-page-argument` | native-integration | `tests/integration/loop-page-argument.php` |
 | `elemacy:integration:search-template-conditions` | native-integration | `tests/integration/search-template-conditions.php` |
 | `elemacy:integration:archive-conditions` | native-integration | `tests/integration/archive-conditions.php` |
+| `elemacy:integration:preview-settings` | native-integration | `tests/integration/preview-settings.php` |
+| `elemacy:integration:editor-preview-context` | native-integration | `tests/integration/editor-preview-context.php` |
+| `elemacy:integration:template-type-change` | native-integration | `tests/integration/template-type-change.php` |
+| `elemacy:integration:block-theme-menus` | native-integration | `tests/integration/block-theme-menus.php` |
+| `elemacy:integration:post-comments-widget` | native-integration | `tests/integration/post-comments-widget.php` |
 | `elemacy:integration:condition-search` | native-integration | `tests/integration/condition-search.php` |
 | `elemacy:integration:query-pickers` | native-integration | `tests/integration/query-pickers.php` |
 | `elemacy:integration:archive-title-preview` | native-integration | `tests/integration/archive-title-preview.php` |

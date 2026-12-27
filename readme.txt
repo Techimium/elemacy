@@ -130,6 +130,8 @@ The **Search** widget offers Classic, Minimal and Full Screen layouts. Customize
 
 The **Site Logo** widget uses your Customizer logo or a custom image, with homepage, image-file, custom-URL or no-link options.
 
+The **Post Comments** widget adds the viewed post's comments and comment form to a Single template. It uses your theme's comments template when it has one, and WordPress's comment list and form on block themes.
+
 For the last few details, add **Custom CSS** to supported Elementor widgets, containers, sections, columns or page settings. The `selector` keyword targets the current element. CSS knowledge is only needed when you choose to use this tool.
 
 = Keep the toolkit comfortable to work with =
@@ -191,7 +193,7 @@ Free includes Theme Builder, the basic display conditions, Popup Builder with pa
 
 = Can I build a header and footer with free Elementor? =
 
-Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them in Elementor, set their display conditions and publish them. Add Site Logo and Elemacy Nav Menu widgets to complete your header.
+Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them in Elementor, set their display conditions and publish them. Add Site Logo and Elemacy Nav Menu widgets to complete your header, and the Post Comments widget to a Single template to keep comments on your posts.
 
 = How do I build a post grid or carousel? =
 

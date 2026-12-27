@@ -72,6 +72,14 @@ Elemacy keeps the side the user did not configure, serves block themes, and, wit
 
 When a template's type changes, `TemplateService::update()` keeps the rules the new type offers (and any whose condition is unknown, for repair). When no include rule is left, it stores the new type's `default_conditions`. A type targeted by location (the 404) stores none. The admin dialog does the same before it saves, so the author sees the rules that will be stored.
 
+## Post Comments widget
+
+A Single template replaces the theme's post layout, comments included, so the `elemacy-post-comments` widget (`Widgets\PostComments\PostComments`) puts them back. On a singular request, or in the editor preview, it prints the theme's own `comments.php` (the active theme's or its parent's), or, when the theme has none, as on every block theme, WordPress's comment list and `comment_form()`. It prints nothing off a single post, or for a post whose comments are closed and that has none; in the editor it says why instead. `locate_template()` is not used to find the theme's template, because it falls back to WordPress's deprecated theme-compat file.
+
+## Block themes and menus
+
+A block theme declares no menu support, so WordPress hides Appearance > Menus, and the Nav Menu widget's link to create a menu ended in an error. While that widget is switched on, `WidgetsBootstrap::support_menus_on_block_themes()` declares `menus` support for a block theme that has none (on `after_setup_theme`, priority 100).
+
 ## Editor preview
 
 Every previewable document (Single, Archive, Search, Loop Item) has a Preview Settings section. Its Apply & Preview button calls the editor ajax action `elemacy_save_preview_settings`, which stores only that section's settings in the template's page settings (and in the current user's autosave), then reloads the preview. It never saves the document: Elementor's default save publishes a draft and would push unsaved edits of a published template live. The action checks `edit_post` and keeps only the keys `PreviewablePageBase::get_preview_setting_keys()` returns.

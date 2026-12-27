@@ -19,7 +19,7 @@ final class ModuleFeatureAvailabilityTest extends IntegrationTestCase
     {
         $result = $this->request(self::ALL);
 
-        foreach (['elemacy-site-logo', 'elemacy-nav-menu', 'elemacy-search', 'elemacy-loop-grid', 'elemacy-loop-carousel', 'elemacy-post-grid', 'elemacy-post-carousel', 'elemacy-form'] as $widget) {
+        foreach (['elemacy-site-logo', 'elemacy-nav-menu', 'elemacy-search', 'elemacy-post-comments', 'elemacy-loop-grid', 'elemacy-loop-carousel', 'elemacy-post-grid', 'elemacy-post-carousel', 'elemacy-form'] as $widget) {
             self::assertContains($widget, $result['registered'], "$widget must be offered in the editor.");
             self::assertTrue($result['listed'][$widget] ?? null, "$widget must be listed and switched on.");
         }
@@ -34,7 +34,7 @@ final class ModuleFeatureAvailabilityTest extends IntegrationTestCase
     {
         $result = $this->request([]);
 
-        foreach (['elemacy-site-logo', 'elemacy-nav-menu', 'elemacy-search'] as $widget) {
+        foreach (['elemacy-site-logo', 'elemacy-nav-menu', 'elemacy-search', 'elemacy-post-comments'] as $widget) {
             self::assertContains($widget, $result['registered'], "The platform widget $widget does not depend on any module.");
         }
         foreach (['elemacy-loop-grid', 'elemacy-loop-carousel', 'elemacy-post-grid', 'elemacy-post-carousel', 'elemacy-form'] as $widget) {

@@ -125,6 +125,7 @@ return [
     $returned('elemacy-post-carousel', 'src/Modules/LoopBuilder/Widgets/PostCarousel/PostCarousel.php'),
     $returned('elemacy-form', 'src/Modules/FormBuilder/Widgets/Form/Form.php'),
     $returned('elemacy-search', 'src/Widgets/Search/Search.php'),
+    $returned('elemacy-post-comments', 'src/Widgets/PostComments/PostComments.php'),
     $returned('elemacy-acf-accordion', 'src/Widgets/AcfAccordion/AcfAccordion.php'),
     $returned('elemacy-acf-icon-list', 'src/Widgets/AcfIconList/AcfIconList.php'),
     $returned('elemacy-acf-gallery', 'src/Widgets/AcfGallery/AcfGallery.php'),

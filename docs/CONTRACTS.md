@@ -65,6 +65,7 @@ Enabled Free module slugs: `theme-builder`, `loop-builder`, `form-builder`, `cus
 | `Widgets\SiteLogo\SiteLogo` | platform | `elemacy-site-logo` |
 | `Widgets\NavMenu\NavMenu` | platform | `elemacy-nav-menu` |
 | `Widgets\Search\Search` | platform | `elemacy-search` |
+| `Widgets\PostComments\PostComments` | platform | `elemacy-post-comments` |
 | `Widgets\AcfAccordion\AcfAccordion` | platform | `elemacy-acf-accordion` |
 | `Widgets\AcfIconList\AcfIconList` | platform | `elemacy-acf-icon-list` |
 | `Widgets\AcfGallery\AcfGallery` | platform | `elemacy-acf-gallery` |
