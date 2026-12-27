@@ -101,6 +101,47 @@ final class ArchiveTitlePreviewTest extends IntegrationTestCase
         self::assertSame('Category: Visitor News', $this->plain(false));
     }
 
+    public function testThePostsPageIsTitledByItsPage(): void
+    {
+        $front = wp_insert_post(['post_title' => 'Welcome', 'post_type' => 'page', 'post_status' => 'publish']);
+        $blog = wp_insert_post(['post_title' => 'Our Journal', 'post_type' => 'page', 'post_status' => 'publish']);
+        $this->posts[] = $front;
+        $this->posts[] = $blog;
+        $previous = [get_option('show_on_front'), get_option('page_on_front'), get_option('page_for_posts')];
+        update_option('show_on_front', 'page');
+        update_option('page_on_front', $front);
+        update_option('page_for_posts', $blog);
+
+        try {
+            $this->request->visit(get_permalink($blog));
+
+            self::assertTrue(is_home());
+            self::assertSame('Our Journal', $this->plain(false));
+            self::assertSame('Our Journal', $this->plain(true), 'There is no prefix to remove.');
+        } finally {
+            update_option('show_on_front', $previous[0]);
+            update_option('page_on_front', $previous[1]);
+            update_option('page_for_posts', $previous[2]);
+        }
+    }
+
+    public function testAFrontPageBlogIsTitledByTheSite(): void
+    {
+        $previous = [get_option('show_on_front'), get_option('page_for_posts')];
+        update_option('show_on_front', 'posts');
+        update_option('page_for_posts', 0);
+
+        try {
+            $this->request->visit('/');
+
+            self::assertTrue(is_home());
+            self::assertSame(get_bloginfo('name'), $this->plain(false));
+        } finally {
+            update_option('show_on_front', $previous[0]);
+            update_option('page_for_posts', $previous[1]);
+        }
+    }
+
     /* ── The preview query for each Preview Type ─────────────────────── */
 
     public function testNoStoredTypeAndPostTypeGiveExactlyTheArgsTheArchivePreviewAlwaysHad(): void
@@ -210,11 +251,14 @@ final class ArchiveTitlePreviewTest extends IntegrationTestCase
         }
     }
 
-    public function testThePostTypePreviewStillShowsTheGenericTitleItAlwaysDid(): void
+    public function testThePostTypePreviewShowsWhatTheBlogHomeShows(): void
     {
+        // Previewing Posts is the blog home (is_home()), so the heading is
+        // the one a visitor sees there: the posts page's title, or the site's.
+        $posts_page = (int) get_option('page_for_posts');
         $title = $this->inEditorPreview([], fn () => $this->plain(true));
 
-        self::assertSame('Archives', $title);
+        self::assertSame($posts_page > 0 ? get_the_title($posts_page) : get_bloginfo('name'), $title);
     }
 
     /* ── The document wires the settings into the preview ─────────────── */

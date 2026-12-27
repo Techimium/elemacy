@@ -92,6 +92,15 @@ class ArchiveTitle extends Tag
             return;
         }
 
+        // WordPress has no blog-home case either and would say "Archives":
+        // the posts page is titled by its page, a front-page blog by the site.
+        if (is_home()) {
+            $posts_page = (int) get_option('page_for_posts');
+            echo VisitorText::without_shortcodes(esc_html($posts_page > 0 ? get_the_title($posts_page) : get_bloginfo('name'))); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here; the helper only encodes square brackets.
+
+            return;
+        }
+
         $title = get_the_archive_title();
 
         if ('yes' === $this->get_settings('remove_prefix')) {
