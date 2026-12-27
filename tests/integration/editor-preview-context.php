@@ -38,10 +38,20 @@ final class EditorPreviewContextTest extends IntegrationTestCase
         }
     }
 
-    /** A local date $seconds ago: newer than any fixture content, never scheduled. */
-    private static function ago(int $seconds): string
+    /**
+     * Two local dates, older first, both newer than any content already on the
+     * site and neither in the future, so a new site's own post never wins.
+     *
+     * @return string[]
+     */
+    private static function newer_dates(): array
     {
-        return wp_date('Y-m-d H:i:s', time() - $seconds);
+        $newest = (int) strtotime(get_lastpostdate('gmt', 'any') . ' UTC');
+        while (time() - $newest < 3) {
+            sleep(1);
+        }
+
+        return [wp_date('Y-m-d H:i:s', $newest + 1), wp_date('Y-m-d H:i:s', $newest + 2)];
     }
 
     private function content(string $type, string $title, string $date): int
@@ -73,32 +83,36 @@ final class EditorPreviewContextTest extends IntegrationTestCase
 
     public function test_auto_ignores_a_newer_page_for_a_posts_template(): void
     {
-        $post = $this->content('post', 'Newest post', self::ago(120));
-        $this->content('page', 'Even newer page', self::ago(60));
+        [$older, $newer] = self::newer_dates();
+        $post = $this->content('post', 'Newest post', $older);
+        $this->content('page', 'Even newer page', $newer);
 
         self::assertSame($post, $this->preview_id($this->single_for('post')));
     }
 
     public function test_auto_follows_a_custom_post_type_condition(): void
     {
-        $book = $this->content(self::BOOK, 'Newest book', self::ago(120));
-        $this->content('post', 'Newer post', self::ago(60));
+        [$older, $newer] = self::newer_dates();
+        $book = $this->content(self::BOOK, 'Newest book', $older);
+        $this->content('post', 'Newer post', $newer);
 
         self::assertSame($book, $this->preview_id($this->single_for(self::BOOK)));
     }
 
     public function test_auto_prefers_posts_when_the_condition_names_no_type(): void
     {
-        $post = $this->content('post', 'Newest post', self::ago(120));
-        $this->content('page', 'Even newer page', self::ago(60));
+        [$older, $newer] = self::newer_dates();
+        $post = $this->content('post', 'Newest post', $older);
+        $this->content('page', 'Even newer page', $newer);
 
         self::assertSame($post, $this->preview_id($this->single_for('')));
     }
 
     public function test_loop_item_auto_prefers_posts(): void
     {
-        $post = $this->content('post', 'Newest post', self::ago(120));
-        $this->content('page', 'Even newer page', self::ago(60));
+        [$older, $newer] = self::newer_dates();
+        $post = $this->content('post', 'Newest post', $older);
+        $this->content('page', 'Even newer page', $newer);
         $loop = $this->documents->create('Preview loop', 'loop', 'draft');
 
         $document = \Elementor\Plugin::instance()->documents->get($loop, false);
@@ -111,21 +125,27 @@ final class EditorPreviewContextTest extends IntegrationTestCase
 
     public function test_a_widget_re_render_uses_the_preview_post(): void
     {
-        $post = $this->content('post', 'Preview subject post', self::ago(120));
+        $post = $this->content('post', 'Preview subject post', self::newer_dates()[0]);
         $template = $this->single_for('post');
         $tag = '[elementor-tag id="a1b2c3d" name="elemacy-post-title" settings="%7B%7D"]';
 
-        $result = Container::instance()->make(PreviewManager::class)->render_widget([
-            'editor_post_id' => $template,
-            'data' => [
-                'id' => 'a1b2c3e', 'elType' => 'widget', 'widgetType' => 'heading',
-                'settings' => ['title' => 'x', '__dynamic__' => ['title' => $tag]],
-            ],
-        ]);
+        // Elementor's handler switches to the template's document and, ending the
+        // request in production, never switches back; the test must.
+        try {
+            $result = Container::instance()->make(PreviewManager::class)->render_widget([
+                'editor_post_id' => $template,
+                'data' => [
+                    'id' => 'a1b2c3e', 'elType' => 'widget', 'widgetType' => 'heading',
+                    'settings' => ['title' => 'x', '__dynamic__' => ['title' => $tag]],
+                ],
+            ]);
+        } finally {
+            \Elementor\Plugin::instance()->documents->restore_document();
+            wp_reset_query();
+        }
 
         self::assertStringContainsString('Preview subject post', $result['render']);
         self::assertStringNotContainsString('Preview single post', $result['render']);
         self::assertSame($post, $this->preview_id($template));
-        wp_reset_query();
     }
 }

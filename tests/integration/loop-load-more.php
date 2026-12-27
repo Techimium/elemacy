@@ -54,6 +54,8 @@ final class LoopLoadMoreTest extends IntegrationTestCase
             $this->posts[] = (int) wp_insert_post([
                 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Load more post ' . $i . ' ' . $suffix,
                 'post_content' => 'Load more fixture.', 'post_author' => $user, 'post_category' => [$term['term_id']],
+                // One second apart, so the date order never depends on how the database breaks a tie.
+                'post_date' => wp_date('Y-m-d H:i:s', time() - 30 + $i),
             ]);
         }
     }
@@ -376,8 +378,8 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         $this->request->visit(get_permalink($owner));
         $html = $this->renderWidget($owner);
 
-        self::assertMatchesRegularExpression('#(/2/|[?&](?:amp;|\#038;)?page=2)#', $html, 'A singular page\'s links are its own paged URLs.');
-        self::assertDoesNotMatchRegularExpression('#(/3/|[?&](?:amp;|\#038;)?page=3)#', $html);
+        self::assertMatchesRegularExpression('#(/2/|[?&](?:amp;|\#0?38;)?page=2)#', $html, 'A singular page\'s links are its own paged URLs.');
+        self::assertDoesNotMatchRegularExpression('#(/3/|[?&](?:amp;|\#0?38;)?page=3)#', $html);
     }
 
     public function testAClassicUrlPastTheLimitShowsTheLastAllowedPage(): void
