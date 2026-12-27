@@ -23,6 +23,7 @@ use Elementor\Controls_Manager;
 use Elementor\Repeater;
 use Elemacy\Loop\Sources\Posts\PostsFilters;
 use Elemacy\Widgets\BaseWidget;
+use Elemacy\Elementor\Preview\PreviewPostPicker;
 
 /**
  * The built-in Posts data source: the post type, offset, order, current-post
@@ -468,29 +469,13 @@ class PostsDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
     }
 
     /**
-     * Returns the ID of the newest published public post, or 0.
+     * Returns the ID of the newest published Post, or of any public post type
+     * when the site has no posts, or 0.
      *
      * @since 1.0.0
      */
     protected function most_recent_post_id(): int
     {
-        $post_types = PostTypes::public_names();
-
-        if (empty($post_types)) {
-            return 0;
-        }
-
-        $ids = get_posts([
-            'post_type' => $post_types,
-            'post_status' => PostStatus::PUBLISH,
-            'posts_per_page' => 1,
-            'orderby' => 'date',
-            'order' => 'DESC',
-            'fields' => 'ids',
-            'no_found_rows' => true,
-            'suppress_filters' => false,
-        ]);
-
-        return $ids ? (int) $ids[0] : 0;
+        return PreviewPostPicker::newest(['post']);
     }
 }

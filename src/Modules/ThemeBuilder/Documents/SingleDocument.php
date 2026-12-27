@@ -4,6 +4,7 @@ namespace Elemacy\Modules\ThemeBuilder\Documents;
 
 defined('ABSPATH') || exit;
 
+use Elemacy\Conditions\ConditionRepository;
 use Elemacy\Elementor\Documents\SinglePostPreviewDocument;
 
 /**
@@ -69,6 +70,28 @@ class SingleDocument extends SinglePostPreviewDocument
         $properties['admin_tab_group'] = '';
 
         return $properties;
+    }
+
+    /**
+     * The post types named by this template's included "Singular" rules, so
+     * its Auto preview shows the newest post of the type it displays for.
+     * "Singular: All" names none.
+     *
+     * @since 1.0.0
+     *
+     * @return string[]
+     */
+    protected function preview_post_types(): array
+    {
+        $types = [];
+
+        foreach ((new ConditionRepository())->get((int) $this->get_main_id()) as $rule) {
+            if ($rule->is_include() && 'singular/post_type' === $rule->type && is_string($rule->value) && '' !== $rule->value) {
+                $types[] = $rule->value;
+            }
+        }
+
+        return array_values(array_unique($types));
     }
 
     /**

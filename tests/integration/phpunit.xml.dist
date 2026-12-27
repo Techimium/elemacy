@@ -22,6 +22,7 @@
             <file>search-template-conditions.php</file>
             <file>archive-conditions.php</file>
             <file>preview-settings.php</file>
+            <file>editor-preview-context.php</file>
             <file>condition-search.php</file>
             <file>query-pickers.php</file>
             <file>archive-title-preview.php</file>

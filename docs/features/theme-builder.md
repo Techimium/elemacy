@@ -72,6 +72,8 @@ Elemacy keeps the side the user did not configure, serves block themes, and, wit
 
 Every previewable document (Single, Archive, Search, Loop Item) has a Preview Settings section. Its Apply & Preview button calls the editor ajax action `elemacy_save_preview_settings`, which stores only that section's settings in the template's page settings (and in the current user's autosave), then reloads the preview. It never saves the document: Elementor's default save publishes a draft and would push unsaved edits of a published template live. The action checks `edit_post` and keeps only the keys `PreviewablePageBase::get_preview_setting_keys()` returns.
 
+When the preview post is left on Auto, `PreviewPostPicker` chooses the newest published post of the types the template targets (a Single template's included "Singular" rules), then the newest Post, then the newest item of any public type; a Loop Item previewing the Posts source starts from Posts. Every editor render uses the same preview: `render_tags` enters it on `elementor/dynamic_tags/before_render`, and `PreviewManager` re-registers Elementor's `render_widget` ajax action to run Elementor's own handler inside it, because that handler sets the query but not the global post that tags such as Post Title read.
+
 ## Archive preview and title
 
 An Archive template previews as a post type archive, a taxonomy term (category, tag or any public taxonomy), an author or a month. `ArchivePreviewQuery` turns the document's Preview Settings into the `WP_Query` args `PreviewManager` switches to, so WordPress itself sees a category, tag, taxonomy, author or month archive; a choice that no longer resolves falls back to the post type archive, which is also what a template saved before the Preview Type existed gets.
