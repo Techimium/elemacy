@@ -38,9 +38,15 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(dir, '..', '..');
 copyFileSync(path.join(repo, 'assets/frontend/js/elementor-lifecycle.js'), path.join(dir, 'elementor-lifecycle.js'));
 
-const wpJquery = path.resolve(repo, '..', '..', '..', 'wp-includes/js/jquery/jquery.js');
-if (!existsSync(wpJquery)) {
-  throw new Error(`WordPress core jQuery not found at ${wpJquery}; this harness serves it locally rather than fetching a CDN copy.`);
+// The WordPress this plugin is installed in, or else the disposable test site's.
+const jqueryCandidates = [path.resolve(repo, '..', '..', '..', 'wp-includes/js/jquery/jquery.js')];
+if (process.env.ELEMACY_TEST_ENV && existsSync(process.env.ELEMACY_TEST_ENV)) {
+  const { root } = JSON.parse(readFileSync(process.env.ELEMACY_TEST_ENV, 'utf8'));
+  jqueryCandidates.push(path.join(root, 'wp-includes/js/jquery/jquery.js'));
+}
+const wpJquery = jqueryCandidates.find(candidate => existsSync(candidate));
+if (!wpJquery) {
+  throw new Error(`WordPress core jQuery not found at ${jqueryCandidates.join(' or ')}; this harness serves it locally rather than fetching a CDN copy.`);
 }
 copyFileSync(wpJquery, path.join(dir, 'jquery.js'));
 
@@ -231,6 +237,10 @@ if (!process.env.ELEMACY_TEST_ENV) {
 
     // Form handler attached: submitting sends its AJAX request and the page stays where it is.
     const pageUrl = real.url();
+    // A new form requires Email and Message, so fill it in as a visitor would.
+    for (const field of await popup.locator('form.elemacy-form input:not([type=hidden]):not([name=elemacy_honeypot]), form.elemacy-form textarea').all()) {
+      await field.fill((await field.getAttribute('type')) === 'email' ? 'visitor@example.com' : 'Hello from the popup');
+    }
     const submission = real.waitForResponse((response) => response.url().includes('admin-ajax.php'), { timeout: 15000 });
     await popup.locator('form.elemacy-form button[type="submit"]').click();
     const body = await (await submission).json();
