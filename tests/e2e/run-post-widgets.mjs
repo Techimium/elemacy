@@ -129,6 +129,22 @@ async function carousel() {
   await page.locator('[data-id="fxcar01"] .elemacy-swiper-button-next').click();
   await page.waitForTimeout(800);
   check('The next arrow moves the carousel', await offset() !== before);
+  for (const width of [390, 768, 1400]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(400);
+    const covered = await page.evaluate(() => {
+      const root = document.querySelector('[data-id="fxcar01"]');
+      const view = root.querySelector('.swiper').getBoundingClientRect();
+      const nav = [...root.querySelectorAll('.elemacy-swiper-button, .swiper-pagination-bullet')].filter(node => node.offsetParent).map(node => node.getBoundingClientRect());
+      const text = [...root.querySelectorAll('.elemacy-post-card__part--title, .elemacy-post-card__part--excerpt')].map(node => {
+        const box = node.getBoundingClientRect();
+        return { left: Math.max(box.left, view.left), right: Math.min(box.right, view.right), top: Math.max(box.top, view.top), bottom: Math.min(box.bottom, view.bottom) };
+      }).filter(box => box.right > box.left && box.bottom > box.top);
+      return nav.some(a => text.some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+    });
+    check(`At ${width}px no carousel arrow or dot covers a visible title or excerpt`, !covered);
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
   const sources = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map(node => node.src).join(' '));
   check('A carousel page does not load the grid pagination scripts', !/post-grid|loop-incremental/.test(sources));
 

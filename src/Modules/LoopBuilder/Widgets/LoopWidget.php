@@ -392,25 +392,31 @@ abstract class LoopWidget extends BaseWidget
      */
     protected function render_slider(array $settings, LoopResultDTO $result): void
     {
-        echo '<div class="elemacy-loop-carousel-container">';
+        $dots = in_array($settings['navigation'], ['both', 'pagination'], true);
+        $arrows = in_array($settings['navigation'], ['both', 'arrows'], true);
+
+        // The arrows and dots sit outside the slides (beside them and in a
+        // row below), so they never cover a slide's title or text.
+        echo '<div class="elemacy-loop-carousel-container'
+            . ($arrows ? ' elemacy-loop-carousel-container--arrows' : '')
+            . ($dots ? ' elemacy-loop-carousel-container--dots' : '') . '">';
         echo '<div class="swiper elemacy-loop-carousel">';
         echo '<div class="swiper-wrapper">';
 
         $this->render_items($settings, $result, 1, '<div class="swiper-slide">', '</div>');
 
         echo '</div>'; // End swiper-wrapper.
+        echo '</div>'; // End swiper element.
 
-        // Render Navigation Elements.
-        if (in_array($settings['navigation'], ['both', 'pagination'], true)) {
-            echo '<div class="swiper-pagination"></div>';
-        }
-
-        if (in_array($settings['navigation'], ['both', 'arrows'], true)) {
+        if ($arrows) {
             echo '<div class="elemacy-swiper-button elemacy-swiper-button-prev swiper-button-prev"><i class="eicon-chevron-left"></i></div>';
             echo '<div class="elemacy-swiper-button elemacy-swiper-button-next swiper-button-next"><i class="eicon-chevron-right"></i></div>';
         }
 
-        echo '</div>'; // End swiper element.
+        if ($dots) {
+            echo '<div class="swiper-pagination"></div>';
+        }
+
         echo '</div>'; // End elemacy-loop-carousel-container.
     }
 
