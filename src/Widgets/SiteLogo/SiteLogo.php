@@ -60,7 +60,7 @@ class SiteLogo extends BaseWidget
      */
     public function get_title(): string
     {
-        return esc_html__('Site Logo', 'elemacy');
+        return esc_html__('Elemacy Site Logo', 'elemacy');
     }
 
     /**

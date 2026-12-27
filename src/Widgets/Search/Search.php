@@ -56,7 +56,7 @@ class Search extends BaseWidget
      */
     public function get_title(): string
     {
-        return esc_html__('Search', 'elemacy');
+        return esc_html__('Elemacy Search', 'elemacy');
     }
 
     /**

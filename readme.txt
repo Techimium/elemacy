@@ -63,9 +63,9 @@ Your latest stories should appear without rebuilding a row of cards. Your team d
 * **Terms** — create grids of categories, tags or other public taxonomy terms, with ordering and an option to hide empty terms.
 * **Users** — build author or team directories, filter by role, set the order and optionally exclude the current user.
 
-The **Loop Grid** gives you responsive columns and spacing. Choose page numbers, Previous/Next links, or both, with optional AJAX loading. Use a **Load More** button or **Infinite Scroll** when you want the next items to appear in the same grid.
+The **Elemacy Loop Grid** gives you responsive columns and spacing. Choose page numbers, Previous/Next links, or both, with optional AJAX loading. Use a **Load More** button or **Infinite Scroll** when you want the next items to appear in the same grid.
 
-The **Loop Carousel** presents your loop design as a swipeable slider. Set slides per view, slides to scroll, equal height, autoplay, pause on hover, infinite looping, transition speed, arrows and pagination dots.
+The **Elemacy Loop Carousel** presents your loop design as a swipeable slider. Set slides per view, slides to scroll, equal height, autoplay, pause on hover, infinite looping, transition speed, arrows and pagination dots.
 
 Don't need a custom design? **Post Grid** and **Post Carousel** list posts of any public type, including custom post types, with no template to build. Arrange a card from parts (image, title, excerpt, meta, terms, author, button and custom fields), place each one on the image, in the body or in the footer, and choose where the image sits on each device. Post Grid also offers list and masonry layouts and every pagination type.
 
@@ -126,11 +126,11 @@ The widgets are included in Elemacy Free. Repeater and gallery fields are separa
 
 Use the **Elemacy Nav Menu** widget for horizontal, vertical or dropdown navigation. Choose pointers and hover animations, style submenus, and set the breakpoint for a responsive hamburger menu. Full-width dropdowns, custom toggle icons, dividers and normal/hover/active styling help the menu fit your design. Submenus support mouse, touch and keyboard interaction.
 
-The **Search** widget offers Classic, Minimal and Full Screen layouts. Customize the placeholder, icon or button text and styling, and optionally limit searches to selected public post types.
+The **Elemacy Search** widget offers Classic, Minimal and Full Screen layouts. Customize the placeholder, icon or button text and styling, and optionally limit searches to selected public post types.
 
-The **Site Logo** widget uses your Customizer logo or a custom image, with homepage, image-file, custom-URL or no-link options.
+The **Elemacy Site Logo** widget uses your Customizer logo or a custom image, with homepage, image-file, custom-URL or no-link options.
 
-The **Post Comments** widget adds the viewed post's comments and comment form to a Single template. It uses your theme's comments template when it has one, and WordPress's comment list and form on block themes.
+The **Elemacy Post Comments** widget adds the viewed post's comments and comment form to a Single template. It uses your theme's comments template when it has one, and WordPress's comment list and form on block themes.
 
 For the last few details, add **Custom CSS** to supported Elementor widgets, containers, sections, columns or page settings. The `selector` keyword targets the current element. CSS knowledge is only needed when you choose to use this tool.
 
@@ -193,7 +193,7 @@ Free includes Theme Builder, the basic display conditions, Popup Builder with pa
 
 = Can I build a header and footer with free Elementor? =
 
-Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them in Elementor, set their display conditions and publish them. Add Site Logo and Elemacy Nav Menu widgets to complete your header, and the Post Comments widget to a Single template to keep comments on your posts.
+Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them in Elementor, set their display conditions and publish them. Add Elemacy Site Logo and Elemacy Nav Menu widgets to complete your header, and the Elemacy Post Comments widget to a Single template to keep comments on your posts.
 
 = How do I build a post grid or carousel? =
 

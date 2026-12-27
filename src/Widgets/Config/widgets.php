@@ -22,7 +22,7 @@ use Elemacy\Widgets\SiteLogo\SiteLogo;
 return [
     [
         'name'  => 'elemacy-site-logo',
-        'title' => __('Site Logo', 'elemacy'),
+        'title' => __('Elemacy Site Logo', 'elemacy'),
         'icon'  => 'image',
         'description' => __('Display your site logo anywhere on the page, linked to your homepage by default.', 'elemacy'),
         'class' => SiteLogo::class,
@@ -36,14 +36,14 @@ return [
     ],
     [
         'name'  => 'elemacy-search',
-        'title' => __('Search', 'elemacy'),
+        'title' => __('Elemacy Search', 'elemacy'),
         'icon'  => 'search',
         'description' => __('A search box or icon that opens a full-screen search overlay for your visitors.', 'elemacy'),
         'class' => Search::class,
     ],
     [
         'name'  => 'elemacy-post-comments',
-        'title' => __('Post Comments', 'elemacy'),
+        'title' => __('Elemacy Post Comments', 'elemacy'),
         'icon'  => 'message-square',
         'description' => __('Show the current post\'s comments and comment form in a Single template.', 'elemacy'),
         'class' => PostComments::class,

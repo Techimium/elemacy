@@ -40,7 +40,7 @@ class LoopGrid extends LoopWidget
      */
     public function get_title()
     {
-        return esc_html__('Loop Grid', 'elemacy');
+        return esc_html__('Elemacy Loop Grid', 'elemacy');
     }
 
     /**

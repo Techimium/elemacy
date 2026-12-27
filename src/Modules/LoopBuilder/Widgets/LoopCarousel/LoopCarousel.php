@@ -40,7 +40,7 @@ class LoopCarousel extends LoopWidget
      */
     public function get_title()
     {
-        return esc_html__('Loop Carousel', 'elemacy');
+        return esc_html__('Elemacy Loop Carousel', 'elemacy');
     }
 
     /**
