@@ -129,12 +129,15 @@
                     this.input.focus();
                 }
 
-                // Fallback for themes that delay visibility: retry on the next frame.
-                window.requestAnimationFrame(() => {
+                // Fallback for themes that delay visibility: retry on the next
+                // frame, and once the overlay has faded in.
+                const retry = () => {
                     if (this.input && this.isOpen() && document.activeElement !== this.input) {
                         this.input.focus();
                     }
-                });
+                };
+                window.requestAnimationFrame(retry);
+                window.setTimeout(retry, 350);
             },
 
             close(event) {

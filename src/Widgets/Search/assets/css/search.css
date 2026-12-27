@@ -216,6 +216,9 @@
 }
 
 .elemacy-search-form--skin-full_screen .elemacy-search-form__input {
+    /* Named properties only: a theme's "transition: all" would also delay the
+       visibility the field inherits, and a hidden field cannot take focus. */
+    transition: box-shadow 0.2s ease;
     flex: 0 1 800px;
     max-width: 800px;
     height: auto;

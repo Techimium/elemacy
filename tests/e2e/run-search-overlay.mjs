@@ -122,6 +122,40 @@ const scenarios = {
     await page.close();
   },
 
+  async 'Under a theme that transitions every input property, Enter and a click focus the field at once, and every way out returns focus'(context) {
+    const page = await open(context);
+    // Hello Elementor's reset gives inputs "transition: all .3s", which also
+    // delayed the visibility the field inherits.
+    await page.addStyleTag({ content: 'input[type=search], textarea, [type=button], button { transition: all .3s; }' });
+    const toggle = page.locator(`${WIDGET} .elemacy-search-form__toggle`);
+    const inputFocused = () => page.evaluate(widget => document.activeElement === document.querySelector(`${widget} .elemacy-search-form__input`), WIDGET);
+    const toggleFocused = () => page.evaluate(widget => document.activeElement === document.querySelector(`${widget} .elemacy-search-form__toggle`), WIDGET);
+    const ways = {
+      Escape: () => page.keyboard.press('Escape'),
+      'the close button': () => page.locator(`${WIDGET} .elemacy-search-form__close`).click(),
+      'a click outside': () => page.mouse.click(5, 5),
+    };
+
+    for (const [way, close] of Object.entries(ways)) {
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(60);
+      assert.equal(await inputFocused(), true, `Enter puts focus in the field before ${way} (no wait for a fade).`);
+      await page.keyboard.type('abc');
+      assert.equal(await page.locator(`${WIDGET} .elemacy-search-form__input`).inputValue(), 'abc', 'Typing goes into the field.');
+      await page.locator(`${WIDGET} .elemacy-search-form__input`).fill('');
+
+      await close();
+      await page.waitForSelector(`${WIDGET}:not(.is-open)`);
+      assert.equal(await toggleFocused(), true, `${way} returns focus to the toggle.`);
+    }
+
+    await toggle.click();
+    await page.waitForTimeout(60);
+    assert.equal(await inputFocused(), true, 'A click on the toggle puts focus in the field too.');
+    await page.close();
+  },
+
   async 'A widget re-rendered ten times leaves one Escape listener, not ten'(context) {
     const page = await open(context);
     await page.evaluate(widget => { window.__pristine = document.querySelector(widget).outerHTML; }, WIDGET);
