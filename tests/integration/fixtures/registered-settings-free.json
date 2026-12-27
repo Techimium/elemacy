@@ -127,7 +127,6 @@
         {"owner":"free","kind":"document","subject":"elemacy_popup:topbar","setting":"elemacy_close_size","default":{"size":36,"sizes":[],"unit":"px"},"responsive":true},
         {"owner":"free","kind":"document","subject":"elemacy_popup:topbar","setting":"elemacy_position","default":"top"},
         {"owner":"free","kind":"document","subject":"elemacy_popup:topbar","setting":"elemacy_sticky","default":""},
-        {"owner":"free","kind":"document","subject":"elemacy_popup:topbar","setting":"elemacy_width","default":{"size":100,"sizes":[],"unit":"%"},"responsive":true},
         {"owner":"free","kind":"document","subject":"elemacy_popup:topbar","setting":"elemacy_z_index","default":9990},
         {"owner":"free","kind":"document","subject":"elemacy_search","setting":"elemacy_preview_search_term","default":"a"},
         {"owner":"free","kind":"document","subject":"elemacy_single","setting":"elemacy_preview_post","default":""},

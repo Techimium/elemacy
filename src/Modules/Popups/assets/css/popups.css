@@ -79,6 +79,14 @@
 	flex-direction: column;
 }
 
+/* A new popup is readable before it is styled: a white box with dark text,
+   not content floating on the overlay. :where() keeps this below the
+   document's own Background and text controls. */
+:where(.elemacy-popup__box) {
+	background-color: #ffffff;
+	color: #333333;
+}
+
 .elemacy-popup__scroll {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -272,6 +280,8 @@
 
 .elemacy-popup--topbar .elemacy-popup__box {
 	max-width: 100%;
+	/* A bar spans the screen even if a width was set while it was a popup. */
+	width: 100%;
 }
 
 /* ------------------------------------------------------------------ */

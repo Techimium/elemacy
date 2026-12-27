@@ -127,6 +127,27 @@ await check('103 topbar opens too, non-modal (no overlay)', async () => {
   const s = await state(103);
   return s.open && !s.hasOverlay;
 });
+await check('a popup box with no styling is white with dark text, not content on the overlay', () =>
+  page.evaluate(() => {
+    const style = getComputedStyle(document.querySelector('.elemacy-popup-101 .elemacy-popup__box'));
+    return style.backgroundColor === 'rgb(255, 255, 255)' && style.color === 'rgb(51, 51, 51)';
+  }));
+await check('a document Background control still wins over the white default', async () => {
+  const tag = await page.addStyleTag({ content: '.elementor-101 { background-color: rgb(1, 2, 3); }' });
+  const won = await page.evaluate(() => getComputedStyle(document.querySelector('.elemacy-popup-101 .elementor-101')).backgroundColor === 'rgb(1, 2, 3)');
+  await tag.evaluate((node) => node.remove());
+  return won;
+});
+await check('a top bar spans the screen even with a width saved while it was a popup', async () => {
+  // What Elementor prints for a Width of 600px on the document.
+  await page.addStyleTag({ content: '.elementor-103 { width: 600px; }' });
+  return page.evaluate(() => {
+    // The bar itself spans the page (this harness keeps the body's 8px margin).
+    const bar = document.querySelector('.elemacy-popup-103').getBoundingClientRect();
+    const box = document.querySelector('.elemacy-popup-103 .elemacy-popup__box').getBoundingClientRect();
+    return bar.width > document.documentElement.clientWidth - 20 && Math.abs(box.width - bar.width) < 1;
+  });
+});
 await check('widgets initialize after their popup is visible (non-zero size at init)', () =>
   page.evaluate(() => window.__hydrated.length >= 2 && window.__hydrated.every((h) => h.width > 0)));
 await check('shown events fired for 101 and 103 only', () =>

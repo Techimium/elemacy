@@ -372,14 +372,6 @@
             "type": "switcher",
             "default": ""
         },
-        "elemacy_width": {
-            "type": "slider",
-            "default": {
-                "unit": "%",
-                "size": 100,
-                "sizes": []
-            }
-        },
         "elemacy_z_index": {
             "type": "number",
             "default": 9990

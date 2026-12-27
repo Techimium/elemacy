@@ -302,35 +302,38 @@ class PopupDocument extends PageBase
             );
         }
 
-        $this->add_responsive_control(
-            DisplayKeys::WIDTH,
-            [
-                'label'      => esc_html__('Width', 'elemacy'),
-                'type'       => Controls_Manager::SLIDER,
-                'size_units' => ['px', '%', 'vw'],
-                'range'      => [
-                    'px' => [
-                        'min' => 0,
-                        'max' => 1200,
+        // A bar always spans the screen, so it has no width to set.
+        if (PopupTypes::TOPBAR !== $type) {
+            $this->add_responsive_control(
+                DisplayKeys::WIDTH,
+                [
+                    'label'      => esc_html__('Width', 'elemacy'),
+                    'type'       => Controls_Manager::SLIDER,
+                    'size_units' => ['px', '%', 'vw'],
+                    'range'      => [
+                        'px' => [
+                            'min' => 0,
+                            'max' => 1200,
+                        ],
+                        '%'  => [
+                            'min' => 0,
+                            'max' => 100,
+                        ],
+                        'vw' => [
+                            'min' => 0,
+                            'max' => 100,
+                        ],
                     ],
-                    '%'  => [
-                        'min' => 0,
-                        'max' => 100,
+                    'default'    => [
+                        'size' => $defaults['width']['value'],
+                        'unit' => 'auto' === $defaults['width']['unit'] ? 'px' : $defaults['width']['unit'],
                     ],
-                    'vw' => [
-                        'min' => 0,
-                        'max' => 100,
+                    'selectors'  => [
+                        '{{WRAPPER}}' => 'width: {{SIZE}}{{UNIT}};',
                     ],
-                ],
-                'default'    => [
-                    'size' => $defaults['width']['value'],
-                    'unit' => 'auto' === $defaults['width']['unit'] ? 'px' : $defaults['width']['unit'],
-                ],
-                'selectors'  => [
-                    '{{WRAPPER}}' => 'width: {{SIZE}}{{UNIT}};',
-                ],
-            ]
-        );
+                ]
+            );
+        }
 
         // A top bar is attached to the screen edge by design, so it has no gap.
         // The gap lives on the popup's root, which document CSS can only reach
