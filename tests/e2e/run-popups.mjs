@@ -57,6 +57,8 @@ const launchOptions = process.env.ELEMACY_CHROMIUM ? { executablePath: process.e
 const browser = await chromium.launch(launchOptions);
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
+const earlyWarnings = [];
+page.on('console', (m) => { if (m.type() === 'warning') earlyWarnings.push(m.text()); });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -158,6 +160,8 @@ await check('topbar 103 (on_esc=false, non-modal) stays open after ESC', async (
 await page.click('.open-b');
 await page.waitForTimeout(100);
 await check('102 opens via click-trigger selector', async () => (await state(102)).open);
+await check('102 invalid saved selector is skipped with a warning naming it', async () =>
+  earlyWarnings.some((t) => t.includes('popup 102') && t.includes('"."')));
 await check('102 zero blur leaves its overlay unfiltered', async () =>
   (await state(102)).overlayBlur === 'blur(0px)');
 await check('102 click-trigger open recorded in storage', async () =>

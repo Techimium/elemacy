@@ -937,9 +937,20 @@
 
 	function setupClickTrigger(state, params) {
 		var selector = params && params.selector ? String(params.selector) : '';
-		if (selector) {
-			state.clickSelectors.push(selector);
+		if (!selector) {
+			return;
 		}
+		try {
+			document.createDocumentFragment().querySelector(selector);
+		} catch (error) {
+			// A selector saved before the editor validated them: skip it, say
+			// which, and leave the popup's other triggers working.
+			if (window.console && window.console.warn) {
+				window.console.warn('Elemacy popup ' + state.config.id + ': the click trigger selector "' + selector + '" is not a valid CSS selector and was skipped.');
+			}
+			return;
+		}
+		state.clickSelectors.push(selector);
 	}
 
 	function addCleanup(state, fn) {

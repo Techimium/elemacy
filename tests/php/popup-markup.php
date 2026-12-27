@@ -46,3 +46,22 @@ check('box_markup() declines a fragment with no Elementor root or an unbalanced 
         && null === $popup_box('')
         && null === $popup_box('<div class="elementor"><div></div>');
 });
+
+check('CssSelector accepts real selectors and rejects certainly invalid ones', static function () {
+    $valid = ['h2', '.elementor-heading-title', '#signup', 'a[href^="#popup"]', '.menu > li:nth-child(2) a', '.a, .b', '[data-x="a]b"]', 'button.cta:not(.off)'];
+    $invalid = ['', '   ', '.', '#', '.a.', 'a >', '> a', '.a,', ',.a', '.a..b', '[data-x', 'a:not(.b', '"', 'div:'];
+
+    foreach ($valid as $selector) {
+        if (!\Elemacy\Modules\Popups\Support\CssSelector::is_plausible($selector)) {
+            return 'rejected ' . $selector;
+        }
+    }
+
+    foreach ($invalid as $selector) {
+        if (\Elemacy\Modules\Popups\Support\CssSelector::is_plausible($selector)) {
+            return 'accepted ' . $selector;
+        }
+    }
+
+    return true;
+});

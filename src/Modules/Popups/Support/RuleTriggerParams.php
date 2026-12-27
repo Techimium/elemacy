@@ -65,6 +65,7 @@ final class RuleTriggerParams
                 $params = is_array($item['params'] ?? null) ? $item['params'] : [];
                 self::assert_valid($field, $params);
                 $data[$field][$index]['params'] = self::sanitize($params);
+                self::assert_valid_selectors($field, $data[$field][$index]['params']);
             }
         }
 
@@ -132,6 +133,33 @@ final class RuleTriggerParams
                 throw ValidationException::with_errors([
                     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, never rendered as HTML output.
                     $field => [esc_html__('One or more parameters has an unsupported shape.', 'elemacy')],
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Rejects an empty or certainly invalid CSS selector in a trigger, which
+     * would otherwise be saved and leave the popup unable to open.
+     *
+     * @since 1.0.0
+     *
+     * @param string               $field  "triggers" or "rules".
+     * @param array<string, mixed> $params Sanitized params.
+     *
+     * @throws ValidationException When a selector param is unusable.
+     */
+    private static function assert_valid_selectors(string $field, array $params): void
+    {
+        if ('triggers' !== $field) {
+            return;
+        }
+
+        foreach (CssSelector::PARAM_KEYS as $key) {
+            if (array_key_exists($key, $params) && !CssSelector::is_plausible(is_string($params[$key]) ? $params[$key] : '')) {
+                throw ValidationException::with_errors([
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, never rendered as HTML output.
+                    $field => [esc_html__('Enter a valid CSS selector, such as .my-button or #signup.', 'elemacy')],
                 ]);
             }
         }

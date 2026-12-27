@@ -24,6 +24,8 @@ interface ParamFieldsProps {
     schema: ParamDescriptor[];
     params: Params;
     onChange: (params: Params) => void;
+    /** Validation messages by param key. */
+    errors?: Record<string, string>;
 }
 
 /**
@@ -31,7 +33,7 @@ interface ParamFieldsProps {
  * `params[key]`. Shared by trigger-row and rule-row so the two stay identical.
  * Fields stack full-width to match the rest of the popup form.
  */
-export function ParamFields({ schema, params, onChange }: ParamFieldsProps) {
+export function ParamFields({ schema, params, onChange, errors = {} }: ParamFieldsProps) {
     if (schema.length === 0) return null;
 
     const setParam = (key: string, value: unknown) => onChange({ ...params, [key]: value });
@@ -39,12 +41,19 @@ export function ParamFields({ schema, params, onChange }: ParamFieldsProps) {
     return (
         <div className="space-y-4">
             {schema.map((descriptor) => (
-                <ParamField
-                    key={descriptor.key}
-                    descriptor={descriptor}
-                    value={params[descriptor.key]}
-                    onChange={(value) => setParam(descriptor.key, value)}
-                />
+                <div key={descriptor.key} className="space-y-1">
+                    <ParamField
+                        descriptor={descriptor}
+                        value={params[descriptor.key]}
+                        invalid={Boolean(errors[descriptor.key])}
+                        onChange={(value) => setParam(descriptor.key, value)}
+                    />
+                    {errors[descriptor.key] && (
+                        <p className="text-sm text-destructive" role="alert" data-testid={`popup-param-error-${descriptor.key}`}>
+                            {errors[descriptor.key]}
+                        </p>
+                    )}
+                </div>
             ))}
         </div>
     );
@@ -53,10 +62,12 @@ export function ParamFields({ schema, params, onChange }: ParamFieldsProps) {
 function ParamField({
     descriptor,
     value,
+    invalid,
     onChange,
 }: {
     descriptor: ParamDescriptor;
     value: unknown;
+    invalid: boolean;
     onChange: (value: unknown) => void;
 }) {
     const label = descriptor.label ?? descriptor.key;
@@ -94,6 +105,7 @@ function ParamField({
                     <Label>{label}</Label>
                     <Input
                         value={typeof value === 'string' ? value : ''}
+                        aria-invalid={invalid || undefined}
                         onChange={(event) => onChange(event.target.value)}
                     />
                 </div>

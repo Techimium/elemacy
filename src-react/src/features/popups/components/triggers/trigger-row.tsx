@@ -19,9 +19,11 @@ interface TriggerRowProps {
     types: TriggerType[];
     onChange: (entry: TriggerRule) => void;
     onRemove: () => void;
+    /** Validation messages by param key. */
+    errors?: Record<string, string>;
 }
 
-export function TriggerRow({ entry, types, onChange, onRemove }: TriggerRowProps) {
+export function TriggerRow({ entry, types, onChange, onRemove, errors }: TriggerRowProps) {
     const selected = types.find((t) => t.value === entry.type);
 
     const handleTypeChange = (value: string) => {
@@ -78,6 +80,7 @@ export function TriggerRow({ entry, types, onChange, onRemove }: TriggerRowProps
                 <ParamFields
                     schema={selected.params_schema}
                     params={entry.params}
+                    errors={errors}
                     onChange={(params) => onChange({ ...entry, params })}
                 />
             )}

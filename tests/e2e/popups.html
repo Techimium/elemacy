@@ -184,7 +184,9 @@
         },
         {
           id: 102, type: 'popup', modal: true,
-          triggers: [{ type: 'click', selector: '.open-b' }],
+          // The lone '.' is a selector saved before the editor validated
+          // them: it must be skipped with a warning, not break the next one.
+          triggers: [{ type: 'click', selector: '.' }, { type: 'click', selector: '.open-b' }],
           rules: [],
           display: {
             position: 'center', sticky: false,
