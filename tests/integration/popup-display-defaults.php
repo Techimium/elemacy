@@ -161,6 +161,13 @@ final class PopupDisplayDefaultsTest extends IntegrationTestCase
         self::assertArrayHasKey('post_title', $controls);
         self::assertSame('Spring Sale', $controls['post_title']['default']);
         self::assertSame('Spring Sale', $document->get_settings('post_title'));
+
+        // The panel opens its first section: that stays the popup's layout, not Title and Status.
+        $sections = array_values(array_filter(
+            $controls,
+            static fn (array $control): bool => \Elementor\Controls_Manager::SECTION === $control['type']
+        ));
+        self::assertSame('elemacy_popup_section', $sections[0]['name']);
     }
 
     private function registered_controls(string $type): array
