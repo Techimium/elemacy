@@ -117,4 +117,48 @@ final class ArchiveConditionsTest extends IntegrationTestCase
         self::assertTrue($this->archive_matches('post'));
         self::assertFalse($this->archive_matches(self::BOOK));
     }
+
+    public function testAllArchivesLeavesWooCommerceProductArchivesAlone(): void
+    {
+        // Registered like WooCommerce does, so the rule holds whether or not
+        // WooCommerce itself is installed on the test site.
+        $registered = !post_type_exists('product');
+        if ($registered) {
+            register_post_type('product', ['public' => true, 'has_archive' => 'elemacy-test-shop', 'label' => 'Products']);
+            register_taxonomy('product_cat', ['product'], ['public' => true, 'query_var' => true, 'rewrite' => ['slug' => 'elemacy-test-product-category']]);
+        }
+
+        try {
+            $category = $this->term('product_cat', 'Shirts');
+            $this->post('product', $category, 'product_cat');
+
+            $this->request->visit((string) get_post_type_archive_link('product'));
+            self::assertTrue(is_post_type_archive('product'), 'Sanity: the shop.');
+            self::assertFalse($this->archive_matches(''), '"All archives" does not take over the shop.');
+            self::assertTrue($this->archive_matches('product'), 'A template that targets Products still matches it.');
+
+            $this->request->visit((string) get_term_link($category, 'product_cat'));
+            self::assertTrue(is_tax('product_cat'), 'Sanity: a product category.');
+            self::assertFalse($this->archive_matches(''), '"All archives" does not take over a product category.');
+            self::assertTrue($this->archive_matches('product'));
+
+            $news = wp_insert_term('Blog news ' . wp_generate_password(6, false), 'category');
+            self::assertIsArray($news);
+            $this->terms[(int) $news['term_id']] = 'category';
+            $this->post('post', (int) $news['term_id'], 'category');
+            $this->request->visit((string) get_term_link((int) $news['term_id'], 'category'));
+            self::assertTrue(is_category(), 'Sanity: a blog category.');
+            self::assertTrue($this->archive_matches(''), '"All archives" still covers blog categories.');
+        } finally {
+            if ($registered) {
+                $this->request->restore();
+                foreach (array_keys($this->terms, 'product_cat', true) as $id) {
+                    wp_delete_term($id, 'product_cat');
+                    unset($this->terms[$id]);
+                }
+                unregister_taxonomy('product_cat');
+                unregister_post_type('product');
+            }
+        }
+    }
 }

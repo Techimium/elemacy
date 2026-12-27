@@ -69,7 +69,7 @@ class PostType extends BaseCondition
         $value = $rule->value;
 
         if ($value === '') {
-            return is_archive() || is_home();
+            return (is_archive() || is_home()) && !$this->is_product_archive();
         }
 
         if ($value === 'post' && (is_home() || is_date() || is_author())) {
@@ -77,6 +77,42 @@ class PostType extends BaseCondition
         }
 
         return is_post_type_archive($value) || $this->is_taxonomy_archive_of($value);
+    }
+
+    /**
+     * Post type whose archives "All archives" leaves alone: WooCommerce's
+     * products, which keep WooCommerce's own templates (prices, Add to cart)
+     * unless a template targets Products.
+     *
+     * @since 1.0.0
+     */
+    private const OWN_TEMPLATE_POST_TYPE = 'product';
+
+    /**
+     * Whether this is the products archive (the shop) or the archive of a
+     * taxonomy registered only for products (product categories, tags and
+     * attributes).
+     *
+     * @since 1.0.0
+     */
+    private function is_product_archive(): bool
+    {
+        if (!post_type_exists(self::OWN_TEMPLATE_POST_TYPE)) {
+            return false;
+        }
+
+        if (is_post_type_archive(self::OWN_TEMPLATE_POST_TYPE)) {
+            return true;
+        }
+
+        if (!is_tax()) {
+            return false;
+        }
+
+        $term = get_queried_object();
+        $taxonomy = $term instanceof \WP_Term ? get_taxonomy($term->taxonomy) : false;
+
+        return $taxonomy && [self::OWN_TEMPLATE_POST_TYPE] === array_values((array) $taxonomy->object_type);
     }
 
     /**
