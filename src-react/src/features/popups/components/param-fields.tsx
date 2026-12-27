@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -71,6 +72,8 @@ function ParamField({
     onChange: (value: unknown) => void;
 }) {
     const label = descriptor.label ?? descriptor.key;
+    // Ties each label to its control, so it names the field for assistive technology.
+    const id = useId();
 
     // Inputs deliberately carry no `type` attribute: WordPress admin's forms.css
     // styles input[type=text|number|…] (unlayered, so it outranks our utility
@@ -80,11 +83,12 @@ function ParamField({
         case 'number':
             return (
                 <div className="space-y-2">
-                    <Label>
+                    <Label htmlFor={id}>
                         {label}
                         {descriptor.unit ? ` (${descriptor.unit})` : ''}
                     </Label>
                     <Input
+                        id={id}
                         inputMode="numeric"
                         value={typeof value === 'number' ? value : ''}
                         onChange={(event) => {
@@ -102,8 +106,9 @@ function ParamField({
         case 'text':
             return (
                 <div className="space-y-2">
-                    <Label>{label}</Label>
+                    <Label htmlFor={id}>{label}</Label>
                     <Input
+                        id={id}
                         value={typeof value === 'string' ? value : ''}
                         aria-invalid={invalid || undefined}
                         onChange={(event) => onChange(event.target.value)}
@@ -125,12 +130,12 @@ function ParamField({
         case 'select':
             return (
                 <div className="space-y-2">
-                    <Label>{label}</Label>
+                    <Label htmlFor={id}>{label}</Label>
                     <Select
                         value={typeof value === 'string' && value !== '' ? value : undefined}
                         onValueChange={onChange}
                     >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger id={id} className="w-full">
                             <SelectValue placeholder={__('Select…', 'elemacy')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -147,8 +152,8 @@ function ParamField({
         case 'boolean':
             return (
                 <div className="flex items-center justify-between">
-                    <Label>{label}</Label>
-                    <Switch checked={value === true} onCheckedChange={onChange} />
+                    <Label htmlFor={id}>{label}</Label>
+                    <Switch id={id} checked={value === true} onCheckedChange={onChange} />
                 </div>
             );
 
