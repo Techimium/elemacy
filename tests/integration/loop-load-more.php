@@ -300,6 +300,33 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         return [['posts'], ['terms'], ['users']];
     }
 
+    public function testADraftPreviewLoadsInPlaceForAUserWhoMayReadIt(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('load_more'));
+        wp_update_post(['ID' => $owner, 'post_status' => 'draft']);
+        $this->request->visit(get_permalink($owner));
+
+        self::assertStringContainsString('data-elemacy-loop-request="', $this->renderWidget($owner), 'The preview carries a signed request, not just links.');
+        self::assertSame($owner, (new PublishedLoopDefinitionResolver($this->policy()))->find($owner, self::WIDGET_ID)->owner_id());
+    }
+
+    public function testADraftIsStillRefusedToAVisitor(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('load_more'));
+        wp_update_post(['ID' => $owner, 'post_status' => 'draft']);
+        $administrator = get_current_user_id();
+        wp_set_current_user(0);
+
+        try {
+            (new PublishedLoopDefinitionResolver($this->policy()))->find($owner, self::WIDGET_ID);
+            self::fail('A visitor must not load a draft list.');
+        } catch (\Elemacy\Http\Exceptions\ValidationException $error) {
+            self::assertSame(PublishedLoopDefinitionResolver::UNAVAILABLE, $error->get_errors()['code']);
+        } finally {
+            wp_set_current_user($administrator);
+        }
+    }
+
     public function testTamperingWithALoadRequestIsRefusedLikeAnyOther(): void
     {
         $owner = $this->hostPage($this->postsGrid('load_more'));

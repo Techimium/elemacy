@@ -279,10 +279,12 @@ final class CurrentQueryArchivesTest extends IntegrationTestCase
         self::assertContains('posts', $page_size['condition']['data_source']);
     }
 
-    public function testLoopItemPreviewUsesTheMostRecentPublicPost(): void
+    public function testLoopItemPreviewUsesTheMostRecentPublishedPost(): void
     {
+        // A Loop Item previews the newest Post, not a newer page or product
+        // (editor-preview spec); any public type only when there is no Post.
         $recent = get_posts([
-            'post_type' => \Elemacy\Support\PostTypes::public_names(), 'post_status' => 'publish',
+            'post_type' => 'post', 'post_status' => 'publish',
             'posts_per_page' => 1, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids',
         ]);
         $item = (new CurrentQueryDataSource())->resolve_preview_item([]);

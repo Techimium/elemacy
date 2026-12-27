@@ -102,7 +102,7 @@ final class HostFacts
         $facts = [];
 
         $post = self::current_post();
-        if ($post && self::is_public_post($post)) {
+        if ($post && self::is_visible_post($post)) {
             $facts[self::POST_ID] = (int) $post->ID;
         }
 
@@ -157,6 +157,25 @@ final class HostFacts
     public static function is_public_post($post): bool
     {
         return $post instanceof WP_Post && 'publish' === $post->post_status && !post_password_required($post);
+    }
+
+    /**
+     * Checks that a post is public, or, as in a preview, unpublished (draft,
+     * pending, future or private) and readable by the signed-in user. A
+     * visitor who is not signed in sees public posts only.
+     *
+     * @since 1.0.0
+     *
+     * @param WP_Post|null $post
+     */
+    public static function is_visible_post($post): bool
+    {
+        if (self::is_public_post($post)) {
+            return true;
+        }
+
+        return $post instanceof WP_Post && 'trash' !== $post->post_status && 'auto-draft' !== $post->post_status
+            && is_user_logged_in() && current_user_can('read_post', $post->ID) && !post_password_required($post);
     }
 
     /**

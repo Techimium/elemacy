@@ -4,6 +4,7 @@ namespace Elemacy\Loop\Access;
 
 defined('ABSPATH') || exit;
 
+use Elemacy\Loop\Placement\HostFacts;
 use Elemacy\Http\Exceptions\ValidationException;
 use Elemacy\Loop\Contracts\ItemPresenterInterface;
 use Elemacy\Loop\Contracts\PageUrlPaginatedSourceInterface;
@@ -87,7 +88,8 @@ final class PublicRenderPolicy
      */
     public function assert_owner(int $id): WP_Post
     {
-        $owner = $this->public_post($id);
+        $previewed = $this->previewed_post($id);
+        $owner = $previewed ?? $this->public_post($id);
         if ('builder' !== get_post_meta($id, '_elementor_edit_mode', true)) {
             throw self::unavailable();
         }
@@ -95,10 +97,24 @@ final class PublicRenderPolicy
             if (!$this->types->get((string) get_post_meta($id, MetaKeys::TEMPLATE_TYPE, true))) {
                 throw self::unavailable();
             }
-        } elseif (!is_post_publicly_viewable($owner)) {
+        } elseif (null === $previewed && !is_post_publicly_viewable($owner)) {
             throw self::unavailable();
         }
         return $owner;
+    }
+
+    /**
+     * Returns an unpublished document (a draft, pending or private post)
+     * that the signed-in user may read, as in a preview, or null. A visitor
+     * who is not signed in never gets one.
+     *
+     * @since 1.0.0
+     */
+    private function previewed_post(int $id): ?WP_Post
+    {
+        $post = $id > 0 ? get_post($id) : null;
+
+        return $post instanceof WP_Post && 'publish' !== $post->post_status && HostFacts::is_visible_post($post) ? $post : null;
     }
 
     /**

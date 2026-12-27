@@ -57,8 +57,20 @@ final class PaginationContextSignerTest extends IntegrationTestCase
         self::assertSame($post, $this->signer->verify($token, 101, 'w1', str_repeat('a', 64))['facts']['post_id'], 'Valid while public.');
         $change($post);
 
+        // As the visitor a public request comes from; a signed-in reader of
+        // a draft or private post keeps it (a preview).
+        wp_set_current_user(0);
         $this->expectException(ValidationException::class);
         $this->signer->verify($token, 101, 'w1', str_repeat('a', 64));
+    }
+
+    public function testAPrivatePostStaysValidForASignedInUserWhoMayReadIt(): void
+    {
+        $post = $this->post();
+        $token = $this->signer->sign(101, 'w1', str_repeat('a', 64), 'theme_builder', ['location' => 'single', 'post_id' => $post]);
+        wp_update_post(['ID' => $post, 'post_status' => 'private']);
+
+        self::assertSame($post, $this->signer->verify($token, 101, 'w1', str_repeat('a', 64))['facts']['post_id'], 'The administrator may read it.');
     }
 
     public static function postsThatStopBeingPublic(): array

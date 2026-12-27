@@ -109,11 +109,12 @@ final class PaginationContextSigner
                 throw self::unavailable();
             }
         }
-        // The host facts were public when signed; anything that stopped being
-        // public since then must not be served from a still-valid token.
+        // The host facts were visible when signed; anything this requester
+        // can no longer see must not be served from a still-valid token. A
+        // draft host stays visible only to a signed-in user who may read it.
         $post_fact = array_key_exists(HostFacts::POST_ID, $claims['facts']) ? [$claims['facts'][HostFacts::POST_ID]] : [];
         foreach (array_unique(array_merge($host ? [$host] : [], $lineage, $post_fact)) as $id) {
-            if (!is_int($id) || !HostFacts::is_public_post(get_post($id))) {
+            if (!is_int($id) || !HostFacts::is_visible_post(get_post($id))) {
                 throw self::unavailable();
             }
         }
