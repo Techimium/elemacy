@@ -426,6 +426,17 @@ class Search extends BaseWidget
             ],
         ]);
 
+        $this->add_control('button_icon_color', [
+            'label'       => esc_html__('Icon Color', 'elemacy'),
+            'type'        => Controls_Manager::COLOR,
+            'description' => esc_html__('Defaults to the text color, or white.', 'elemacy'),
+            'selectors'   => [
+                '{{WRAPPER}} .elemacy-search-form__submit .elemacy-search-form__icon'     => 'color: {{VALUE}};',
+                '{{WRAPPER}} .elemacy-search-form__submit .elemacy-search-form__icon svg' => 'fill: {{VALUE}};',
+            ],
+            'condition'   => ['button_type' => 'icon'],
+        ]);
+
         $this->add_control('button_background_color', [
             'label'     => esc_html__('Background Color', 'elemacy'),
             'type'      => Controls_Manager::COLOR,

@@ -279,6 +279,51 @@ body.elemacy-search-form-is-open {
     overflow: hidden;
 }
 
+/* ── Theme and kit button styles ───────────────────────────────────────────
+   Themes (Hello Elementor) and Elementor's Theme Style > Buttons colour
+   every plain button, with selectors such as `button:hover` and
+   `.elementor-kit-4 button`. `html button.<class>` outranks those and still
+   yields to every widget control (`{{WRAPPER}} .<class>`). */
+
+html button.elemacy-search-form__toggle,
+html button.elemacy-search-form__close,
+html button.elemacy-search-form__toggle:hover,
+html button.elemacy-search-form__toggle:focus,
+html button.elemacy-search-form__close:hover,
+html button.elemacy-search-form__close:focus {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+html button.elemacy-search-form__toggle,
+html button.elemacy-search-form__toggle:hover,
+html button.elemacy-search-form__toggle:focus {
+    color: inherit;
+}
+
+html button.elemacy-search-form__close,
+html button.elemacy-search-form__close:hover,
+html button.elemacy-search-form__close:focus {
+    color: #ffffff;
+}
+
+/* The icon follows this colour unless Icon Color is set. */
+html button.elemacy-search-form__submit {
+    color: #ffffff;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+html button.elemacy-search-form__submit:hover,
+html button.elemacy-search-form__submit:focus {
+    color: #ffffff;
+    background-color: #6a7378;
+}
+
 /* ── Accessibility: respect reduced motion ───────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {

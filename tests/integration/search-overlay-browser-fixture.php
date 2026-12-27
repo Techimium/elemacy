@@ -27,6 +27,8 @@ try {
             'id' => 'soc0001', 'elType' => 'container', 'settings' => [], 'elements' => [
                 $html('soh0001', '<a href="#before" id="so-before-link">Before link</a> <button type="button" id="so-before-button">Before button</button>'),
                 ['id' => 'sow0001', 'elType' => 'widget', 'widgetType' => 'elemacy-search', 'settings' => ['skin' => 'full_screen'], 'elements' => []],
+                // A classic search with default settings, for theme button styles.
+                ['id' => 'sow0002', 'elType' => 'widget', 'widgetType' => 'elemacy-search', 'settings' => ['skin' => 'classic'], 'elements' => []],
                 $html('soh0002', '<a href="#after" id="so-after-link">After link</a> <input type="text" id="so-after-input" aria-label="After field">'),
             ],
         ]];

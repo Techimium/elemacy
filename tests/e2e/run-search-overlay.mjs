@@ -156,6 +156,48 @@ const scenarios = {
     await page.close();
   },
 
+  async 'Theme and kit button styles do not reach the toggle, close and submit buttons'(context) {
+    const page = await open(context);
+    // What Hello Elementor and Elementor's Theme Style > Buttons print.
+    await page.addStyleTag({ content: `
+      button { border: 1px solid #c36; color: #c36; background-color: transparent; text-transform: uppercase; }
+      button:focus, button:hover { background-color: #c36; color: #fff; }
+      body button { background-color: #eeeeee; color: #222222; box-shadow: 0 0 0 3px #222; }` });
+    const look = selector => page.locator(selector).evaluate(element => {
+      const style = getComputedStyle(element);
+      const svg = element.querySelector('svg');
+      return { background: style.backgroundColor, border: style.borderTopColor, shadow: style.boxShadow, transform: style.textTransform, icon: svg ? getComputedStyle(svg).fill : null };
+    });
+    const toggle = `${WIDGET} .elemacy-search-form__toggle`;
+    const submit = '.elementor-element-sow0002 .elemacy-search-form__submit';
+    const plain = state => {
+      assert.equal(state.background, 'rgba(0, 0, 0, 0)', 'No theme background.');
+      assert.equal(state.shadow, 'none');
+      assert.equal(state.transform, 'none');
+    };
+
+    plain(await look(toggle));
+    await page.hover(toggle);
+    plain(await look(toggle));
+    await page.focus(toggle);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400);
+    plain(await look(toggle));
+
+    await page.click(toggle);
+    await page.waitForSelector(`${WIDGET}.is-open`);
+    await page.hover(`${WIDGET} .elemacy-search-form__close`);
+    await page.waitForTimeout(400);
+    plain(await look(`${WIDGET} .elemacy-search-form__close`));
+    await page.keyboard.press('Escape');
+
+    const classic = await look(submit);
+    assert.equal(classic.icon, 'rgb(255, 255, 255)', 'The classic icon stays white on its button.');
+    assert.notEqual(classic.background, 'rgb(238, 238, 238)', 'The submit keeps its own background.');
+    assert.equal(classic.shadow, 'none');
+    await page.close();
+  },
+
   async 'A widget re-rendered ten times leaves one Escape listener, not ten'(context) {
     const page = await open(context);
     await page.evaluate(widget => { window.__pristine = document.querySelector(widget).outerHTML; }, WIDGET);

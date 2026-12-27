@@ -1148,6 +1148,7 @@
         {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_box_shadow_box_shadow","default":{"blur":10,"color":"rgba(0,0,0,0.5)","horizontal":0,"spread":0,"vertical":0}},
         {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_box_shadow_box_shadow_position","default":" "},
         {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_box_shadow_box_shadow_type","default":""},
+        {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_icon_color","default":""},
         {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_icon_size","default":{"size":"","sizes":[],"unit":"px"},"responsive":true},
         {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_padding","default":{"bottom":"","isLinked":true,"left":"","right":"","top":"","unit":"px"},"responsive":true},
         {"owner":"free","kind":"widget","subject":"elemacy-search","setting":"button_text","default":"Search"},
