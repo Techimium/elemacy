@@ -416,6 +416,23 @@ final class LoopControlDefaultsTest extends IntegrationTestCase
     }
 
     /** @return array<string, array<string, array<string, array{type: string, default: mixed}>>> owner => stack => name => control */
+    public function testPostCardTextStartsFromTheSiteGlobalStyles(): void
+    {
+        $stacks = $this->rebuild_stacks();
+
+        foreach (['elemacy-post-grid', 'elemacy-post-carousel'] as $widget) {
+            $controls = $stacks[$widget];
+            $global = static fn (string $name): ?string => $controls[$name]['global']['default'] ?? null;
+
+            self::assertSame(\Elementor\Core\Kits\Documents\Tabs\Global_Colors::COLOR_PRIMARY, $global('card_title_color'), "$widget title colour");
+            self::assertSame(\Elementor\Core\Kits\Documents\Tabs\Global_Typography::TYPOGRAPHY_PRIMARY, $global('card_title_typography_typography'), "$widget title typography");
+            foreach (['meta', 'excerpt'] as $part) {
+                self::assertSame(\Elementor\Core\Kits\Documents\Tabs\Global_Colors::COLOR_TEXT, $global("card_{$part}_color"), "$widget $part colour");
+                self::assertSame(\Elementor\Core\Kits\Documents\Tabs\Global_Typography::TYPOGRAPHY_TEXT, $global("card_{$part}_typography_typography"), "$widget $part typography");
+            }
+        }
+    }
+
     private function current_controls(): array
     {
         $pro_sources = $this->addon_source_keys();

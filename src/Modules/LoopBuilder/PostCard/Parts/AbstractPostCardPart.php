@@ -8,6 +8,8 @@ use Elemacy\Modules\LoopBuilder\Contracts\PostCardPartInterface;
 use Elemacy\Widgets\BaseWidget;
 use Elementor\Controls_Manager;
 use Elementor\Group_Control_Typography;
+use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
+use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 /**
  * What most parts share: a plain text style section and no row grouping.
@@ -83,6 +85,7 @@ abstract class AbstractPostCardPart implements PostCardPartInterface
             [
                 'label' => esc_html__('Color', 'elemacy'),
                 'type' => Controls_Manager::COLOR,
+                'global' => ['default' => $this->global_color()],
                 'selectors' => [$target . ', ' . $target . ' a' => 'color: {{VALUE}};'],
             ]
         );
@@ -100,6 +103,7 @@ abstract class AbstractPostCardPart implements PostCardPartInterface
             Group_Control_Typography::get_type(),
             [
                 'name' => $prefix . 'typography',
+                'global' => ['default' => $this->global_typography()],
                 'selector' => $target . ', ' . $target . ' a',
             ]
         );
@@ -142,6 +146,26 @@ abstract class AbstractPostCardPart implements PostCardPartInterface
                 'selectors' => [$target => 'margin-bottom: {{SIZE}}{{UNIT}};'],
             ]
         );
+    }
+
+    /**
+     * The global colour this part's text starts with: the site's Text colour.
+     *
+     * @since 1.0.0
+     */
+    protected function global_color(): string
+    {
+        return Global_Colors::COLOR_TEXT;
+    }
+
+    /**
+     * The global typography this part's text starts with: the site's Text style.
+     *
+     * @since 1.0.0
+     */
+    protected function global_typography(): string
+    {
+        return Global_Typography::TYPOGRAPHY_TEXT;
     }
 
     /**

@@ -9,6 +9,8 @@ use Elemacy\Widgets\BaseWidget;
 use Elementor\Controls_Manager;
 use Elementor\Repeater;
 use WP_Post;
+use Elementor\Core\Kits\Documents\Tabs\Global_Colors;
+use Elementor\Core\Kits\Documents\Tabs\Global_Typography;
 
 /**
  * The post's title.
@@ -87,6 +89,26 @@ final class TitlePart extends AbstractPostCardPart
                 'condition' => $condition,
             ]
         );
+    }
+
+    /**
+     * Titles start with the site's Primary colour.
+     *
+     * @since 1.0.0
+     */
+    protected function global_color(): string
+    {
+        return Global_Colors::COLOR_PRIMARY;
+    }
+
+    /**
+     * Titles start with the site's Primary typography.
+     *
+     * @since 1.0.0
+     */
+    protected function global_typography(): string
+    {
+        return Global_Typography::TYPOGRAPHY_PRIMARY;
     }
 
     /**
