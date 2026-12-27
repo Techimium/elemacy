@@ -431,7 +431,7 @@
                 "type": "slider",
                 "default": {
                     "unit": "px",
-                    "size": "",
+                    "size": 8,
                     "sizes": []
                 }
             },
@@ -3384,7 +3384,7 @@
                 "type": "slider",
                 "default": {
                     "unit": "px",
-                    "size": "",
+                    "size": 8,
                     "sizes": []
                 }
             },

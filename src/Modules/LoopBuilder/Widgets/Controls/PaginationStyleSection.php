@@ -78,6 +78,11 @@ final class PaginationStyleSection
             [
                 'label' => esc_html__('Items Gap', 'elemacy'),
                 'type' => Controls_Manager::SLIDER,
+                // Page numbers run together ("1234") without one.
+                'default' => [
+                    'unit' => 'px',
+                    'size' => 8,
+                ],
                 'range' => [
                     'px' => [
                         'min' => 0,
