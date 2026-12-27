@@ -195,6 +195,7 @@ Runner presence does not imply a successful run or complete feature coverage.
 | `elemacy:integration:acf-field-tag` | native-integration | `tests/integration/acf-field-tag.php` |
 | `elemacy:integration:widget-titles` | native-integration | `tests/integration/widget-titles.php` |
 | `elemacy:integration:site-logo-widget` | native-integration | `tests/integration/site-logo-widget.php` |
+| `elemacy:integration:singular-conditions` | native-integration | `tests/integration/singular-conditions.php` |
 | `elemacy:integration:condition-search` | native-integration | `tests/integration/condition-search.php` |
 | `elemacy:integration:query-pickers` | native-integration | `tests/integration/query-pickers.php` |
 | `elemacy:integration:archive-title-preview` | native-integration | `tests/integration/archive-title-preview.php` |

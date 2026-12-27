@@ -30,25 +30,26 @@ function elemacy_with_fresh_type_registry(callable $test)
     }
 }
 
-check('ThemeBuilder registers 404 as location-wide and every other type with its broadest condition as the default', static function () {
+check('ThemeBuilder registers 404 as location-wide, Single starting with Posts and every other type with its broadest condition', static function () {
     return elemacy_with_fresh_type_registry(static function (TypeRegistry $registry): bool {
         $register = new ReflectionMethod(ThemeBuilder::class, 'register_types');
         $register->setAccessible(true);
         $register->invoke(new ThemeBuilder());
         do_action('init');
 
+        // A new Single starts with Posts, so its defaults never take over Pages or the shop's pages.
         $expected = [
-            'header'  => 'general/entire_site',
-            'footer'  => 'general/entire_site',
-            'single'  => 'singular/post_type',
-            'archive' => 'archive/post_type',
-            'search'  => 'search/all',
+            'header'  => ['general/entire_site', ''],
+            'footer'  => ['general/entire_site', ''],
+            'single'  => ['singular/post_type', 'post'],
+            'archive' => ['archive/post_type', ''],
+            'search'  => ['search/all', ''],
         ];
 
-        foreach ($expected as $name => $condition) {
+        foreach ($expected as $name => [$condition, $value]) {
             $type = $registry->get($name);
             if ($type === null || $type->targets_location()
-                || $type->default_conditions !== [['type' => $condition, 'operator' => 'include', 'value' => '']]) {
+                || $type->default_conditions !== [['type' => $condition, 'operator' => 'include', 'value' => $value]]) {
                 return false;
             }
         }

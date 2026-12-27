@@ -63,7 +63,38 @@ class PostType extends BaseCondition
      */
     public function check(ConditionRuleDTO $rule): bool
     {
-        return $rule->value === '' ? is_singular() : is_singular($rule->value);
+        if ($rule->value !== '') {
+            return is_singular($rule->value);
+        }
+
+        return is_singular() && !$this->is_woocommerce_page();
+    }
+
+    /**
+     * Whether this is a page WooCommerce draws itself, which "All" leaves
+     * alone as "All archives" leaves the shop: a product, or the cart,
+     * checkout or account page. A template that targets Products, or Pages
+     * with that page, still matches.
+     *
+     * @since 1.0.0
+     */
+    private function is_woocommerce_page(): bool
+    {
+        if (!post_type_exists('product')) {
+            return false;
+        }
+
+        if (is_singular('product')) {
+            return true;
+        }
+
+        if (!function_exists('wc_get_page_id')) {
+            return false;
+        }
+
+        $pages = array_filter([wc_get_page_id('cart'), wc_get_page_id('checkout'), wc_get_page_id('myaccount')], static fn ($id): bool => $id > 0);
+
+        return $pages !== [] && is_page($pages);
     }
 
     /**

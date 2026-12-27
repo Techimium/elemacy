@@ -29,6 +29,7 @@
             <file>acf-field-tag.php</file>
             <file>widget-titles.php</file>
             <file>site-logo-widget.php</file>
+            <file>singular-conditions.php</file>
             <file>condition-search.php</file>
             <file>query-pickers.php</file>
             <file>archive-title-preview.php</file>

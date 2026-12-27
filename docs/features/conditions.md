@@ -25,6 +25,10 @@ A condition that does not override `get_specificity()` — an extension's includ
 
 Collect-all resolution (`resolve_group()`, used by popups) is unaffected: every matching item is still returned, unordered and unfiltered by specificity.
 
+## "All" and WooCommerce
+
+"All archives" (Post Type Archive with no post type) and "All" under Singular leave WooCommerce's own pages alone, because a theme template drawn over them loses prices, Add to cart and the store's forms. "All archives" skips the products archive (the shop) and the archives of taxonomies registered only for products; Singular "All" skips products and the cart, checkout and account pages that `wc_get_page_id()` names. A template that targets Products, or Pages with that page, still matches them. Without WooCommerce nothing is skipped. A new Single template starts with Singular: Posts, so one built with its defaults changes only blog posts.
+
 ## Search Results conditions
 
 A Search template (`search` template type) is offered two conditions, both of condition type `search`, which `BaseCondition` maps to the `search` template type. `search/all` also applies to Header and Footer templates (and to popups, as every condition does), so no Single, Archive or 404 template lists either. Free ships the working "Search Results" (`search/all`: any search, level `TYPE`) and a locked placeholder "Search Results: Post Type" (`search/post_type`); Pro registers the real `search/post_type` under the same identifier, as with every other placeholder.

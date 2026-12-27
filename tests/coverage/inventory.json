@@ -3782,6 +3782,11 @@
       "path": "tests/integration/site-logo-widget.php"
     },
     {
+      "id": "elemacy:integration:singular-conditions",
+      "layer": "native-integration",
+      "path": "tests/integration/singular-conditions.php"
+    },
+    {
       "id": "elemacy:integration:condition-search",
       "layer": "native-integration",
       "path": "tests/integration/condition-search.php"

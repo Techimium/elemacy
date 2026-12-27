@@ -152,27 +152,30 @@ class ThemeBuilder extends Module
         add_action('init', function () {
             $registry = TypeRegistry::instance();
 
+            // Label, the condition a new template starts with (none: a location
+            // type), and its value. A new Single starts with Posts, so building
+            // one with its defaults never takes over Pages or the shop's pages.
             $types = [
-                'header'  => [__('Header', 'elemacy'), 'general/entire_site'],
-                'footer'  => [__('Footer', 'elemacy'), 'general/entire_site'],
-                'single'  => [__('Single', 'elemacy'), 'singular/post_type'],
-                'archive' => [__('Archive', 'elemacy'), 'archive/post_type'],
-                '404'     => [__('404 Page', 'elemacy'), null],
-                'search'  => [__('Search Results', 'elemacy'), 'search/all'],
+                'header'  => [__('Header', 'elemacy'), 'general/entire_site', ''],
+                'footer'  => [__('Footer', 'elemacy'), 'general/entire_site', ''],
+                'single'  => [__('Single', 'elemacy'), 'singular/post_type', 'post'],
+                'archive' => [__('Archive', 'elemacy'), 'archive/post_type', ''],
+                '404'     => [__('404 Page', 'elemacy'), null, ''],
+                'search'  => [__('Search Results', 'elemacy'), 'search/all', ''],
             ];
 
             // `require`, never `require_once`: DocumentManager reads the same
             // file, and the second reader of a `require_once` gets `true`.
             $documents = require Utils::get_plugin_path('src/Modules/ThemeBuilder/Config/documents.php');
 
-            foreach ($types as $name => [$label, $broadest]) {
+            foreach ($types as $name => [$label, $broadest, $starting_value]) {
                 $starts_with = [];
 
                 if ($broadest !== null) {
                     $starts_with[] = [
                         'type'     => $broadest,
                         'operator' => 'include',
-                        'value'    => '',
+                        'value'    => $starting_value,
                     ];
                 }
 
