@@ -113,6 +113,32 @@ abstract class PreviewablePageBase extends PageBase
     }
 
     /**
+     * IDs of the settings in this document's Preview Settings section: the
+     * only settings Apply & Preview may store. The Apply button is excluded.
+     *
+     * @since 1.0.0
+     *
+     * @return string[]
+     */
+    public function get_preview_setting_keys(): array
+    {
+        $keys = [];
+
+        foreach ((array) $this->get_controls() as $id => $control) {
+            if (
+                self::PREVIEW_SECTION === ($control['section'] ?? '')
+                && self::PREVIEW_APPLY !== $id
+                && Controls_Manager::BUTTON !== ($control['type'] ?? '')
+                && Controls_Manager::SECTION !== ($control['type'] ?? '')
+            ) {
+                $keys[] = (string) $id;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
      * Render the shared "Preview Settings" section. Subclasses call this from
      * register_controls() after their own controls so it sits in the Settings tab.
      *

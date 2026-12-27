@@ -86,6 +86,101 @@ class PreviewManager
         add_action('elementor/dynamic_tags/before_render', [$this, 'before_tags_render']);
         add_action('elementor/dynamic_tags/after_render', [$this, 'after_tags_render']);
         add_action('pre_get_posts', [$this, 'override_render_widget_query']);
+        add_action('elementor/ajax/register_actions', [$this, 'register_ajax_actions'], 20);
+    }
+
+    /**
+     * Editor ajax action that stores a document's Preview Settings only.
+     *
+     * @since 1.0.0
+     */
+    public const SAVE_SETTINGS_ACTION = 'elemacy_save_preview_settings';
+
+    /**
+     * Registers the action that stores a document's Preview Settings.
+     *
+     * @since 1.0.0
+     *
+     * @param object $ajax Elementor's ajax manager.
+     */
+    public function register_ajax_actions($ajax): void
+    {
+        $ajax->register_ajax_action(self::SAVE_SETTINGS_ACTION, [$this, 'save_preview_settings']);
+    }
+
+    /**
+     * Stores only the document's Preview Settings in its page settings (and
+     * in the current user's autosave, when there is one), never its status
+     * or content, so Apply & Preview cannot publish a draft or push unsaved
+     * edits live.
+     *
+     * @since 1.0.0
+     *
+     * @param array<string, mixed> $data {post_id, settings}.
+     * @return array{saved: string[]}
+     *
+     * @throws \Exception When the post is not a previewable document the user can edit.
+     */
+    public function save_preview_settings(array $data): array
+    {
+        $post_id = isset($data['post_id']) ? absint($data['post_id']) : 0;
+
+        if ($post_id <= 0 || !current_user_can('edit_post', $post_id)) {
+            throw new \Exception('Access denied.');
+        }
+
+        $document = $this->previewable_document($post_id);
+
+        if (!$document) {
+            throw new \Exception('Not a previewable document.');
+        }
+
+        $incoming = isset($data['settings']) && is_array($data['settings']) ? $data['settings'] : [];
+        $values = [];
+
+        foreach ($document->get_preview_setting_keys() as $key) {
+            if (array_key_exists($key, $incoming)) {
+                $values[$key] = $this->sanitize_preview_value($incoming[$key]);
+            }
+        }
+
+        $targets = [$post_id];
+        $autosave = wp_get_post_autosave($post_id, get_current_user_id());
+
+        if ($autosave instanceof \WP_Post) {
+            $targets[] = (int) $autosave->ID;
+        }
+
+        foreach ($targets as $target) {
+            $stored = get_metadata('post', $target, '_elementor_page_settings', true);
+            $stored = is_array($stored) ? $stored : [];
+
+            // update_metadata, not update_post_meta, which writes a revision's
+            // meta to its parent; wp_slash because both unslash.
+            update_metadata('post', $target, '_elementor_page_settings', wp_slash(array_merge($stored, $values)));
+        }
+
+        return ['saved' => array_keys($values)];
+    }
+
+    /**
+     * A preview setting value: a scalar, or a flat list of scalars, as text.
+     *
+     * @since 1.0.0
+     *
+     * @param mixed $value
+     * @return string|string[]
+     */
+    protected function sanitize_preview_value($value)
+    {
+        if (is_array($value)) {
+            return array_values(array_map(
+                static fn ($item): string => is_scalar($item) ? sanitize_text_field((string) $item) : '',
+                array_filter($value, 'is_scalar')
+            ));
+        }
+
+        return is_scalar($value) ? sanitize_text_field((string) $value) : '';
     }
 
     /**

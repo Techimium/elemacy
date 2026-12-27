@@ -67,10 +67,11 @@ class PreviewAssets
         wp_enqueue_script(
             'elemacy-preview-bridge',
             Utils::get_plugin_url(self::RELATIVE_PATH),
-            ['jquery'],
+            ['jquery', 'wp-i18n'],
             $version,
             true
         );
+        wp_set_script_translations('elemacy-preview-bridge', 'elemacy', ELEMACY_PATH . 'languages');
     }
 
     /**

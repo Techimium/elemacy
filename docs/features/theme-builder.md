@@ -68,6 +68,10 @@ Every other adapter is exercised against the current release of its theme by `te
 
 Elemacy keeps the side the user did not configure, serves block themes, and, with wrapper recovery, keeps the markup balanced. This is a record of a test run, not something the suite asserts: Pro is commercial and not installed in CI.
 
+## Editor preview
+
+Every previewable document (Single, Archive, Search, Loop Item) has a Preview Settings section. Its Apply & Preview button calls the editor ajax action `elemacy_save_preview_settings`, which stores only that section's settings in the template's page settings (and in the current user's autosave), then reloads the preview. It never saves the document: Elementor's default save publishes a draft and would push unsaved edits of a published template live. The action checks `edit_post` and keeps only the keys `PreviewablePageBase::get_preview_setting_keys()` returns.
+
 ## Archive preview and title
 
 An Archive template previews as a post type archive, a taxonomy term (category, tag or any public taxonomy), an author or a month. `ArchivePreviewQuery` turns the document's Preview Settings into the `WP_Query` args `PreviewManager` switches to, so WordPress itself sees a category, tag, taxonomy, author or month archive; a choice that no longer resolves falls back to the post type archive, which is also what a template saved before the Preview Type existed gets.
