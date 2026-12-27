@@ -1,6 +1,6 @@
 import { test, expect } from '../shared/fixtures.mjs';
 import { fixture } from '../shared/environment.mjs';
-import { readyEditor, saveEditor, dismissPromotions } from '../shared/editor.mjs';
+import { readyEditor, saveEditor, saveDraft, dismissPromotions } from '../shared/editor.mjs';
 import { createTemplate } from '../shared/templates.mjs';
 
 // Setup, not the feature under test: a heading bound to the Archive Title tag, put in
@@ -56,11 +56,11 @@ async function visitorSees(browser, base, path, text) {
   }
 }
 
-// Apply & Preview saves the document and then reloads the preview. Wait for the save, so a
-// reload that follows cannot cut it short (an unchanged document sends no save at all).
+// Apply & Preview stores only the preview choice, never the document, and then reloads the
+// preview. Wait for that request, so a reload that follows cannot cut it short.
 async function applyPreview(page) {
   const saved = page.waitForResponse(response => response.url().includes('admin-ajax.php')
-    && (response.request().postData() || '').includes('save_builder'), { timeout: 8000 }).catch(() => null);
+    && (response.request().postData() || '').includes('elemacy_save_preview_settings'), { timeout: 8000 }).catch(() => null);
   await page.getByRole('button', { name: 'Apply & Preview', exact: true }).click();
   await saved;
 }
@@ -72,6 +72,8 @@ test('elemacy:journey:template:archive @theme-builder', async ({ page, author, c
 
   await createTemplate(page, { title, type: 'Archive', edit: true, navigation: 'commit' });
   await addArchiveTitleHeading(page);
+  // Apply & Preview leaves the document alone, so save the heading as a draft before the reloads below.
+  await saveDraft(page);
   let frame = page.frameLocator('#elementor-preview-iframe');
   await expect(frame.locator('.elementor-widget-heading').first(), 'The Archive Title tag renders in the editor preview').toBeVisible({ timeout: 30000 });
   await expect(frame.locator('.elementor-widget-heading').first(), 'The default preview is the generic post type archive').toContainText('Archives');
@@ -88,7 +90,7 @@ test('elemacy:journey:template:archive @theme-builder', async ({ page, author, c
   await expect(frame.locator('.elementor-widget-heading').first(), 'The preview shows the chosen category\'s own archive title').toContainText(seeded.category.name);
   await checkpoint('term-previewed');
 
-  // Apply & Preview saves the document; reopened, the choice is still there, shown by name and not by id.
+  // Apply & Preview stored the choice; reopened, it is still there, shown by name and not by id.
   await page.reload();
   await readyEditor(page);
   frame = page.frameLocator('#elementor-preview-iframe');
@@ -134,7 +136,18 @@ test('elemacy:journey:template:archive @theme-builder', async ({ page, author, c
   await expect(frame.locator('.elementor-widget-heading').first(), 'A deleted term previews the generic archive').toContainText('Archives');
   await checkpoint('deleted-term-falls-back');
 
-  // Visitors are unaffected by the preview choice: a real category archive shows its own title.
+  // Apply & Preview kept the template a draft, so visitors still get the theme's own archive.
+  const guest = await browser.newContext();
+  try {
+    const visitor = await guest.newPage();
+    await visitor.goto(new URL(`/?cat=${seeded.category.id}`, page.url()).href);
+    await expect(visitor.locator('.elementor-widget-heading'), 'A draft template is never shown to visitors').toHaveCount(0);
+  } finally {
+    await guest.close();
+  }
+
+  // Published, it is unaffected by the preview choice: a real category archive shows its own title.
+  await saveEditor(page);
   await visitorSees(browser, page.url(), `/?cat=${seeded.category.id}`, seeded.category.name);
 });
 
