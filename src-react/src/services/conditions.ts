@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api';
-import type { ConditionGroup, ConditionSubValue } from '@/schemas/condition';
+import { z } from 'zod';
+import { apiClient, parseResponse } from '@/lib/api';
+import {
+    ConditionGroupSchema,
+    ConditionSubValueSchema,
+    type ConditionGroup,
+    type ConditionSubValue,
+} from '@/schemas/condition';
 
 /**
  * Scopes the condition-types request. `context` (e.g. `popup`) and
@@ -30,7 +36,7 @@ const fetchConditionTypes = async (args: ConditionTypesArgs): Promise<ConditionG
     const response = await apiClient.get('conditions/types', {
         params: Object.keys(params).length ? params : undefined,
     });
-    return response.data?.data;
+    return parseResponse(z.array(ConditionGroupSchema), response.data?.data);
 };
 
 export const useConditionTypes = (input?: ConditionTypesInput) => {
@@ -49,7 +55,7 @@ interface ConditionSearchParams {
 
 const fetchConditionSearch = async (params: ConditionSearchParams): Promise<ConditionSubValue[]> => {
     const response = await apiClient.get('conditions/search', { params });
-    return response.data?.data ?? [];
+    return parseResponse(z.array(ConditionSubValueSchema), response.data?.data ?? []);
 };
 
 /** Options matching the typed query for a `search`-type condition's value picker. */

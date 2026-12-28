@@ -1,10 +1,11 @@
-import { apiClient } from "@/lib/api";
-import type { Widget } from "@/schemas/widget";
+import { apiClient, parseResponse } from "@/lib/api";
+import { WidgetSchema, type Widget } from "@/schemas/widget";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 
 const fetchWidgets = async (): Promise<Widget[]> => {
     const response = await apiClient.get('widgets');
-    return response.data?.data ?? [];
+    return parseResponse(z.array(WidgetSchema), response.data?.data ?? []);
 };
 
 export const useWidgetsQuery = () => {
@@ -14,10 +15,10 @@ export const useWidgetsQuery = () => {
     });
 };
 
+// The toggle endpoint answers with a message only (shown by the API client), no data.
 const toggleWidget = async ({ isEnabled, name }: { isEnabled: boolean; name: string }): Promise<void> => {
     const action = isEnabled ? 'enable' : 'disable';
-    const response = await apiClient.put(`widgets/${name}/toggle`, { action });
-    return response.data?.data;
+    await apiClient.put(`widgets/${name}/toggle`, { action });
 };
 
 export const useToggleWidgetMutation = () => {

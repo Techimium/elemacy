@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "build:contract": "node scripts/build-contract.mjs",
     "build:zip": "node scripts/build-zip.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run lint:scripts",
+    "lint:scripts": "cd .. && eslint --config src-react/eslint.config.js \"src/**/assets/js/**/*.js\" \"assets/frontend/js/**/*.js\"",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,8 +1,9 @@
-import { apiClient } from "@/lib/api";
-import type { Module } from "@/schemas/module";
+import { apiClient, parseResponse } from "@/lib/api";
+import { ModuleSchema, type Module } from "@/schemas/module";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { __ } from "@wordpress/i18n";
 import { toast } from "sonner";
+import { z } from "zod";
 
 const MODULES_QUERY_KEY = ['modules'] as const;
 
@@ -10,7 +11,7 @@ const RELOAD_TOAST_ID = "elemacy-module-reload";
 
 const fetchModules = async (): Promise<Module[]> => {
     const response = await apiClient.get(`modules`);
-    return response.data?.data ?? [];
+    return parseResponse(z.array(ModuleSchema), response.data?.data ?? []);
 };
 
 export const useModulesQuery = () => {
@@ -32,10 +33,10 @@ export const useModuleQuery = ({ name }: { name: string }) => {
     });
 };
 
+// The toggle endpoint answers with a message only (shown by the API client), no data.
 const toggleModule = async ({ isEnabled, name }: { isEnabled: boolean; name: string }): Promise<void> => {
     const action = isEnabled ? 'enable' : 'disable';
-    const response = await apiClient.put(`modules/${name}`, { action });
-    return response.data?.data;
+    await apiClient.put(`modules/${name}`, { action });
 };
 
 export const useToggleModuleMutation = () => {
