@@ -23,6 +23,10 @@ plugin_check_dir="$cache/plugins/plugin-check"
 export TMPDIR="${TMPDIR:-/var/tmp}"
 export PATH="$cache/bin:$PATH"
 export COMPOSER_ALLOW_SUPERUSER=1
+# Cloud machines run as root; WP-CLI refuses that unless told otherwise.
+if [ "$(id -u)" = 0 ]; then
+    export WP_CLI_ALLOW_ROOT=1
+fi
 # Cloud machines ship Chrome; elsewhere Playwright finds its own browser.
 if [ -z "${ELEMACY_CHROMIUM:-}" ] && [ -n "${CHROME_PATH:-}" ]; then
     export ELEMACY_CHROMIUM="$CHROME_PATH"

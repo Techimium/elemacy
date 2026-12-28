@@ -25,7 +25,10 @@ install_system_packages() {
             esac
         fi
     done
-    command -v mysqld >/dev/null || packages+=(mysql-server)
+    # The private test database needs MySQL 8. Installing it replaces a MariaDB server.
+    if ! command -v mysqld >/dev/null || mysqld --version | grep -qi mariadb; then
+        packages+=(mysql-server)
+    fi
     command -v mysql >/dev/null || packages+=(mysql-client)
     command -v svn >/dev/null || packages+=(subversion)
     for tool in rsync zip unzip python3 curl; do

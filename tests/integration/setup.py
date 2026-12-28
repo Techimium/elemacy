@@ -91,6 +91,11 @@ def main():
     database = "elemacy_integration_" + token
     private_socket = None
     if args.private_mysql:
+        version = subprocess.run(['mysqld', '--version'], capture_output=True, text=True).stdout
+        if 'mariadb' in version.lower():
+            raise SystemExit('--private-mysql needs MySQL 8 (mysqld --initialize-insecure); this mysqld is MariaDB. '
+                             'Install mysql-server (tests/cloud/setup.sh does), or point ELEMACY_TEST_DB_* at a database '
+                             '(tests/integration/README.md).')
         datadir = parent / 'mysql-data'
         datadir.mkdir()
         private_socket = str(parent / 'mysql.sock')
@@ -103,6 +108,8 @@ def main():
             '--daemonize', '--skip-networking', '--mysqlx=0', '--skip-log-bin',
             '--socket=' + private_socket, '--pid-file=' + str(parent / 'mysql.pid'),
             '--log-error=' + str(parent / 'mysql.log'),
+            # The packaged default, /var/lib/mysql-files, may not exist; mysqld refuses to start without it.
+            '--secure-file-priv=' + str(parent),
         ], check=True)
     environment = {
         "purpose": "elemacy-disposable-integration-v1",
