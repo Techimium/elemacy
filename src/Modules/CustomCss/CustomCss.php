@@ -6,7 +6,7 @@ defined('ABSPATH') || exit;
 
 use Elemacy\Core\Module;
 use Elemacy\Modules\CustomCss\Services\CustomCssManager;
-use Elemacy\Modules\CustomCss\Services\FrontendAssets;
+use Elemacy\Modules\CustomCss\Services\EditorAssets;
 
 /**
  * Module that adds custom CSS controls to Elementor elements and pages.
@@ -82,7 +82,7 @@ class CustomCss extends Module
      */
     public function boot(): void
     {
-        new FrontendAssets();
+        new EditorAssets();
         new CustomCssManager();
     }
 }

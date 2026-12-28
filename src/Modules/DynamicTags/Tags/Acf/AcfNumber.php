@@ -6,9 +6,7 @@ use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
 use Elemacy\Integrations\Acf\AcfFieldReader;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that outputs an ACF number field.

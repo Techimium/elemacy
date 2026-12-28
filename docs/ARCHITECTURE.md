@@ -75,6 +75,7 @@ The rules:
 
 - A service (anything with dependencies, shared state, or a lifetime worth controlling) is obtained from the container with `make()` or `singleton()`, not `new`, so a provider's `register()` can override it with `bind()`. Providers build their bootstraps this way too (`$container->make(X::class)->register_hooks()`). Value objects, DTOs, and classes Elementor or WordPress instantiate are still built with `new`.
 - Anything the container builds (controllers, application services) declares its dependencies as required constructor parameters. No `?Dependency $x = null` defaults there: auto-wiring resolves a class-typed parameter even when it has a default, so the default never applies.
+- Some classes default a collaborator in their constructor (`?Collaborator $x = null`, then `?? new Collaborator()` or `?? Registry::instance()`) so tests can pass a stand-in: `TemplateRenderer`, `ClassicCssRenderer`, `AtomicStylesRenderer` and the `Elementor/Compatibility` adapters, which callers build with `new`; `TemplateResolver` and `ConditionEvaluator`, which the container binds to their `::instance()`; and `LibraryRepository`, whose `TypeRegistry` the container binds to the live registry. None of them is an override point. Promote one to a container service with required parameters before documenting it as overridable.
 - Anything documented as overridable through the container is a public contract: keep its class name and behavior stable.
 - Every process-wide registry keeps its `::instance()` accessor for hook callbacks and is also bound in the container by the layer or module that owns it, so a container-built service always receives the populated singleton and never a fresh empty copy.
 - Each service an add-on may use is published as a small interface in its area's `Contracts/` folder and bound, by the provider that owns the service, to that same live instance. `ContainerInterface` binds to the container itself. Add-ons build on these interfaces and the documented hooks (`docs/CONTRACTS.md` § PHP extension contract); the implementations stay free to change.
@@ -93,7 +94,7 @@ The rules:
 5. No retired public popup or form name appears in shipped source.
 6. Every REST route and URL is versioned (`elemacy/v1/...`).
 7. Every widget type is `elemacy-` plus lowercase hyphenated words.
-8. PHP extension contract: interfaces live in `Contracts/`, and every Free class Pro names exists (`docs/CONTRACTS.md` § PHP extension contract).
+8. PHP extension contract: interfaces live in `Contracts/`, every Free class Pro names exists and is pinned in `tests/architecture/pro-uses.php`, and every pinned class stays declared (`docs/CONTRACTS.md` § PHP extension contract).
 9. One layout for Free and Pro (§ Where files go).
 10. One admin contract version in `AdminScripts` and `src-react/contract/package.json`.
 11. The shared loop engine names no concrete widget type.

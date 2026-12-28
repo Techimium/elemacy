@@ -4,6 +4,8 @@ namespace Elemacy\Core;
 
 defined('ABSPATH') || exit;
 
+use Elemacy\Support\Utils;
+
 /**
  * Renders a clean, actionable admin notice for a missing/inactive plugin
  * dependency: a persistent card with an Install or Activate call to action
@@ -71,7 +73,7 @@ class DependencyNotice
     {
         wp_enqueue_style(
             'elemacy-dependency-notice',
-            ELEMACY_URL . 'assets/admin/css/dependency-notice.css',
+            Utils::get_plugin_url('assets/admin/css/dependency-notice.css'),
             [],
             ELEMACY_VERSION
         );

@@ -1,7 +1,5 @@
 <?php
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Conditions\Controllers\ConditionController;
 use Elemacy\Http\Middlewares\AdminMiddleware;

@@ -6,6 +6,7 @@ use Elemacy\Core\RequestState;
 use Elemacy\Modules\FormBuilder\Controllers\SubmissionController;
 use Elemacy\Modules\FormBuilder\Rendering\FormRenderer;
 use Elemacy\Http\AjaxRouter;
+use Elemacy\Support\Utils;
 
 defined('ABSPATH') || exit;
 
@@ -60,8 +61,8 @@ final class FormsBootstrap
      */
     public function register_assets(): void
     {
-        wp_register_style(self::ASSET_HANDLE, ELEMACY_URL . 'src/Modules/FormBuilder/assets/css/form.css', ['elemacy-core'], ELEMACY_VERSION);
-        wp_register_script(self::ASSET_HANDLE, ELEMACY_URL . 'src/Modules/FormBuilder/assets/js/form.js', [], ELEMACY_VERSION, true);
+        wp_register_style(self::ASSET_HANDLE, Utils::get_plugin_url('src/Modules/FormBuilder/assets/css/form.css'), ['elemacy-core'], ELEMACY_VERSION);
+        wp_register_script(self::ASSET_HANDLE, Utils::get_plugin_url('src/Modules/FormBuilder/assets/js/form.js'), [], ELEMACY_VERSION, true);
         wp_add_inline_script(self::ASSET_HANDLE, 'window.elemacyFormsConfig = ' . wp_json_encode(self::config()) . ';', 'before');
     }
 

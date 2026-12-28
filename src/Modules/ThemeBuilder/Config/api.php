@@ -1,7 +1,5 @@
 <?php
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Http\Middlewares\AdminMiddleware;
 use Elemacy\Http\Route;

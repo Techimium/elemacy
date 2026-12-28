@@ -2,18 +2,16 @@
 
 namespace Elemacy\Modules\CustomCss\Services;
 
-use Elemacy\Support\Utils;
+defined('ABSPATH') || exit;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+use Elemacy\Support\Utils;
 
 /**
  * Loads the custom CSS editor script in the Elementor editor.
  *
  * @since 1.0.0
  */
-class FrontendAssets
+class EditorAssets
 {
     /**
      * Hooks the script loading into the Elementor editor.
@@ -22,16 +20,15 @@ class FrontendAssets
      */
     public function __construct()
     {
-        add_action('elementor/editor/after_enqueue_scripts', [$this, 'register_assets']);
+        add_action('elementor/editor/after_enqueue_scripts', [$this, 'enqueue_assets']);
     }
 
     /**
-     * Register (not necessarily enqueue) frontend styles/scripts.
-     * Widgets can declare dependencies by handle to keep loading tight and conflict‑free.
+     * Enqueues the script that adds the Custom CSS control's editor behaviour.
      *
      * @since 1.0.0
      */
-    public function register_assets(): void
+    public function enqueue_assets(): void
     {
         wp_enqueue_script(
             'elemacy-custom-css-editor',

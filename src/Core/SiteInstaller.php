@@ -2,9 +2,7 @@
 
 namespace Elemacy\Core;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Core\Constants\OptionKeys;
 use Elemacy\Core\Multisite\SiteBatchIterator;

@@ -12,9 +12,7 @@ use Elemacy\Modules\LoopBuilder\Widgets\Controls\PaginationSection;
 use Elemacy\Modules\LoopBuilder\Widgets\Controls\PaginationStyleSection;
 use Elemacy\Modules\LoopBuilder\Widgets\LoopWidget;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Elementor widget that shows loop items built from a template in a grid.

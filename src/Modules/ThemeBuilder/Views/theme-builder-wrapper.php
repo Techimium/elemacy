@@ -7,9 +7,7 @@
 
 use Elemacy\Modules\ThemeBuilder\Services\ThemeBuilderManager;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 $elemacy_manager = ThemeBuilderManager::instance();
 $elemacy_content_id = $elemacy_manager->get_location_template_id();

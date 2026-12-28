@@ -30,7 +30,7 @@ For a live admin UI with hot reload add `define('ELEMACY_ENV', 'dev');` to `wp-c
 | plugin root | `php tests/architecture/check.php` | Layering, Elementor boundary, planning-reference, contract and layout rules. |
 | plugin root | `php tests/integration/run.php` | Real WordPress and Elementor suite in a disposable site (`tests/integration/README.md`). |
 | `tests/e2e/` | `node run-*.mjs` | Real-browser suites (`tests/e2e/README.md`). |
-| `src-react/` | `npm run dev` / `npm run build` / `npm run lint` | Admin app. |
+| `src-react/` | `npm run dev` / `npm run build` / `npm run lint` | Admin app; `lint` also checks the plain browser scripts in `src/**/assets/js` and `assets/frontend/js`. |
 | `src-react/` | `npm run build:zip` | Release archive (`docs/RELEASE.md`). |
 
 The full gate, in order, is in `docs/RELEASE.md` section 1. Run it before every pull request that touches PHP.
@@ -60,6 +60,7 @@ Inside any area the same role folders hold the same things: `Config/`, `Contract
 - Text domain is `elemacy`; i18n and escaping are enforced by WPCS.
 - Keys: protected post meta as `_elemacy_*` through `*\Constants\MetaKeys`; options, nonces, transients and CPT slugs as `elemacy_*` (dynamic ones through `Support\Utils::with_prefix()`). Shapes live in `docs/STORAGE.md`; changing one needs a `Migrator` step.
 - Hook names are constants on `Core\Hooks`. Never a raw string.
+- Asset URLs come from `Support\Utils::get_plugin_url('<path from the plugin root>')`, versioned with `ELEMACY_VERSION`; a widget's own files go through `Widgets\Support\WidgetAssets`.
 - REST routes go through `Http\Route` and are protected by middleware (`AdminMiddleware` for administrative routes); a route without middleware is public. Front-end AJAX goes through `Http\AjaxRouter::add_action(...)->for_public()`, the only access policy it offers: the handler applies its own application policy, and an action registered without one is refused with a `_doing_it_wrong` notice. Never call `register_rest_route` or `add_action('wp_ajax_...')` directly.
 - Anything the container builds (controllers, services) takes its dependencies as required constructor parameters. `Container::instance()` is used only inside classes Elementor or WordPress instantiate (widgets, documents, dynamic tags, hook callbacks) and in bootstrap.
 - Registries keep their `::instance()` and are also bound in the container by their owner's `register()`.
@@ -121,7 +122,7 @@ class Reviews extends Module
 
 1. Pick its owner. A widget of a feature module lives in `src/Modules/<Feature>/Widgets/Testimonial/`; a general widget that belongs to no feature lives in `src/Widgets/Testimonial/`.
 2. Create `Testimonial/Testimonial.php` extending `Elemacy\Widgets\BaseWidget`, with `get_name()` returning a stable, never-renamed name such as `elemacy-testimonial`. Big control sections go in `Testimonial/Controls/`, helpers beside the class, and its own sources in `Testimonial/assets/js/testimonial.js` and `assets/css/testimonial.css`.
-3. List it in the owner's `Config/widgets.php` (`name`, `title`, `icon`, `class`, optional `requires`): `src/Widgets/Config/widgets.php` for the platform, or the module's own file returned by `get_widgets()`. Add-ons use `Hooks::WIDGETS_REGISTER_FILTER`.
+3. List it in the owner's `Config/widgets.php` (`name`, `title`, `icon`, `class`, optional `requires`): `src/Widgets/Config/widgets.php` for the platform, or the module's own file returned by `get_widgets()`. Add-ons use `Hooks::WIDGETS_REGISTER_FILTER`. The title starts with `Elemacy ` only when Elementor or Elementor Pro has a widget of the same name (Elemacy Nav Menu, Elemacy Loop Grid); otherwise it is the plain name (Post Grid, Form Builder).
 4. Register its handles from the owner's `Services/FrontendAssets.php` with `Widgets\Support\WidgetAssets::register_script()` / `register_style()`, which resolve the widget folder's `assets/js` and `assets/css`. The handle is `elemacy-<file>`.
 
 The widget is offered in the editor and listed on the Widgets screen while its owner is available and its own switch is on. Deleting its folder and its list entry removes it completely.

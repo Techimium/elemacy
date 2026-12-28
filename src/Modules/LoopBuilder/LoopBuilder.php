@@ -2,9 +2,7 @@
 
 namespace Elemacy\Modules\LoopBuilder;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Core\Hooks;
 use Elemacy\Core\Module;

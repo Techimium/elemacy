@@ -210,11 +210,11 @@ class Migrator
         $schema_version = get_option($this->option_key(), false);
 
         if ($schema_version === false) {
-            // No marker yet: a brand-new site needs no migration; an
-            // existing site that predates this marker is seeded at
-            // "nothing has run" — correct today because no migration has
-            // ever shipped for any past release to have already silently
-            // applied. Never inferred from ELEMACY_VERSION.
+            // No marker yet. Both plugins pass is_fresh_install(), which is
+            // true exactly when the marker is missing, so a site is seeded at
+            // latest_version() and runs no migration. BASELINE_VERSION is for
+            // a caller that knows the site holds data older than the marker
+            // ("nothing has run"). Never inferred from ELEMACY_VERSION.
             $schema_version = $is_fresh_install ? $this->latest_version() : self::BASELINE_VERSION;
             // Autoloaded: sync() reads it on every request.
             add_option($this->option_key(), $schema_version, '', true);

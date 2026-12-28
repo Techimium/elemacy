@@ -9,9 +9,7 @@ use Elemacy\Modules\LoopBuilder\Widgets\Controls\SliderStyleSection;
 use Elemacy\Modules\LoopBuilder\Widgets\PostWidget;
 use Elementor\Controls_Manager;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Posts as a slider of cards, with no template to build.

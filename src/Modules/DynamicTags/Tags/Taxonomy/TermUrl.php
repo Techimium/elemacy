@@ -5,9 +5,7 @@ use Elemacy\Modules\DynamicTags\Services\Taxonomy;
 use Elementor\Core\DynamicTags\Data_Tag;
 use Elementor\Modules\DynamicTags\Module;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that supplies the archive URL of the current term.

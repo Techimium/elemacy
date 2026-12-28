@@ -20,9 +20,7 @@ use Elemacy\Modules\FormBuilder\Rendering\FormRenderer;
 use Elemacy\Modules\FormBuilder\Elementor\ElementorFormDefinitions;
 use Elemacy\Modules\FormBuilder\Elementor\ElementorSettingControls;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * The Elementor UI of the forms engine: field types, actions and their

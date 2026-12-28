@@ -2,9 +2,9 @@
 
 namespace Elemacy\Core;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
+
+use Elemacy\Support\Utils;
 
 /**
  * Registers (never enqueues) the shared frontend handles. Widgets and the
@@ -62,7 +62,7 @@ class FrontendScripts
     {
         wp_register_script(
             'elemacy-elementor-lifecycle',
-            ELEMACY_URL . 'assets/frontend/js/elementor-lifecycle.js',
+            Utils::get_plugin_url('assets/frontend/js/elementor-lifecycle.js'),
             ['jquery'],
             ELEMACY_VERSION,
             true
@@ -76,6 +76,6 @@ class FrontendScripts
      */
     protected function register_styles()
     {
-        wp_register_style('elemacy-core', ELEMACY_URL . 'assets/frontend/css/core.css', [], ELEMACY_VERSION);
+        wp_register_style('elemacy-core', Utils::get_plugin_url('assets/frontend/css/core.css'), [], ELEMACY_VERSION);
     }
 }

@@ -16,16 +16,14 @@
  * Elementor tested up to: 4.4.4
  *
  * Requires Elementor 3.35.9 or higher (see Elemacy\Core\CompatibilityChecker::
- * MIN_ELEMENTOR_VERSION and F/docs/ELEMENTOR-COMPATIBILITY.md) — the WordPress
+ * MIN_ELEMENTOR_VERSION and docs/ELEMENTOR-COMPATIBILITY.md) — the WordPress
  * plugin header format has no native version-constrained equivalent of
  * "Requires Plugins" above, so this is enforced at runtime instead.
  */
 
 use Elemacy\Core\Elemacy;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 if (!defined('ELEMACY_ENV')) {
     /**

@@ -1,9 +1,7 @@
 <?php
 namespace Elemacy\Core;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Checks that a new enough Elementor is loaded before the plugin starts.

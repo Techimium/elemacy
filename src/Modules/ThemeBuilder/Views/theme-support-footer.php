@@ -7,9 +7,7 @@
 
 use Elemacy\Modules\ThemeBuilder\Services\ThemeBuilderManager;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 if (!empty($elemacy_block_theme_shell)) {
     ThemeBuilderManager::instance()->render_block_theme_side('footer');

@@ -5,9 +5,7 @@ use Elementor\Core\DynamicTags\Data_Tag;
 use Elementor\Modules\DynamicTags\Module;
 use Elemacy\Modules\DynamicTags\Services\Woo;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that supplies the gallery images of the current product.

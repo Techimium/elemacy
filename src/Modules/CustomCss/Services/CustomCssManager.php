@@ -5,9 +5,7 @@ namespace Elemacy\Modules\CustomCss\Services;
 use Elemacy\Support\Brand;
 use Elementor\Controls_Manager;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Registers the custom CSS controls and adds their CSS to Elementor's stylesheets.
