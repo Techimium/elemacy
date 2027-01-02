@@ -1,9 +1,7 @@
 <?php
 namespace Elemacy\Modules\ThemeBuilder;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Core\Admin\AdminMenu;
 use Elemacy\Core\Admin\DTO\SubMenuDTO;

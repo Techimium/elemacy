@@ -2,9 +2,7 @@
 
 namespace Elemacy\Core;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Loads the request's modules: the configured ones from the catalog, then

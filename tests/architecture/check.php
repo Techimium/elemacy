@@ -37,10 +37,11 @@
  *    every widget saved in `_elementor_data`.
  * 8. The PHP extension contract (docs/CONTRACTS.md § PHP extension
  *    contract): every interface lives in a Contracts/ folder and ends in
- *    `Interface`, and every Free class, interface or trait that Pro's shipped
- *    PHP (src/, its main file and uninstall.php) names exists, including one
- *    named in a class_exists()-style string (checked when Pro's checkout sits
- *    beside this one; ELEMACY_PRO_ROOT points at another copy).
+ *    `Interface`; every Free symbol pinned in pro-uses.php is still
+ *    declared; and every Free class, interface or trait that Pro's shipped
+ *    PHP (src/, its main file and uninstall.php) names exists and is pinned,
+ *    including one named in a class_exists()-style string (checked when Pro's
+ *    checkout sits beside this one; ELEMACY_PRO_ROOT points at another copy).
  * 9. One layout for Free and Pro (docs/ARCHITECTURE.md § Where files go):
  *    canonical role folders and no synonyms (Mock, Locked, views, Helpers,
  *    Utils, scripts, styles...); PascalCase folders of PHP and fixed asset
@@ -390,9 +391,19 @@ foreach ($free_symbols as $fqn => $symbol) {
     }
 }
 
-// 8b. Every Free symbol Pro names exists: in every PHP file it ships (src/,
-// its main file and uninstall.php), as code and as a class name inside an
-// existence check such as class_exists('Elemacy\\...').
+// 8b. Every Free symbol a released Pro names stays declared, with or without
+// a Pro checkout: pro-uses.php pins them.
+$pro_uses = require __DIR__ . '/pro-uses.php';
+foreach ($pro_uses as $pinned) {
+    if (!isset($free_symbols[$pinned])) {
+        $violations[] = sprintf('[Pro contract] %s is in tests/architecture/pro-uses.php (Pro uses it) but Free no longer declares it', $pinned);
+    }
+}
+
+// 8c. With Pro beside Free, every Free symbol Pro names exists and is pinned:
+// in every PHP file it ships (src/, its main file and uninstall.php), as code
+// and as a class name inside an existence check such as
+// class_exists('Elemacy\\...').
 if ($has_pro) {
     $pro_php = array_filter([$pro_root . 'elemacy-pro.php', $pro_root . 'uninstall.php'], 'is_file');
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pro_root . 'src', FilesystemIterator::SKIP_DOTS)) as $file_info) {
@@ -418,6 +429,8 @@ if ($has_pro) {
         foreach (array_unique(array_map($unescape, array_merge($references[1], $named[2]))) as $reference) {
             if (!isset($free_symbols[$reference])) {
                 $violations[] = sprintf('[Pro uses unknown] elemacy-pro/%s references %s, which Free does not declare', $relative_path, $reference);
+            } elseif (!in_array($reference, $pro_uses, true)) {
+                $violations[] = sprintf('[Pro use not pinned] elemacy-pro/%s references %s: add it to tests/architecture/pro-uses.php', $relative_path, $reference);
             }
         }
     }

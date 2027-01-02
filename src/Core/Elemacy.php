@@ -2,9 +2,7 @@
 
 namespace Elemacy\Core;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Core\Contracts\ServiceProviderInterface;
 use Elemacy\Core\Providers\CoreServiceProvider;

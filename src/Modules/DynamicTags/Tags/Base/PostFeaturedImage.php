@@ -5,9 +5,7 @@ use Elementor\Modules\DynamicTags\Module;
 use Elementor\Controls_Manager;
 use Elementor\Core\DynamicTags\Data_Tag;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that supplies the post's featured image.

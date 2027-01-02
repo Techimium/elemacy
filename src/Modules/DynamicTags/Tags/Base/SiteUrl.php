@@ -4,9 +4,7 @@ namespace Elemacy\Modules\DynamicTags\Tags\Base;
 use Elementor\Core\DynamicTags\Data_Tag;
 use Elementor\Modules\DynamicTags\Module;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that supplies the home page URL.

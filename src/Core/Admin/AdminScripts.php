@@ -2,9 +2,7 @@
 
 namespace Elemacy\Core\Admin;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 use Elemacy\Core\Elemacy;
 use Elemacy\Core\Hooks;
@@ -57,7 +55,7 @@ class AdminScripts
         }
 
         add_action('admin_enqueue_scripts', [$this, 'enqueue']);
-        add_action('script_loader_tag', [$this, 'update_script_type'], 10, 2);
+        add_filter('script_loader_tag', [$this, 'update_script_type'], 10, 2);
     }
 
     /**
@@ -69,13 +67,13 @@ class AdminScripts
     {
         wp_enqueue_style(
             'elemacy-admin-global',
-            ELEMACY_URL . 'assets/admin/css/admin-global.css',
+            Utils::get_plugin_url('assets/admin/css/admin-global.css'),
             [],
             ELEMACY_VERSION
         );
         wp_enqueue_script(
             'elemacy-admin-global',
-            ELEMACY_URL . 'assets/admin/js/admin-global.js',
+            Utils::get_plugin_url('assets/admin/js/admin-global.js'),
             [],
             ELEMACY_VERSION,
             true
@@ -131,7 +129,7 @@ class AdminScripts
     {
         wp_register_script(
             'elemacy-admin-sidebar-sync',
-            ELEMACY_URL . 'assets/admin/js/sidebar-sync.js',
+            Utils::get_plugin_url('assets/admin/js/sidebar-sync.js'),
             [],
             ELEMACY_VERSION,
             true
@@ -146,7 +144,7 @@ class AdminScripts
      */
     public function enqueue_production_scripts()
     {
-        wp_register_style('elemacy-admin-app', ELEMACY_URL . 'assets/admin/css/admin.css', [], ELEMACY_VERSION);
+        wp_register_style('elemacy-admin-app', Utils::get_plugin_url('assets/admin/css/admin.css'), [], ELEMACY_VERSION);
         wp_enqueue_style('elemacy-admin-app');
 
         // The build reads React from WordPress's own handles (window.React,
@@ -155,7 +153,7 @@ class AdminScripts
         // window.ElemacyShared. See src-react/vite.config.ts.
         wp_register_script(
             'elemacy-admin-app',
-            ELEMACY_URL . 'assets/admin/js/admin.js',
+            Utils::get_plugin_url('assets/admin/js/admin.js'),
             ['react', 'react-dom', 'react-jsx-runtime', 'wp-i18n'],
             ELEMACY_VERSION,
             true
@@ -224,7 +222,10 @@ class AdminScripts
     public function update_script_type($tag, $handle)
     {
         if (in_array($handle, ['elemacy-vite-client', 'elemacy-admin-app'], true)) {
-            $tag = str_replace('<script', '<script type="module"', $tag);
+            // Only the tag that loads the file: the inline data scripts printed
+            // with it must stay classic scripts so they run first.
+            $id  = preg_quote(' id="' . $handle . '-js"', '/');
+            $tag = (string) preg_replace('/<script(?=[^>]*' . $id . ')/', '<script type="module"', $tag, 1);
         }
 
         return $tag;

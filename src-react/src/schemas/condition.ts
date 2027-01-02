@@ -29,6 +29,8 @@ export const ConditionSubValueSchema = z.object({
     label: z.string(),
     /** Not offered; shown only as a rule's saved value. */
     hidden: z.boolean().optional(),
+    /** Set by the search endpoint for a saved id that no longer exists. */
+    unavailable: z.boolean().optional(),
 });
 
 export const ConditionValueType = z.enum(['none', 'select', 'search']);
@@ -38,7 +40,11 @@ export const ConditionTypeSchema = z.object({
     label: z.string(),
     value_type: ConditionValueType,
     sub_values: z.array(ConditionSubValueSchema),
-    search: z.record(z.string(), z.unknown()).optional(),
+    // PHP encodes the empty default config as `[]`, so read an array as "no config".
+    search: z.preprocess(
+        (value) => (Array.isArray(value) ? undefined : value),
+        z.record(z.string(), z.unknown()).optional(),
+    ),
     is_placeholder: z.boolean(),
     requires_value: z.boolean().optional(),
 });

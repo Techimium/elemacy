@@ -5,9 +5,7 @@ namespace Elemacy\Modules\DynamicTags\Tags\Acf;
 use Elemacy\Loop\LoopContext;
 use Elementor\Controls_Manager;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * The ACF tags' "Loop Level" choice: read the field from the current loop item

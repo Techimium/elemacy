@@ -10,9 +10,7 @@ use Elemacy\Modules\LoopBuilder\Widgets\Controls\PaginationStyleSection;
 use Elemacy\Modules\LoopBuilder\Widgets\PostWidget;
 use Elementor\Controls_Manager;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Posts as a grid, list or masonry of cards, with no template to build.

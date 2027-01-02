@@ -29,7 +29,7 @@ class ModuleController
 
         return Response::create()->json([
             'data' => $module_manager->to_array(),
-            'message' => esc_html__('Modules fetched successfully', 'elemacy'),
+            'message' => __('Modules fetched successfully', 'elemacy'),
         ]);
     }
 
@@ -68,7 +68,7 @@ class ModuleController
         }
 
         return Response::create()->json([
-            'message' => esc_html__('Module toggled successfully', 'elemacy'),
+            'message' => __('Module toggled successfully', 'elemacy'),
         ]);
     }
 }

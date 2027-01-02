@@ -310,7 +310,7 @@ Elementor editor ajax actions (sent through Elementor's own `elementor_ajax` req
 
 What Pro and third-party add-ons may build on: the hooks in § Public hook inventory, the registration and service contracts below, and the admin and browser entry points. These, and any other Free class, method or function that a released Pro uses, follow the deprecation policy. Everything else may change in any release.
 
-`tests/architecture/check.php` (rule 8) fails when an interface breaks the naming convention, and when Pro's source names a Free class, interface or trait that Free does not declare. It reads only the Pro checkout beside Free, so before changing anything older Pro releases may use, search them too (§ Deprecation policy).
+Every Free class, interface and trait Pro names is listed in `tests/architecture/pro-uses.php`. `tests/architecture/check.php` (rule 8) fails when an interface breaks the naming convention, when Free stops declaring a listed symbol (with or without Pro beside it), and, with Pro's checkout beside Free (Pro's CI), when Pro names a Free symbol that Free does not declare or that is not listed. A Pro change that uses a new Free class adds it to the list in the Free commit Pro pins. Never remove an entry while a supported Pro release uses it; before changing a listed symbol, search older Pro releases too (§ Deprecation policy).
 
 ### Reaching Free's services
 

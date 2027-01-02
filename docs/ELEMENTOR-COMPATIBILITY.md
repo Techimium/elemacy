@@ -75,7 +75,7 @@ Tested up to Elementor **4.4.4**, the version the 1.0.0 suites ran on and the va
 | `Elementor\Element_Base` (type hint only) | `Modules/CustomCss/Services/CustomCssManager.php` | Public | N/A | Custom CSS module fast-harness tests |
 | `do_action('elementor/controls/register', $controls_manager)` | `QueryControlManager.php::register_hooks` | Public | N/A | `tests/php/run.php` |
 | `do_action('elementor/ajax/register_actions', $ajax_manager)` (`Elementor\Core\Common\Modules\Ajax\Module`, untyped param) | `QueryControlManager.php::register_ajax_actions` | Public | N/A | `tests/php/run.php` |
-| `do_action('elementor/editor/after_enqueue_scripts', ...)` | `QueryControlManager.php`, `Elementor/Preview/{PreviewAssets,PreviewManager}.php`, `Modules/CustomCss/Services/FrontendAssets.php` | Public | N/A | Editor-asset fast-harness tests |
+| `do_action('elementor/editor/after_enqueue_scripts', ...)` | `QueryControlManager.php`, `Elementor/Preview/{PreviewAssets,PreviewManager}.php`, `Modules/CustomCss/Services/EditorAssets.php` | Public | N/A | Editor-asset fast-harness tests |
 | `do_action('elementor/widgets/register', $widgets_manager)` | `Widgets/WidgetRegistry.php` | Public | N/A | Every widget-registration test, both harnesses |
 | `do_action('elementor/documents/register', $documents_manager)` | Document-type registration (Popup, Theme Builder, block library types) | Public | N/A | `document-lifecycle.php`, `library-persistence.php` |
 | `do_action('elementor/dynamic_tags/{before,after}_render', ...)` | Dynamic Tags module wiring | Public | N/A | `tests/php/run.php` |

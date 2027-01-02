@@ -3,7 +3,7 @@ import Page from "@/components/layout/page";
 import PageHeader from "@/components/layout/page-header";
 import { useModulesQuery } from "@/services/module";
 import Spinner from "@/components/spinner";
-import { ModuleCard } from "./components/module-card";
+import { ModuleCard } from "@/features/modules/components/module-card";
 
 export default function Modules() {
     const { data: modules, isLoading } = useModulesQuery();

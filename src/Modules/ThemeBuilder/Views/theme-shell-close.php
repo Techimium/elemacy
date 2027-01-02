@@ -4,9 +4,7 @@
  * footer-side replacement prints after the Footer template.
  */
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 ?>
 
 <?php wp_footer(); ?>

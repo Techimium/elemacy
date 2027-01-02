@@ -5,9 +5,7 @@ namespace Elemacy\Widgets\Services;
 use Elemacy\Widgets\NavMenu\BreakpointStyles;
 use Elemacy\Widgets\Support\WidgetAssets;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Registers the front-end styles and scripts of the general widgets.

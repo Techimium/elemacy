@@ -5,9 +5,7 @@ use Elementor\Core\DynamicTags\Tag;
 use Elementor\Modules\DynamicTags\Module;
 use Elemacy\Modules\DynamicTags\Services\Woo;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that shows the average rating of the current product.

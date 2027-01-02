@@ -3,10 +3,9 @@ namespace Elemacy\Modules\DynamicTags\Tags\Base;
 
 use Elementor\Core\DynamicTags\Data_Tag;
 use Elementor\Modules\DynamicTags\Module;
+use Elemacy\Support\Utils;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * Dynamic tag that supplies the site logo image.
@@ -69,7 +68,7 @@ class SiteLogo extends Data_Tag
         if ($image) {
             $url = $image[0];
         } else {
-            $url = ELEMACY_URL . 'assets/frontend/images/logo-placeholder.png';
+            $url = Utils::get_plugin_url('assets/frontend/images/logo-placeholder.png');
         }
 
         return [

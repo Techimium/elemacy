@@ -269,17 +269,17 @@ class Route
 
             return $pipeline($request);
         } catch (AuthorizationException $exception) {
-            return new WP_Error('rest_forbidden', $exception->getMessage(), ['status' => Response::FORBIDDEN]);
+            return new WP_Error('rest_forbidden', ApiExceptionHandler::plain_message($exception), ['status' => Response::FORBIDDEN]);
         } catch (ValidationException $exception) {
-            return new WP_Error('rest_invalid_request', $exception->getMessage(), [
+            return new WP_Error('rest_invalid_request', ApiExceptionHandler::plain_message($exception), [
                 'status' => Response::UNPROCESSABLE_ENTITY,
                 'errors' => $exception->get_errors(),
             ]);
         } catch (HttpException $exception) {
             $status = (int) $exception->getCode();
-            return new WP_Error('rest_request_rejected', $exception->getMessage(), ['status' => $status >= 400 && $status <= 599 ? $status : Response::INTERNAL_SERVER_ERROR]);
+            return new WP_Error('rest_request_rejected', ApiExceptionHandler::plain_message($exception), ['status' => $status >= 400 && $status <= 599 ? $status : Response::INTERNAL_SERVER_ERROR]);
         } catch (Throwable $exception) {
-            return new WP_Error('rest_error', esc_html__('Something went wrong. Please try again.', 'elemacy'), ['status' => Response::INTERNAL_SERVER_ERROR]);
+            return new WP_Error('rest_error', __('Something went wrong. Please try again.', 'elemacy'), ['status' => Response::INTERNAL_SERVER_ERROR]);
         }
     }
 

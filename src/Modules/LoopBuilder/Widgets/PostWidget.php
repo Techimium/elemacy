@@ -18,9 +18,7 @@ use Elementor\Group_Control_Typography;
 use Elementor\Plugin;
 use Elementor\Repeater;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * What Post Grid and Post Carousel share: post-based sources only, the card's

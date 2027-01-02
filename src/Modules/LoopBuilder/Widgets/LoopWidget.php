@@ -34,9 +34,7 @@ use Elementor\Controls_Manager;
 use Elementor\Plugin;
 use Elemacy\Widgets\BaseWidget;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 /**
  * What every loop widget shares: the Query section its data sources contribute

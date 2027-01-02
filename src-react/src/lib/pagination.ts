@@ -1,3 +1,4 @@
+import { __ } from "@wordpress/i18n";
 import { z } from "zod";
 
 /** Pagination totals returned alongside a page of results, under the response `data`. */
@@ -33,7 +34,7 @@ export function parsePage<T>(itemSchema: z.ZodType<T>, payload: unknown): Page<T
 
     if (!result.success) {
         console.error("[Elemacy] Unexpected paginated response shape:", result.error.issues, payload);
-        throw new Error("Unexpected response from the server.");
+        throw new Error(__("Unexpected response from the server.", "elemacy"));
     }
 
     return result.data;

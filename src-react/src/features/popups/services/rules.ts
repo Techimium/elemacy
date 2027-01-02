@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api';
-import type { RuleType } from '@/features/popups/schemas/trigger-rule-types';
+import { z } from 'zod';
+import { apiClient, parseResponse } from '@/lib/api';
+import { RuleTypeSchema, type RuleType } from '@/features/popups/schemas/trigger-rule-types';
 
 const fetchRuleTypes = async (): Promise<RuleType[]> => {
     const response = await apiClient.get('popups/rules');
-    return response.data?.data ?? [];
+    return parseResponse(z.array(RuleTypeSchema), response.data?.data ?? []);
 };
 
 /** Available advanced-rule types (with their param schemas) for the Rules panel. */

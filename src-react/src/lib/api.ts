@@ -1,4 +1,5 @@
 import axios from "axios";
+import { __ } from "@wordpress/i18n";
 import { toast } from "sonner";
 import type { z } from "zod";
 
@@ -16,7 +17,7 @@ function parseResponse<T>(schema: z.ZodType<T>, data: unknown): T {
 
     if (!result.success) {
         console.error("[Elemacy] Unexpected API response shape:", result.error.issues, data);
-        throw new Error("Unexpected response from the server.");
+        throw new Error(__("Unexpected response from the server.", "elemacy"));
     }
 
     return result.data;
@@ -42,7 +43,7 @@ apiClient.interceptors.response.use(
         return response;
     },
     (error) => {
-        const message = error.response?.data?.message || error.message || "An unknown error occurred";
+        const message = error.response?.data?.message || error.message || __("An unknown error occurred", "elemacy");
         toast.error(message);
         return Promise.reject(error);
     }

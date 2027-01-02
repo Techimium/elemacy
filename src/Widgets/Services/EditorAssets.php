@@ -5,9 +5,7 @@ namespace Elemacy\Widgets\Services;
 use Elemacy\Support\Brand;
 use Elemacy\Support\Utils;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
  * Loads the widget styles used inside the Elementor editor.

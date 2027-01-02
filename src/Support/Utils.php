@@ -30,7 +30,7 @@ class Utils
     {
         $page = isset($_GET['page']) ? sanitize_key($_GET['page']) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        return is_admin() && isset($page) && $page === 'elemacy';
+        return is_admin() && $page === 'elemacy';
     }
 
     /**

@@ -1,6 +1,7 @@
 # Running the tests in a Claude Code cloud session
 
-Not yet tried in a real cloud session; the same scripts have been run locally from clean downloads.
+Tried in a cloud session that runs as root with MariaDB preinstalled: `setup.sh` replaces MariaDB
+with MySQL 8 (the private test database needs it), and `env.sh` lets WP-CLI run as root.
 
 ## Set up the environment once (claude.ai/code, environment settings)
 - Network access: **Limited**, with **Allow package managers** ticked.
