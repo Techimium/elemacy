@@ -67,6 +67,28 @@ const Dashboard = () => {
                     <div className="absolute -bottom-10 right-1/4 w-64 h-64 bg-fuchsia-400/20 rounded-full blur-3xl opacity-40" />
                 </div>
 
+                {/* Intro video */}
+                <div className="rounded-3xl overflow-hidden shadow-lg border border-gray-200 bg-white">
+                    <div className="p-6 border-b border-gray-100 flex items-center gap-3">
+                        <div className="p-2.5 rounded-xl bg-indigo-50">
+                            <Video className="h-5 w-5 text-indigo-600" />
+                        </div>
+                        <div>
+                            <div className="text-lg font-bold text-gray-900">{__('Getting started with Elemacy', 'elemacy')}</div>
+                            <div className="text-sm text-gray-500">{__('A quick tour of the plugin and its features.', 'elemacy')}</div>
+                        </div>
+                    </div>
+                    <div className="aspect-video bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+                        <div className="flex flex-col items-center gap-3 text-gray-400">
+                            <Video className="h-12 w-12" />
+                            <span className="text-base font-medium">{__('Video coming soon', 'elemacy')}</span>
+                        </div>
+                        {/* When the video is ready, replace the placeholder above with:
+                        <iframe className="w-full h-full" src="https://www.youtube.com/embed/VIDEO_ID" title={__('Elemacy introduction', 'elemacy')} frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen></iframe>
+                        */}
+                    </div>
+                </div>
+
                 {/* Free features */}
                 <section>
                     <div className="mb-6">
