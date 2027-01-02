@@ -5,7 +5,9 @@ namespace Elemacy\Support;
 defined('ABSPATH') || exit;
 
 /**
- * @internal
+ * Provides the Elemacy logo mark as SVG for the admin and the editor.
+ *
+ * @since 1.0.0
  */
 class Brand
 {
@@ -13,6 +15,8 @@ class Brand
      * The selected Elemacy bracket mark, normalized to an 80×80 viewBox. Kept as a single
      * source so every place that shows the logo (admin menu, Elementor section
      * headings, …) stays in sync. Fills are omitted here so callers can colorize.
+     *
+     * @since 1.0.0
      */
     protected static function mark_paths(): string
     {
@@ -20,7 +24,11 @@ class Brand
             . '<path d="M21 19.5H59V27H29V36H53V43.5H29V53H59V60.5H21Z"/>';
     }
 
-    /** Standalone mark for notices and other HTML surfaces. */
+    /**
+     * Standalone mark for notices and other HTML surfaces.
+     *
+     * @since 1.0.0
+     */
     public static function svg_mark(int $size = 20, string $color = 'currentColor'): string
     {
         return sprintf(
@@ -32,7 +40,11 @@ class Brand
         );
     }
 
-    /** White badge; WordPress recolors the fill for its admin menu states. */
+    /**
+     * White badge; WordPress recolors the fill for its admin menu states.
+     *
+     * @since 1.0.0
+     */
     public static function data_uri(): string
     {
         return 'data:image/svg+xml;base64,' . base64_encode(self::svg_mark(20, 'white')); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- The admin menu icon must be a data URI of the plugin's own SVG.
@@ -42,6 +54,8 @@ class Brand
      * Inline brand mark for markup rendered as HTML — e.g. Elementor section
      * labels, which print the label through an unescaped Mustache (`{{{
      * data.label }}}`), so SVG is safe there.
+     *
+     * @since 1.0.0
      */
     public static function inline_mark(int $size = 13): string
     {

@@ -10,13 +10,22 @@ defined('ABSPATH') || exit;
  * template presently rendering a nested loop item — rather than merely a
  * published document ID a request happens to reference.
  *
- * @api
+ * @since 1.0.0
  */
 interface PlacementResolverInterface
 {
+    /**
+     * Returns the key that identifies this kind of placement.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string;
 
     /**
+     * Returns host facts if this placement is serving the owner, else null.
+     *
+     * @since 1.0.0
+     *
      * @param int $owner_id Owner document ID, already passing PublicRenderPolicy::assert_owner().
      * @return array|null Independently-verified host facts when this placement is the one
      *                     actively serving $owner_id right now, else null.

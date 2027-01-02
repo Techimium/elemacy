@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { __ } from '@wordpress/i18n';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -24,6 +25,8 @@ interface ParamFieldsProps {
     schema: ParamDescriptor[];
     params: Params;
     onChange: (params: Params) => void;
+    /** Validation messages by param key. */
+    errors?: Record<string, string>;
 }
 
 /**
@@ -31,7 +34,7 @@ interface ParamFieldsProps {
  * `params[key]`. Shared by trigger-row and rule-row so the two stay identical.
  * Fields stack full-width to match the rest of the popup form.
  */
-export function ParamFields({ schema, params, onChange }: ParamFieldsProps) {
+export function ParamFields({ schema, params, onChange, errors = {} }: ParamFieldsProps) {
     if (schema.length === 0) return null;
 
     const setParam = (key: string, value: unknown) => onChange({ ...params, [key]: value });
@@ -39,12 +42,19 @@ export function ParamFields({ schema, params, onChange }: ParamFieldsProps) {
     return (
         <div className="space-y-4">
             {schema.map((descriptor) => (
-                <ParamField
-                    key={descriptor.key}
-                    descriptor={descriptor}
-                    value={params[descriptor.key]}
-                    onChange={(value) => setParam(descriptor.key, value)}
-                />
+                <div key={descriptor.key} className="space-y-1">
+                    <ParamField
+                        descriptor={descriptor}
+                        value={params[descriptor.key]}
+                        invalid={Boolean(errors[descriptor.key])}
+                        onChange={(value) => setParam(descriptor.key, value)}
+                    />
+                    {errors[descriptor.key] && (
+                        <p className="text-sm text-destructive" role="alert" data-testid={`popup-param-error-${descriptor.key}`}>
+                            {errors[descriptor.key]}
+                        </p>
+                    )}
+                </div>
             ))}
         </div>
     );
@@ -53,13 +63,17 @@ export function ParamFields({ schema, params, onChange }: ParamFieldsProps) {
 function ParamField({
     descriptor,
     value,
+    invalid,
     onChange,
 }: {
     descriptor: ParamDescriptor;
     value: unknown;
+    invalid: boolean;
     onChange: (value: unknown) => void;
 }) {
     const label = descriptor.label ?? descriptor.key;
+    // Ties each label to its control, so it names the field for assistive technology.
+    const id = useId();
 
     // Inputs deliberately carry no `type` attribute: WordPress admin's forms.css
     // styles input[type=text|number|…] (unlayered, so it outranks our utility
@@ -69,11 +83,12 @@ function ParamField({
         case 'number':
             return (
                 <div className="space-y-2">
-                    <Label>
+                    <Label htmlFor={id}>
                         {label}
                         {descriptor.unit ? ` (${descriptor.unit})` : ''}
                     </Label>
                     <Input
+                        id={id}
                         inputMode="numeric"
                         value={typeof value === 'number' ? value : ''}
                         onChange={(event) => {
@@ -91,9 +106,11 @@ function ParamField({
         case 'text':
             return (
                 <div className="space-y-2">
-                    <Label>{label}</Label>
+                    <Label htmlFor={id}>{label}</Label>
                     <Input
+                        id={id}
                         value={typeof value === 'string' ? value : ''}
+                        aria-invalid={invalid || undefined}
                         onChange={(event) => onChange(event.target.value)}
                     />
                 </div>
@@ -113,12 +130,12 @@ function ParamField({
         case 'select':
             return (
                 <div className="space-y-2">
-                    <Label>{label}</Label>
+                    <Label htmlFor={id}>{label}</Label>
                     <Select
                         value={typeof value === 'string' && value !== '' ? value : undefined}
                         onValueChange={onChange}
                     >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger id={id} className="w-full">
                             <SelectValue placeholder={__('Select…', 'elemacy')} />
                         </SelectTrigger>
                         <SelectContent>
@@ -135,8 +152,8 @@ function ParamField({
         case 'boolean':
             return (
                 <div className="flex items-center justify-between">
-                    <Label>{label}</Label>
-                    <Switch checked={value === true} onCheckedChange={onChange} />
+                    <Label htmlFor={id}>{label}</Label>
+                    <Switch id={id} checked={value === true} onCheckedChange={onChange} />
                 </div>
             );
 

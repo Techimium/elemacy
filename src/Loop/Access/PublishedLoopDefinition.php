@@ -9,22 +9,56 @@ use Elemacy\Loop\Contracts\ItemPresenterInterface;
 /**
  * Saved authoring definition, independent of Elementor widget instances.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PublishedLoopDefinition
 {
-    /** @var int */
+    /**
+     * ID of the document that holds the widget.
+     *
+     * @since 1.0.0
+     *
+     * @var int
+     */
     private int $owner_id;
-    /** @var string */
+    /**
+     * Elementor ID of the saved widget.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $widget_id;
-    /** @var ItemPresenterInterface */
+    /**
+     * Presenter that renders the widget's items.
+     *
+     * @since 1.0.0
+     *
+     * @var ItemPresenterInterface
+     */
     private ItemPresenterInterface $presenter;
-    /** @var array */
+    /**
+     * Saved settings of the widget.
+     *
+     * @since 1.0.0
+     *
+     * @var array
+     */
     private array $settings;
-    /** @var string */
+    /**
+     * Revision hash of the owner document for this widget.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $fingerprint;
 
     /**
+     * Sets up the saved definition of one loop widget.
+     *
+     * @since 1.0.0
+     *
      * @param int                    $owner_id Authoring document ID.
      * @param string                 $widget_id Saved widget identity.
      * @param ItemPresenterInterface $presenter What the saved widget renders its items with, already checked.
@@ -40,37 +74,73 @@ final class PublishedLoopDefinition
         $this->fingerprint = $fingerprint;
     }
 
-    /** @return int */
+    /**
+     * Returns the ID of the document that holds the widget.
+     *
+     * @since 1.0.0
+     *
+     * @return int
+     */
     public function owner_id(): int
     {
         return $this->owner_id;
     }
 
-    /** @return string */
+    /**
+     * Returns the saved widget's Elementor ID.
+     *
+     * @since 1.0.0
+     *
+     * @return string
+     */
     public function widget_id(): string
     {
         return $this->widget_id;
     }
 
-    /** @return ItemPresenterInterface */
+    /**
+     * Returns the presenter that renders the widget's items.
+     *
+     * @since 1.0.0
+     *
+     * @return ItemPresenterInterface
+     */
     public function presenter(): ItemPresenterInterface
     {
         return $this->presenter;
     }
 
-    /** @return array */
+    /**
+     * Returns the widget's saved settings.
+     *
+     * @since 1.0.0
+     *
+     * @return array
+     */
     public function settings(): array
     {
         return $this->settings;
     }
 
-    /** @return string */
+    /**
+     * Returns the revision hash of the saved definition.
+     *
+     * @since 1.0.0
+     *
+     * @return string
+     */
     public function fingerprint(): string
     {
         return $this->fingerprint;
     }
 
-    /** @return string */
+    /**
+     * Returns the saved data source key, posts by default.
+     *
+     * @since 1.0.0
+     *
+     * @return string
+     */
     public function source_key(): string
     {
         return $this->settings['data_source'] ?? 'posts';

@@ -117,4 +117,73 @@ final class ArchiveConditionsTest extends IntegrationTestCase
         self::assertTrue($this->archive_matches('post'));
         self::assertFalse($this->archive_matches(self::BOOK));
     }
+
+    public function testTheValuesOfferPostTypesWithArchivesAndLabelTheAllChoice(): void
+    {
+        $values = ConditionManager::instance()->get('archive/post_type')->get_sub_values();
+        $offered = array_column(array_filter($values, static fn (array $v): bool => empty($v['hidden'])), 'label', 'value');
+        $hidden = array_column(array_filter($values, static fn (array $v): bool => !empty($v['hidden'])), 'value');
+
+        self::assertSame('', $values[0]['value'], 'The All choice comes first.');
+        self::assertSame('All archives (blog, categories, tags, dates, authors)', $values[0]['label']);
+        self::assertArrayHasKey('post', $offered);
+        self::assertArrayHasKey(self::BOOK, $offered, 'A type with an archive is offered.');
+        self::assertArrayNotHasKey('page', $offered, 'Pages have no archive.');
+        self::assertContains('page', $hidden, 'Pages stay known, for rules saved earlier.');
+    }
+
+    public function testARuleSavedForPagesKeepsItsLabelAndBehaviour(): void
+    {
+        $rule = ConditionRuleDTO::from_array(['id' => 'r1', 'type' => 'archive/post_type', 'operator' => 'include', 'value' => 'page']);
+        $summary = (new \Elemacy\Modules\ThemeBuilder\Services\TemplateDisplaySummary())->describe(0, 'archive', 'draft', [$rule]);
+
+        self::assertStringEndsWith(': Page', $summary['summary'][0]);
+
+        $this->request->visit('/?post_type=page');
+        self::assertFalse(ConditionManager::instance()->get('archive/post_type')->check($rule), 'As before, no page archive matches.');
+    }
+
+    public function testAllArchivesLeavesWooCommerceProductArchivesAlone(): void
+    {
+        // Registered like WooCommerce does, so the rule holds whether or not
+        // WooCommerce itself is installed on the test site.
+        $registered = !post_type_exists('product');
+        if ($registered) {
+            register_post_type('product', ['public' => true, 'has_archive' => 'elemacy-test-shop', 'label' => 'Products']);
+            register_taxonomy('product_cat', ['product'], ['public' => true, 'query_var' => true, 'rewrite' => ['slug' => 'elemacy-test-product-category']]);
+        }
+
+        try {
+            $category = $this->term('product_cat', 'Shirts');
+            $this->post('product', $category, 'product_cat');
+
+            $this->request->visit((string) get_post_type_archive_link('product'));
+            self::assertTrue(is_post_type_archive('product'), 'Sanity: the shop.');
+            self::assertFalse($this->archive_matches(''), '"All archives" does not take over the shop.');
+            self::assertTrue($this->archive_matches('product'), 'A template that targets Products still matches it.');
+
+            $this->request->visit((string) get_term_link($category, 'product_cat'));
+            self::assertTrue(is_tax('product_cat'), 'Sanity: a product category.');
+            self::assertFalse($this->archive_matches(''), '"All archives" does not take over a product category.');
+            self::assertTrue($this->archive_matches('product'));
+
+            $news = wp_insert_term('Blog news ' . wp_generate_password(6, false), 'category');
+            self::assertIsArray($news);
+            $this->terms[(int) $news['term_id']] = 'category';
+            $this->post('post', (int) $news['term_id'], 'category');
+            $this->request->visit((string) get_term_link((int) $news['term_id'], 'category'));
+            self::assertTrue(is_category(), 'Sanity: a blog category.');
+            self::assertTrue($this->archive_matches(''), '"All archives" still covers blog categories.');
+        } finally {
+            if ($registered) {
+                $this->request->restore();
+                foreach (array_keys($this->terms, 'product_cat', true) as $id) {
+                    wp_delete_term($id, 'product_cat');
+                    unset($this->terms[$id]);
+                }
+                unregister_taxonomy('product_cat');
+                unregister_post_type('product');
+            }
+        }
+    }
 }

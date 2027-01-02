@@ -10,10 +10,15 @@ use Elemacy\Http\Resource;
 /**
  * Serializes a single trigger (TriggerInterface) for the admin app.
  *
- * @internal
+ * @since 1.0.0
  */
 class TriggerTypeResource extends Resource
 {
+    /**
+     * Returns the trigger type's name, label, settings schema and availability.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [

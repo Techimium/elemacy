@@ -10,12 +10,22 @@ use Elemacy\Widgets\NavMenu\NavMenu;
 /**
  * Style > Toggle Button: the hamburger that opens the mobile dropdown.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ToggleStyleSection
 {
+    /**
+     * CSS selector of the menu toggle button.
+     *
+     * @since 1.0.0
+     */
     private const TOGGLE = '{{WRAPPER}} .elemacy-nav-menu__toggle';
 
+    /**
+     * Adds the Toggle Button style section to the Nav Menu widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(NavMenu $widget): void
     {
         $widget->start_controls_section('style_toggle', [

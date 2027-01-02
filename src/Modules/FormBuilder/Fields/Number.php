@@ -12,22 +12,42 @@ defined('ABSPATH') || exit;
  * A number, optionally bounded and stepped. With no step any decimal is
  * allowed (the input gets step="any"), matching what the browser enforces.
  *
- * @internal
+ * @since 1.0.0
  */
 final class Number extends AbstractFieldType
 {
+    /**
+     * Regular expression a submitted number must match.
+     *
+     * @since 1.0.0
+     */
     private const PATTERN = '/\A-?(\d+|\d*\.\d+)([eE][-+]?\d+)?\z/';
 
+    /**
+     * Returns the Number field type's saved key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'number';
     }
 
+    /**
+     * Returns the Number field type's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return __('Number', 'elemacy');
     }
 
+    /**
+     * Returns the Number field's placeholder, required, min, max and step settings.
+     *
+     * @since 1.0.0
+     */
     public function settings(): array
     {
         return [
@@ -39,11 +59,21 @@ final class Number extends AbstractFieldType
         ];
     }
 
+    /**
+     * Returns the number input type.
+     *
+     * @since 1.0.0
+     */
     protected function input_type(): string
     {
         return 'number';
     }
 
+    /**
+     * Returns the placeholder, min, max and step attributes of the input.
+     *
+     * @since 1.0.0
+     */
     protected function input_attributes(Field $field): array
     {
         $step = self::bound($field, 'field_step');
@@ -56,6 +86,11 @@ final class Number extends AbstractFieldType
         ];
     }
 
+    /**
+     * Checks that the value is a number within the bounds and on an allowed step.
+     *
+     * @since 1.0.0
+     */
     protected function check(Field $field, string $value): FieldResult
     {
         $value = trim($value);
@@ -90,7 +125,11 @@ final class Number extends AbstractFieldType
         return FieldResult::valid($value);
     }
 
-    /** An authored numeric setting as a string, or '' when empty or not numeric. */
+    /**
+     * An authored numeric setting as a string, or '' when empty or not numeric.
+     *
+     * @since 1.0.0
+     */
     private static function bound(Field $field, string $key): string
     {
         $value = $field->text($key);

@@ -8,12 +8,13 @@ defined('ABSPATH') || exit;
  * Validates that a value is an array.
  *
  * @since 1.0.0
- * @api
  */
 class ArrayRule extends BaseRule
 {
     /**
      * Check for strict data type
+     *
+     * @since 1.0.0
      *
      * @var bool
      */
@@ -21,6 +22,8 @@ class ArrayRule extends BaseRule
 
     /**
      * Check if the value is a valid array.
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -31,6 +34,8 @@ class ArrayRule extends BaseRule
 
     /**
      * Get the error message for an invalid array value.
+     *
+     * @since 1.0.0
      *
      * @return string
      */

@@ -57,6 +57,8 @@ final class PublishedLoopDefinitionTest extends IntegrationTestCase
                 $tree[0]['elements'][] = $tree[0]['elements'][0];
             } elseif ($case === 'owner_draft' || $case === 'owner_private') {
                 wp_update_post(['ID' => $owner, 'post_status' => substr($case, 6)]);
+            } elseif ($case === 'valid_draft_preview' || $case === 'draft_preview_subscriber') {
+                wp_update_post(['ID' => $owner, 'post_status' => 'draft']);
             } elseif ($case === 'owner_protected') {
                 wp_update_post(['ID' => $owner, 'post_password' => 'fixture-password']);
             } elseif ($case === 'wrong_elementor_type') {
@@ -88,7 +90,17 @@ final class PublishedLoopDefinitionTest extends IntegrationTestCase
                 $registry->replace($observed[$key]);
             }
             add_filter('elementor/frontend/builder_content_data', $observe_render);
-            wp_set_current_user(0);
+            // A draft's preview is served to a signed-in user who may read it;
+            // every other case asks as a visitor.
+            if ($case === 'valid_draft_preview') {
+                // The administrator from setUp().
+            } elseif ($case === 'draft_preview_subscriber') {
+                $subscriber = wp_insert_user(['user_login' => 'elemacy_preview_sub_' . wp_generate_password(6, false), 'user_pass' => wp_generate_password(), 'role' => 'subscriber']);
+                self::assertIsInt($subscriber);
+                wp_set_current_user($subscriber);
+            } else {
+                wp_set_current_user(0);
+            }
             $request = PublicLoopRequest::from_json(wp_json_encode([
                 'version' => 1, 'owner_id' => $owner, 'widget_id' => $widget,
                 'page' => 1, 'fingerprint' => $fingerprint,
@@ -117,6 +129,10 @@ final class PublishedLoopDefinitionTest extends IntegrationTestCase
                     $exception->get_errors()['code']);
             }
         } finally {
+            if (isset($subscriber) && is_int($subscriber)) {
+                require_once ABSPATH . 'wp-admin/includes/user.php';
+                wp_delete_user($subscriber);
+            }
             remove_filter('elementor/frontend/builder_content_data', $observe_render);
             $property = new \ReflectionProperty($registry, 'sources');
             $property->setAccessible(true);
@@ -129,7 +145,7 @@ final class PublishedLoopDefinitionTest extends IntegrationTestCase
     {
         $cases = [];
         foreach (['valid', 'valid_string_reference', 'absent_widget', 'container_id', 'other_widget_type',
-            'carousel_widget_type', 'duplicate_widget_id', 'owner_draft', 'owner_private', 'owner_protected', 'template_draft',
+            'carousel_widget_type', 'duplicate_widget_id', 'owner_draft', 'owner_private', 'owner_protected', 'valid_draft_preview', 'draft_preview_subscriber', 'template_draft',
             'template_private', 'template_protected', 'template_wrong_type', 'template_wrong_group',
             'wrong_elementor_type', 'array_reference', 'overflow_reference', 'null_source', 'malformed_tree', 'stale'] as $case) {
             $cases[$case] = [$case];

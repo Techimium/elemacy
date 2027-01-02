@@ -11,10 +11,15 @@ use Elementor\Group_Control_Typography;
 /**
  * Style > Pagination for every paginated list widget.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PaginationStyleSection
 {
+    /**
+     * Adds the pagination style controls to the widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(BaseWidget $widget): void
     {
         $widget->start_controls_section(
@@ -73,6 +78,11 @@ final class PaginationStyleSection
             [
                 'label' => esc_html__('Items Gap', 'elemacy'),
                 'type' => Controls_Manager::SLIDER,
+                // Page numbers run together ("1234") without one.
+                'default' => [
+                    'unit' => 'px',
+                    'size' => 8,
+                ],
                 'range' => [
                     'px' => [
                         'min' => 0,

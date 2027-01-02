@@ -14,8 +14,10 @@ use Elemacy\Modules\Popups\Services\PopupService;
 use Elemacy\Modules\Popups\Services\RuleManager;
 use Elemacy\Modules\Popups\Services\TriggerManager;
 use Elemacy\Tests\Integration\Fixtures\LibraryDocument;
+use Elemacy\Tests\Integration\Fixtures\RealRestRoutes;
 
 require_once __DIR__ . '/IntegrationTestCase.php';
+require_once __DIR__ . '/fixtures/RealRestRoutes.php';
 
 /**
  * design.md D5/task 4.4: an unavailable saved condition/rule/trigger
@@ -29,7 +31,17 @@ require_once __DIR__ . '/IntegrationTestCase.php';
  */
 final class AvailabilityRepairRoundTripTest extends IntegrationTestCase
 {
+    use RealRestRoutes;
+
     private array $posts = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The admin API test calls the real routes; an earlier test class
+        // can leave the shared REST server without them.
+        $this->boot_real_routes();
+    }
 
     protected function tearDown(): void
     {
@@ -39,6 +51,7 @@ final class AvailabilityRepairRoundTripTest extends IntegrationTestCase
             }
         } finally {
             $this->posts = [];
+            $this->restore_rest_server();
             parent::tearDown();
         }
     }
@@ -76,6 +89,43 @@ final class AvailabilityRepairRoundTripTest extends IntegrationTestCase
             ConditionManager::instance()->get_availability('elemacy_fixture/totally_unregistered_condition')->is_unavailable(),
             'The unknown identifier must still be reported unavailable after the round-trip, not silently adopted as valid.'
         );
+    }
+
+    public function testAConditionRuleKeepsParametersThisReleaseDoesNotKnowThroughTheRepositoryAndTheAdminApi(): void
+    {
+        $template = $this->documents->create('Rule parameters template', 'header', 'publish', LibraryDocument::heading('Rule parameters template'));
+        $this->posts[] = $template;
+
+        $stored = [
+            ['id' => 'p1', 'type' => 'general/entire_site', 'operator' => 'include', 'value' => '', 'params' => ['include_children' => true, 'note' => 'from a later release']],
+            ['id' => 'p2', 'type' => 'general/front_page', 'operator' => 'exclude', 'value' => ''],
+        ];
+
+        $repository = new ConditionRepository();
+        $repository->save($template, $stored);
+
+        self::assertSame($stored, ConditionRuleDTO::to_arrays($repository->get($template)), 'Parameters survive a save and load, and a rule without any keeps its four-field shape.');
+
+        // What the admin app loads, it sends back on any edit: a title-only
+        // update must leave the parameters in storage.
+        wp_set_current_user(get_user_by('login', 'elemacy_test_admin')->ID);
+        $read = json_decode((string) wp_json_encode(rest_do_request('/elemacy/v1/theme-builder/templates/' . $template)->get_data()), true)['data'];
+        self::assertSame($stored[0]['params'], $read['conditions'][0]['params'], 'The admin API hands the parameters to the editor.');
+
+        $update = new \WP_REST_Request('PUT', '/elemacy/v1/theme-builder/templates/' . $template);
+        $update->set_header('Content-Type', 'application/json');
+        $update->set_body((string) wp_json_encode([
+            'title'      => 'Rule parameters template, renamed',
+            'type'       => 'header',
+            'status'     => 'publish',
+            'conditions' => array_map(
+                static fn (array $rule): array => array_intersect_key($rule, array_flip(['id', 'type', 'operator', 'value', 'params'])),
+                $read['conditions']
+            ),
+        ]));
+
+        self::assertSame(200, rest_do_request($update)->get_status());
+        self::assertSame($stored, ConditionRuleDTO::to_arrays($repository->get($template)), 'An edit through the admin API keeps every parameter, including ones no registered condition declares.');
     }
 
     public function testPopupTitleOnlyUpdatePreservesUnavailableRulesAndTriggersByteEquivalently(): void

@@ -9,12 +9,16 @@ use Elemacy\Http\Exceptions\ValidationException;
 use Throwable;
 
 /**
- * @api
+ * Turns exceptions thrown by controllers into REST responses.
+ *
+ * @since 1.0.0
  */
 class ApiExceptionHandler
 {
     /**
      * Converts a controller-thrown exception into a REST response.
+     *
+     * @since 1.0.0
      *
      * @param Throwable $exception The exception raised while handling the request.
      * @return Response
@@ -23,7 +27,7 @@ class ApiExceptionHandler
     {
         if ($exception instanceof ValidationException) {
             $response = [
-                'message' => $exception->getMessage(),
+                'message' => static::plain_message($exception),
                 'errors' => $exception->get_errors(),
             ];
 
@@ -37,6 +41,8 @@ class ApiExceptionHandler
      * Builds the response for any non-ValidationException. HttpExceptions carry
      * a deliberate, client-safe message and status; everything else is logged
      * and replaced with a generic message.
+     *
+     * @since 1.0.0
      *
      * @param Throwable $exception The exception raised while handling the request.
      * @return Response
@@ -52,7 +58,7 @@ class ApiExceptionHandler
                 $status_code = Response::INTERNAL_SERVER_ERROR;
             }
 
-            return (new Response())->json(['message' => $exception->getMessage()], $status_code);
+            return (new Response())->json(['message' => static::plain_message($exception)], $status_code);
         }
 
         // Anything else is unexpected — never leak the raw message (it can carry
@@ -66,5 +72,18 @@ class ApiExceptionHandler
             ['message' => __('Something went wrong. Please try again.', 'elemacy')],
             Response::INTERNAL_SERVER_ERROR
         );
+    }
+
+    /**
+     * An exception's message as plain text for a JSON body. Messages are
+     * escaped where they are thrown, as WordPress coding standards require,
+     * but JSON is not HTML: the admin app escapes on display, so an escaped
+     * apostrophe in a translation would show as "&#039;".
+     *
+     * @since 1.0.0
+     */
+    public static function plain_message(Throwable $exception): string
+    {
+        return wp_specialchars_decode($exception->getMessage(), ENT_QUOTES);
     }
 }

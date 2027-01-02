@@ -16,14 +16,40 @@ use WP_Post;
 /**
  * Renders each item through the Loop Item template saved in `template_id`.
  *
- * @internal
+ * @since 1.0.0
  */
 final class TemplateItemPresenter implements ItemPresenterInterface
 {
+    /**
+     * Registry of template library types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     private TypeRegistry $types;
+    /**
+     * Policy that decides what visitors may see.
+     *
+     * @since 1.0.0
+     *
+     * @var PublicRenderPolicy
+     */
     private PublicRenderPolicy $policy;
+    /**
+     * Renderer used for each loop item.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopRenderer
+     */
     private LoopRenderer $renderer;
 
+    /**
+     * Sets up the type registry, public policy and item renderer.
+     *
+     * @since 1.0.0
+     */
     public function __construct(TypeRegistry $types, PublicRenderPolicy $policy, LoopRenderer $renderer)
     {
         $this->types = $types;
@@ -31,13 +57,21 @@ final class TemplateItemPresenter implements ItemPresenterInterface
         $this->renderer = $renderer;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function assert_public(array $settings): void
     {
         $this->assert_template($this->template_id($settings['template_id'] ?? null));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function describe_unavailable(array $settings): ?string
     {
         $template = get_post((int) ($settings['template_id'] ?? 0));
@@ -62,7 +96,11 @@ final class TemplateItemPresenter implements ItemPresenterInterface
         return null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function render_item(LoopItemInterface $item, array $settings, ItemPlacement $placement): bool
     {
         return $this->renderer->render_item(
@@ -76,6 +114,10 @@ final class TemplateItemPresenter implements ItemPresenterInterface
     }
 
     /**
+     * Throws unless the ID is a public, Elementor-built Loop Item template.
+     *
+     * @since 1.0.0
+     *
      * @param int $id Referenced loop template ID.
      * @return void
      * @throws ValidationException If the template cannot render publicly.
@@ -96,6 +138,10 @@ final class TemplateItemPresenter implements ItemPresenterInterface
     }
 
     /**
+     * Returns a saved template ID as a positive integer, or throws if invalid.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value Persisted Elementor SELECT2 value (integer or digits).
      * @return int
      * @throws ValidationException On malformed, absent or overflowing IDs.

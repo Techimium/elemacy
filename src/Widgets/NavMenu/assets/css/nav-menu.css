@@ -782,10 +782,21 @@ ul.elemacy-nav-menu__dropdown a:hover {
     --elemacy-nav-menu-height: 100vh;
 }
 
+/* The mobile dropdown opens over the page, right under the widget, instead
+   of pushing the content below it down; closed, it takes no room at all. */
+.elemacy-nav-menu--toggle {
+    position: relative;
+}
+
+.elemacy-nav-menu--toggle .elemacy-nav-menu__container.elemacy-nav-menu__dropdown {
+    inset-inline: 0;
+    position: absolute;
+    top: 100%;
+    z-index: 9997;
+}
+
 .elemacy-nav-menu--toggle .elemacy-nav-menu__toggle:not(.elemacy-nav-menu__toggle--active)+.elemacy-nav-menu__container {
-    max-height: 0;
-    overflow: hidden;
-    transform: scaleY(0);
+    display: none;
 }
 
 .elemacy-nav-menu--toggle .elemacy-nav-menu__toggle.elemacy-nav-menu__toggle--active+.elemacy-nav-menu__container {

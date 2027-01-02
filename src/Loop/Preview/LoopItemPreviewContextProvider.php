@@ -18,11 +18,15 @@ use Elemacy\Loop\Support\LoopLimits;
  * and loops nested in the template behave as they will on the page. Each frame
  * is pushed before it is entered, as LoopRenderer does.
  *
- * @internal
+ * @since 1.0.0
  */
 class LoopItemPreviewContextProvider implements PreviewContextProviderInterface
 {
     /**
+     * Pushes and enters a previewed item and its parents, returning those entered.
+     *
+     * @since 1.0.0
+     *
      * @param LoopItemInterface $item
      * @return LoopItemInterface[] The pushed and entered items, outermost first, carried back to leave().
      */
@@ -62,6 +66,10 @@ class LoopItemPreviewContextProvider implements PreviewContextProviderInterface
     }
 
     /**
+     * Exits and pops the previewed items, innermost first.
+     *
+     * @since 1.0.0
+     *
      * @param LoopItemInterface[] $context
      */
     public function leave($context): void
@@ -72,6 +80,11 @@ class LoopItemPreviewContextProvider implements PreviewContextProviderInterface
         }
     }
 
+    /**
+     * Checks whether a loop item is currently being rendered.
+     *
+     * @since 1.0.0
+     */
     public function is_inside_item(): bool
     {
         return null !== LoopContext::current();

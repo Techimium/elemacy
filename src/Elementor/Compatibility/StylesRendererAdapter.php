@@ -10,12 +10,24 @@ defined('ABSPATH') || exit;
  * its breakpoints configuration — "small adapters for
  * version-specific calls".
  *
- * @internal
+ * @since 1.0.0
  */
 class StylesRendererAdapter
 {
+    /**
+     * Checks which Elementor features are available.
+     *
+     * @since 1.0.0
+     *
+     * @var Capabilities
+     */
     protected Capabilities $capabilities;
 
+    /**
+     * Sets up the adapter with an Elementor capability checker.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?Capabilities $capabilities = null)
     {
         $this->capabilities = $capabilities ?? new Capabilities();
@@ -24,6 +36,8 @@ class StylesRendererAdapter
     /**
      * Whether the Atomic styles-renderer capability this adapter wraps is
      * actually present on the installed Elementor.
+     *
+     * @since 1.0.0
      */
     public function available(): bool
     {
@@ -34,6 +48,8 @@ class StylesRendererAdapter
      * Renders $styles (Atomic style definitions) as CSS text scoped under
      * $selector_prefix. Empty (never a fatal) when $styles is empty or the
      * Atomic styles-renderer capability is absent.
+     *
+     * @since 1.0.0
      *
      * @param array  $styles
      * @param string $selector_prefix

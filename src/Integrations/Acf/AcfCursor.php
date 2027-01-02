@@ -23,14 +23,24 @@ use Throwable;
  * One instance can be entered again while already entered (an ancestor read);
  * every enter()/isolate() is undone by its own exit().
  *
- * @internal
+ * @since 1.0.0
  */
 final class AcfCursor implements AcfRowCursorInterface
 {
-    /** @var array<int, array<int, array<string, mixed>>> One snapshot per active enter()/isolate(). */
+    /**
+     * Saved ACF loop stacks, one for each active enter or isolate call.
+     *
+     * @since 1.0.0
+     *
+     * @var array<int, array<int, array<string, mixed>>> One snapshot per active enter()/isolate().
+     */
     private array $snapshots = [];
 
     /**
+     * Moves ACF's row cursor to the row at the given path.
+     *
+     * @since 1.0.0
+     *
      * @param int|string                           $root The post ID or options-page ID the top-level field is stored on.
      * @param array<int, array{0: string, 1: int}> $path Field key and zero-based row index per level, outermost first.
      * @return bool False when the path no longer matches the stored rows; the cursor is then unchanged.
@@ -76,7 +86,11 @@ final class AcfCursor implements AcfRowCursorInterface
         return true;
     }
 
-    /** Hides every active ACF loop until exit(). */
+    /**
+     * Hides every active ACF loop until exit().
+     *
+     * @since 1.0.0
+     */
     public function isolate(): void
     {
         $loop = self::loop();
@@ -87,7 +101,11 @@ final class AcfCursor implements AcfRowCursorInterface
         }
     }
 
-    /** Restores the loop stack exactly as the matching enter()/isolate() found it. */
+    /**
+     * Restores the loop stack exactly as the matching enter()/isolate() found it.
+     *
+     * @since 1.0.0
+     */
     public function exit(): void
     {
         if ([] === $this->snapshots) {
@@ -97,7 +115,13 @@ final class AcfCursor implements AcfRowCursorInterface
         self::restore(array_pop($this->snapshots));
     }
 
-    /** @return array<int, array<string, mixed>> */
+    /**
+     * Returns a copy of ACF's current loop stack.
+     *
+     * @since 1.0.0
+     *
+     * @return array<int, array<string, mixed>>
+     */
     public static function snapshot(): array
     {
         $loop = self::loop();
@@ -105,7 +129,13 @@ final class AcfCursor implements AcfRowCursorInterface
         return $loop ? $loop->loops : [];
     }
 
-    /** @param array<int, array<string, mixed>> $snapshot */
+    /**
+     * Replaces ACF's loop stack with a saved copy.
+     *
+     * @since 1.0.0
+     *
+     * @param array<int, array<string, mixed>> $snapshot
+     */
     public static function restore(array $snapshot): void
     {
         $loop = self::loop();
@@ -115,7 +145,13 @@ final class AcfCursor implements AcfRowCursorInterface
         }
     }
 
-    /** @return object|null ACF's own global acf_loop instance, or null when ACF is unavailable. */
+    /**
+     * Returns ACF's loop object, or null when ACF is unavailable.
+     *
+     * @since 1.0.0
+     *
+     * @return object|null ACF's own global acf_loop instance, or null when ACF is unavailable.
+     */
     private static function loop()
     {
         if (!function_exists('acf')) {

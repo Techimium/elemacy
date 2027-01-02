@@ -79,6 +79,7 @@
 	flex-direction: column;
 }
 
+
 .elemacy-popup__scroll {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -272,6 +273,8 @@
 
 .elemacy-popup--topbar .elemacy-popup__box {
 	max-width: 100%;
+	/* A bar spans the screen even if a width was set while it was a popup. */
+	width: 100%;
 }
 
 /* ------------------------------------------------------------------ */

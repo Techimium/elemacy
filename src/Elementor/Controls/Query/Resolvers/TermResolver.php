@@ -13,22 +13,42 @@ use WP_Term;
  * Terms of any public taxonomy, found by name whether or not they have posts.
  * `query.taxonomy` may narrow the taxonomies.
  *
- * @internal
+ * @since 1.0.0
  */
 class TermResolver implements QueryResolverInterface
 {
+    /**
+     * Resolver key for terms.
+     *
+     * @since 1.0.0
+     */
     public const KEY = 'term';
 
+    /**
+     * Returns the term resolver's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return self::KEY;
     }
 
+    /**
+     * Returns the capability needed to search terms.
+     *
+     * @since 1.0.0
+     */
     public function capability(): string
     {
         return 'edit_posts';
     }
 
+    /**
+     * Returns terms of public taxonomies whose names match the term.
+     *
+     * @since 1.0.0
+     */
     public function search(array $query, string $term): array
     {
         $taxonomies = $this->resolve_taxonomies($query);
@@ -53,6 +73,11 @@ class TermResolver implements QueryResolverInterface
         return array_map(fn (WP_Term $item): QueryResultDTO => $this->result($item), $terms);
     }
 
+    /**
+     * Returns the labels of the given terms, keyed by term ID.
+     *
+     * @since 1.0.0
+     */
     public function titles(array $query, array $ids): array
     {
         $taxonomies = $this->resolve_taxonomies($query);
@@ -82,6 +107,11 @@ class TermResolver implements QueryResolverInterface
         return $titles;
     }
 
+    /**
+     * Turns a term into a result labelled with its name and taxonomy.
+     *
+     * @since 1.0.0
+     */
     private function result(WP_Term $term): QueryResultDTO
     {
         $taxonomy       = get_taxonomy($term->taxonomy);
@@ -98,6 +128,8 @@ class TermResolver implements QueryResolverInterface
     /**
      * Taxonomies to search, intersected with the public ones so a crafted
      * request can't reach a private or internal taxonomy's terms.
+     *
+     * @since 1.0.0
      *
      * @param array<string, mixed> $query
      *

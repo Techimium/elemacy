@@ -19,11 +19,15 @@ use Elemacy\Modules\Popups\Support\StorageKeys;
  * Per-popup configuration contract handed to the frontend engine (engine.js)
  * via wp_localize_script.
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupConfigResource extends Resource
 {
     /**
+     * Returns the popup's front-end config with its triggers, rules and display.
+     *
+     * @since 1.0.0
+     *
      * @return array
      */
     public function to_array()
@@ -44,6 +48,8 @@ class PopupConfigResource extends Resource
         /**
          * Filter the frontend config emitted for a single popup.
          *
+         * @since 1.0.0
+         *
          * @param array    $config
          * @param PopupDTO $popup
          */
@@ -53,6 +59,8 @@ class PopupConfigResource extends Resource
     /**
      * Normalize each stored trigger into the flat engine config ({type,
      * ...params}) via its registered handler.
+     *
+     * @since 1.0.0
      *
      * @param array $triggers
      * @return array<int, array<string, mixed>>
@@ -80,6 +88,8 @@ class PopupConfigResource extends Resource
      * Server-evaluable rules are enforced server-side and therefore excluded
      * from the client payload. See normalize_triggers() for why an
      * unregistered rule is omitted rather than forwarded.
+     *
+     * @since 1.0.0
      *
      * @param array $rules
      * @return array<int, array<string, mixed>>

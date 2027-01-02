@@ -99,7 +99,7 @@ try {
             'grid' => elemacy_pw_page('Fx grid', [['fxgrid1', 'elemacy-post-grid', $query + ['posts_per_page' => 2, 'pagination_type' => 'load_more', 'columns' => '2', 'card_parts' => $card]]]),
             'masonry' => elemacy_pw_page('Fx masonry', [['fxmas01', 'elemacy-post-grid', $query + ['posts_per_page' => 6, 'layout' => 'masonry', 'columns' => '3', 'card_parts' => $card]]]),
             'masonry_more' => elemacy_pw_page('Fx masonry more', [['fxmas02', 'elemacy-post-grid', $query + ['posts_per_page' => 3, 'layout' => 'masonry', 'columns' => '3', 'pagination_type' => 'load_more', 'card_parts' => $card]]]),
-            'carousel' => elemacy_pw_page('Fx carousel', [['fxcar01', 'elemacy-post-carousel', $query + ['posts_per_page' => 6, 'slides_per_view' => '2', 'autoplay' => '', 'card_parts' => $card]]]),
+            'carousel' => elemacy_pw_page('Fx carousel', [['fxcar01', 'elemacy-post-carousel', $query + ['posts_per_page' => 6, 'slides_per_view' => '3', 'slides_per_view_tablet' => '2', 'autoplay' => '', 'card_parts' => $card]]]),
             'linked' => elemacy_pw_page('Fx linked', [['fxlnk01', 'elemacy-post-grid', $query + ['posts_per_page' => 1, 'columns' => '1', 'card_whole_link' => 'yes', 'card_parts' => $card]], ['fxlnk02', 'elemacy-post-grid', $query + ['posts_per_page' => 1, 'columns' => '1', 'card_whole_link' => 'yes', 'card_image_position' => 'background', 'card_min_height' => ['unit' => 'px', 'size' => 320], 'card_parts' => $card]]]),
             'editor' => elemacy_pw_page('Fx editor', [['fxedt01', 'elemacy-post-grid', $query + ['posts_per_page' => 2]]]),
         ];

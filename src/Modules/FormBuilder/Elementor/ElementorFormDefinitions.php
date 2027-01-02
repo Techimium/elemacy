@@ -13,12 +13,22 @@ defined('ABSPATH') || exit;
  * Rendering and submission both go through here, so field IDs, field order
  * and selected actions can never differ between the page and the server.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ElementorFormDefinitions
 {
+    /**
+     * Source key of forms built with Elementor.
+     *
+     * @since 1.0.0
+     */
     public const SOURCE = 'elementor';
 
+    /**
+     * Builds a form definition from the Form widget's saved settings.
+     *
+     * @since 1.0.0
+     */
     public static function from_settings(int $owner, string $form_id, array $settings): FormDefinition
     {
         $rows = is_array($settings['form_fields'] ?? null) ? array_values($settings['form_fields']) : [];

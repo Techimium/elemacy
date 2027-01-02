@@ -10,10 +10,15 @@ use Elemacy\Conditions\Support\ConditionGroups;
 /**
  * Serializes a condition group (type + its applicable conditions) for the admin app.
  *
- * @internal
+ * @since 1.0.0
  */
 class ConditionGroupResource extends Resource
 {
+    /**
+     * Returns the condition group with its type, label and conditions.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [

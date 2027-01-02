@@ -202,7 +202,7 @@ echo json_encode(['id' => $id, 'old' => base64_encode(serialize($old))]);`));
   results.push('PASS active license fixture: real popup analytics fill, REST response and license screen');
   const bundle = JSON.parse(readFileSync(path.resolve(integration, '../../../elemacy-pro/assets/admin/admin-bundle-report.json'), 'utf8'));
   assert.equal(bundle.reactModules, 0);
-  results.push('PASS bundle analysis: Free is the sole React runtime owner');
+  results.push('PASS bundle analysis: Pro bundles no React; both apps share the WordPress React that Free hands over');
 } catch (error) {
   process.exitCode = 1;
   results.push(`FAIL ${error.stack || error}`);

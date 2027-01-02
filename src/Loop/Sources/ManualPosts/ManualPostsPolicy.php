@@ -12,11 +12,15 @@ use Elemacy\Loop\Sources\Posts\PostsSettings;
 /**
  * The Manual Selection source's public-context policy.
  *
- * @internal
+ * @since 1.0.0
  */
 class ManualPostsPolicy implements PublicLoopSourcePolicyInterface
 {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         PublicLoopLimits::assert_page($page);
@@ -26,6 +30,7 @@ class ManualPostsPolicy implements PublicLoopSourcePolicyInterface
             ManualPostsSettings::IDS => PostsFilters::id_list($settings[ManualPostsSettings::IDS] ?? []),
             ManualPostsSettings::PER_PAGE => PostsSettings::page_size($settings[ManualPostsSettings::PER_PAGE] ?? null),
             ManualPostsSettings::PUBLIC_QUERY => true,
+            PostsSettings::UNPAGINATED => empty($settings['pagination_type']),
             'paged' => $page,
         ];
     }

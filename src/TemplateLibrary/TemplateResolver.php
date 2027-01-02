@@ -12,21 +12,42 @@ use Elemacy\Conditions\DTO\ConditionRuleDTO;
  * conditions against the cached candidate index. Serves both theme locations
  * (resolve) and popups (resolve_group).
  *
- * @internal
+ * @since 1.0.0
  */
 class TemplateResolver
 {
+    /**
+     * Shared instance of the resolver.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
+    /**
+     * Cached index of candidate items.
+     *
+     * @since 1.0.0
+     *
+     * @var ResolverCache
+     */
     protected ResolverCache $cache;
 
     /**
      * Per-type results for this request, keyed by acting site and type.
      *
+     * @since 1.0.0
+     *
      * @var array<string, int|null>
      */
     protected static array $resolved = [];
 
+    /**
+     * Returns the shared template resolver.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -36,12 +57,21 @@ class TemplateResolver
         return static::$instance;
     }
 
+    /**
+     * Stores the candidate cache, creating one by default.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?ResolverCache $cache = null)
     {
         $this->cache = $cache ?? new ResolverCache();
     }
 
-    /** Drops the per-type evaluation memo. */
+    /**
+     * Drops the per-type evaluation memo.
+     *
+     * @since 1.0.0
+     */
     public static function reset(): void
     {
         static::$resolved = [];
@@ -56,7 +86,9 @@ class TemplateResolver
      * matched most specifically wins. Every candidate is evaluated rather
      * than stopping at the first match, because a broad template appearing
      * earlier in the index must not beat a narrow one appearing later. See
-     * docs/ARCHITECTURE.md § Template precedence.
+     * docs/features/conditions.md § Template precedence.
+     *
+     * @since 1.0.0
      */
     public function resolve(string $type): ?int
     {
@@ -110,6 +142,8 @@ class TemplateResolver
      * Every item in $group that applies (collect-all). An item with no
      * conditions is global. Returns post ids.
      *
+     * @since 1.0.0
+     *
      * @return int[]
      */
     public function resolve_group(string $group): array
@@ -128,6 +162,11 @@ class TemplateResolver
         return $matched;
     }
 
+    /**
+     * Checks whether stored condition rules match the current request.
+     *
+     * @since 1.0.0
+     */
     protected function conditions_match(array $conditions): bool
     {
         return ConditionEvaluator::instance()->evaluate(ConditionRuleDTO::collection($conditions));

@@ -10,13 +10,15 @@ defined('ABSPATH') || exit;
  * site's own `/page/N/` (which needs none): a singular page's own paged URL,
  * and a widget's own page argument.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PageLinks
 {
     /**
      * Page links that add the widget's own page argument (PageArgument) to
      * the given URL: page one is that URL without it.
+     *
+     * @since 1.0.0
      *
      * @return array{base: string, format: string}
      */
@@ -42,6 +44,8 @@ final class PageLinks
      * pages its content through (`/slug/2/`, `?page=2` with plain permalinks,
      * `/page/2/` on a static front page), so the main query's `page` is what
      * the loop reads.
+     *
+     * @since 1.0.0
      *
      * @return array{base: string, format: string}
      */

@@ -10,10 +10,15 @@ use Elementor\Controls_Manager;
 /**
  * Style tab sections for every carousel widget's slides, arrows and dots.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SliderStyleSection
 {
+    /**
+     * Adds the carousel, arrow and dot style sections to the widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(BaseWidget $widget): void
     {
         self::register_carousel_style($widget);
@@ -22,6 +27,11 @@ final class SliderStyleSection
         self::register_dots_style($widget);
     }
 
+    /**
+     * Adds the style section for the space between slides.
+     *
+     * @since 1.0.0
+     */
     private static function register_carousel_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(
@@ -53,6 +63,11 @@ final class SliderStyleSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the style section for the carousel arrows.
+     *
+     * @since 1.0.0
+     */
     private static function register_navigation_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(
@@ -132,10 +147,15 @@ final class SliderStyleSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the style section for the carousel dots.
+     *
+     * @since 1.0.0
+     */
     private static function register_dots_style(BaseWidget $widget): void
     {
         $widget->start_controls_section(
-            'section_pagination_style',
+            'section_dots_style',
             [
                 'label' => esc_html__('Pagination', 'elemacy'),
                 'tab' => Controls_Manager::TAB_STYLE,
@@ -146,7 +166,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_size',
+            'dots_size',
             [
                 'label' => esc_html__('Size', 'elemacy'),
                 'type' => Controls_Manager::SLIDER,
@@ -163,7 +183,7 @@ final class SliderStyleSection
         );
 
         $widget->add_responsive_control(
-            'pagination_alignment',
+            'dots_alignment',
             [
                 'label' => esc_html__('Alignment', 'elemacy'),
                 'type' => Controls_Manager::CHOOSE,
@@ -189,7 +209,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_offset',
+            'dots_offset',
             [
                 'label' => esc_html__('Offset', 'elemacy'),
                 'type' => Controls_Manager::SLIDER,
@@ -206,7 +226,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_color',
+            'dots_color',
             [
                 'label' => esc_html__('Color', 'elemacy'),
                 'type' => Controls_Manager::COLOR,
@@ -217,7 +237,7 @@ final class SliderStyleSection
         );
 
         $widget->add_control(
-            'pagination_active_color',
+            'dots_active_color',
             [
                 'label' => esc_html__('Active Color', 'elemacy'),
                 'type' => Controls_Manager::COLOR,

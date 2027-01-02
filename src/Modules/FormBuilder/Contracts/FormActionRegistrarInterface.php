@@ -9,10 +9,15 @@ defined('ABSPATH') || exit;
  * listeners. Adds a form submit action.
  *
  * @since 1.0.0
- * @api
  */
 interface FormActionRegistrarInterface
 {
-    /** @return bool False when refused: the key is already taken. */
+    /**
+     * Adds a form submit action under its key.
+     *
+     * @since 1.0.0
+     *
+     * @return bool False when refused: the key is already taken.
+     */
     public function register(FormActionInterface $action): bool;
 }

@@ -11,12 +11,26 @@ use Elemacy\Widgets\Resources\WidgetListResource;
 use Elemacy\Widgets\WidgetRegistry;
 
 /**
- * @internal
+ * REST controller that lists widgets and switches them on or off.
+ *
+ * @since 1.0.0
  */
 class WidgetController
 {
+    /**
+     * Registry of the available widgets.
+     *
+     * @since 1.0.0
+     *
+     * @var WidgetRegistry
+     */
     protected WidgetRegistry $registry;
 
+    /**
+     * Stores the widget registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(WidgetRegistry $registry)
     {
         $this->registry = $registry;
@@ -24,6 +38,8 @@ class WidgetController
 
     /**
      * Lists every available widget and its enabled/disabled state.
+     *
+     * @since 1.0.0
      *
      * @param Request $request The incoming REST request.
      * @return Response
@@ -40,6 +56,8 @@ class WidgetController
 
     /**
      * Enables or disables a widget.
+     *
+     * @since 1.0.0
      *
      * @param Request $request The incoming REST request; expects an `action` param of `enable`/`disable`.
      * @param string  $name    The widget slug to toggle.

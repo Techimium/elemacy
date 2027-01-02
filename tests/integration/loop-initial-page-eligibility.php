@@ -79,7 +79,7 @@ final class LoopInitialPageEligibilityTest extends IntegrationTestCase
 
             $widget = Plugin::$instance->elements_manager->create_element_instance($this->raw_widget(array_merge(
                 $catalog['sources']['acf_repeater'],
-                ['specific_post_id' => $catalog['posts']['draft'], 'template_id' => $catalog['library']['published'], 'pagination_type' => '']
+                ['acf_repeater_post_id' => $catalog['posts']['draft'], 'template_id' => $catalog['library']['published'], 'pagination_type' => '']
             )));
 
             $html = $this->render($widget);

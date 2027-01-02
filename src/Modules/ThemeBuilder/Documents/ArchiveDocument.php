@@ -14,36 +14,86 @@ use WP_Post_Type;
 /**
  * Elementor document for Archive templates.
  *
- * @internal
+ * @since 1.0.0
  */
 class ArchiveDocument extends PreviewablePageBase
 {
+    /**
+     * Document setting that holds the post type to preview.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_POST_TYPE = 'elemacy_preview_post_type';
+    /**
+     * Document setting that holds the kind of archive to preview.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_TYPE      = 'elemacy_preview_type';
+    /**
+     * Document setting that holds the term to preview.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_TERM      = 'elemacy_preview_term';
+    /**
+     * Document setting that holds the author to preview.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_AUTHOR    = 'elemacy_preview_author';
+    /**
+     * Document setting that holds a date in the month to preview.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_MONTH     = 'elemacy_preview_month';
 
+    /**
+     * Returns the Elementor document type of Archive templates.
+     *
+     * @since 1.0.0
+     */
     public static function get_type()
     {
         return 'elemacy_archive';
     }
 
+    /**
+     * Returns the Archive document's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy_archive';
     }
 
+    /**
+     * Returns the Archive document's title.
+     *
+     * @since 1.0.0
+     */
     public static function get_title()
     {
         return esc_html__('Archive', 'elemacy');
     }
 
+    /**
+     * Returns the Archive document's plural title.
+     *
+     * @since 1.0.0
+     */
     public static function get_plural_title()
     {
         return esc_html__('Archives', 'elemacy');
     }
 
+    /**
+     * Returns the Archive document's properties, kept out of Elementor's library.
+     *
+     * @since 1.0.0
+     */
     public static function get_properties()
     {
         $properties = parent::get_properties();
@@ -55,6 +105,11 @@ class ArchiveDocument extends PreviewablePageBase
         return $properties;
     }
 
+    /**
+     * Adds the controls that choose which archive to preview.
+     *
+     * @since 1.0.0
+     */
     protected function register_preview_controls(): void
     {
         $this->add_control(
@@ -134,6 +189,11 @@ class ArchiveDocument extends PreviewablePageBase
         );
     }
 
+    /**
+     * Returns the query arguments for the chosen preview archive.
+     *
+     * @since 1.0.0
+     */
     protected function preview_query_args(): array
     {
         return (new ArchivePreviewQuery())->build([
@@ -148,6 +208,8 @@ class ArchiveDocument extends PreviewablePageBase
     /**
      * Public, archive-capable post types as SELECT2 options. Built in-memory, so
      * no DB query and no editor-only gate is needed.
+     *
+     * @since 1.0.0
      *
      * @return array<string, string>
      */

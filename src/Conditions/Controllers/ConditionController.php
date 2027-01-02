@@ -11,10 +11,17 @@ use Elemacy\Conditions\ConditionManager;
 use Elemacy\Conditions\ConditionSearchService;
 
 /**
- * @internal
+ * REST controller that lists display conditions and searches their values.
+ *
+ * @since 1.0.0
  */
 class ConditionController
 {
+    /**
+     * Returns the conditions that apply to the context, grouped by type.
+     *
+     * @since 1.0.0
+     */
     public function types(Request $request): Response
     {
         $context = (string) $request->get_string('context', (string) $request->get_string('template_type', ''));
@@ -43,6 +50,8 @@ class ConditionController
      * Backs the async value combobox for `search`-type conditions. The search
      * scope is taken from the condition's own config (keyed by name) so the
      * client cannot widen the query.
+     *
+     * @since 1.0.0
      */
     public function search(Request $request): Response
     {

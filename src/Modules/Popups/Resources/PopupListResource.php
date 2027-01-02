@@ -7,10 +7,17 @@ defined('ABSPATH') || exit;
 use Elemacy\Http\Resource;
 
 /**
- * @internal
+ * Shapes a popup for the popup list response.
+ *
+ * @since 1.0.0
  */
 class PopupListResource extends Resource
 {
+    /**
+     * Returns the popup's list fields, including its Elementor edit link.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [

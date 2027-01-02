@@ -10,9 +10,13 @@ defined('ABSPATH') || exit;
  * the same key replaces the earlier one.
  *
  * @since 1.0.0
- * @api
  */
 interface PlacementResolverRegistrarInterface
 {
+    /**
+     * Adds a placement resolver, replacing one with the same key.
+     *
+     * @since 1.0.0
+     */
     public function register(PlacementResolverInterface $resolver): void;
 }

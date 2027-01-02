@@ -15,16 +15,40 @@ use WP_Term;
  * that no longer resolves falls back to the post type archive, so the editor
  * never has to show an error.
  *
- * @internal
+ * @since 1.0.0
  */
 class ArchivePreviewQuery
 {
+    /**
+     * Preview type for a post type archive.
+     *
+     * @since 1.0.0
+     */
     public const TYPE_POST_TYPE = 'post_type';
+    /**
+     * Preview type for a taxonomy term archive.
+     *
+     * @since 1.0.0
+     */
     public const TYPE_TERM      = 'term';
+    /**
+     * Preview type for an author archive.
+     *
+     * @since 1.0.0
+     */
     public const TYPE_AUTHOR    = 'author';
+    /**
+     * Preview type for a monthly archive.
+     *
+     * @since 1.0.0
+     */
     public const TYPE_MONTH     = 'month';
 
     /**
+     * Returns the query arguments for the archive described by the preview settings.
+     *
+     * @since 1.0.0
+     *
      * @param array{type?: mixed, post_type?: mixed, term?: mixed, author?: mixed, month?: mixed} $settings
      *
      * @return array<string, mixed>
@@ -50,6 +74,8 @@ class ArchivePreviewQuery
     /**
      * The post type archive: also what every other type falls back to.
      *
+     * @since 1.0.0
+     *
      * @return array<string, mixed>
      */
     protected function post_type_args(string $post_type): array
@@ -70,6 +96,8 @@ class ArchivePreviewQuery
      * the archive's title and queried term from those, not from a tax_query.
      * Any other public taxonomy's term uses a tax_query and lists the post
      * types that taxonomy belongs to, as its real archive does.
+     *
+     * @since 1.0.0
      *
      * @param array<string, mixed> $base
      *
@@ -106,6 +134,10 @@ class ArchivePreviewQuery
     }
 
     /**
+     * Adds the author to the query, or keeps the base when the user does not exist.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, mixed> $base
      *
      * @return array<string, mixed>
@@ -122,6 +154,8 @@ class ArchivePreviewQuery
     /**
      * Reads the year and month of a date picker value ("2024-03-15",
      * "2024-03-15 10:30", "2024-03").
+     *
+     * @since 1.0.0
      *
      * @param array<string, mixed> $base
      *
@@ -146,6 +180,11 @@ class ArchivePreviewQuery
         ];
     }
 
+    /**
+     * Checks whether a taxonomy is one of the public ones.
+     *
+     * @since 1.0.0
+     */
     protected function is_public_taxonomy(string $taxonomy): bool
     {
         foreach (Taxonomies::public_objects() as $public) {

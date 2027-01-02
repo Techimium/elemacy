@@ -19,12 +19,14 @@ use Elemacy\Widgets\BaseWidget;
  * only. An extension's control IDs start with its own source key, because
  * every source's controls share the widget's one settings namespace.
  *
- * @api
+ * @since 1.0.0
  */
 interface LoopDataSourceInterface
 {
     /**
      * Stable identifier stored in the widget's `data_source` setting.
+     *
+     * @since 1.0.0
      *
      * @return string
      */
@@ -32,6 +34,8 @@ interface LoopDataSourceInterface
 
     /**
      * Label shown for this source in the Data Source control.
+     *
+     * @since 1.0.0
      *
      * @return string
      */
@@ -43,6 +47,8 @@ interface LoopDataSourceInterface
      * addition to whatever conditions the control itself needs) so it is
      * only visible when this source is selected.
      *
+     * @since 1.0.0
+     *
      * @param BaseWidget $widget
      * @return void
      */
@@ -52,6 +58,8 @@ interface LoopDataSourceInterface
      * Resolves this source's items for one render: the editor passes the
      * widget's settings, a visitor's render passes what
      * PublicLoopSourcePolicyInterface::get_public_settings() returned.
+     *
+     * @since 1.0.0
      *
      * @param array $settings
      * @return LoopResultDTO
@@ -64,6 +72,8 @@ interface LoopDataSourceInterface
      * $this->get_key()]` so it is only visible when this source is chosen as the
      * document's preview source.
      *
+     * @since 1.0.0
+     *
      * @param PreviewablePageBase $document
      * @return void
      */
@@ -72,6 +82,8 @@ interface LoopDataSourceInterface
     /**
      * Resolves one representative item for standalone editor preview, from a
      * Loop Item document's settings array.
+     *
+     * @since 1.0.0
      *
      * @param array $settings
      * @return LoopItemInterface|null

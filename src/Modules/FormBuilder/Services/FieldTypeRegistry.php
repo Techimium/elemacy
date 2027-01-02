@@ -20,18 +20,31 @@ defined('ABSPATH') || exit;
  * declare must have the same kind, the standard keys keep their standard
  * kind, and the keys every field has are reserved.
  *
- * @internal
+ * @since 1.0.0
  */
 final class FieldTypeRegistry extends Registry implements FieldTypeRegistrarInterface
 {
+    /**
+     * Setting keys every field row has, which field types may not declare.
+     *
+     * @since 1.0.0
+     */
     public const RESERVED_SETTINGS = ['_id', 'type', 'label', 'custom_id', 'width'];
 
-    /** @var array<string, string> Setting key => kind, across every registered type. */
+    /**
+     * Maps each declared setting key to its kind across all registered types.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, string> Setting key => kind, across every registered type.
+     */
     private array $kinds = Setting::STANDARD;
 
     /**
      * Class-string entries are built through the container, so a built-in
      * may declare constructor dependencies.
+     *
+     * @since 1.0.0
      */
     public static function from_config(Container $container): self
     {
@@ -44,11 +57,22 @@ final class FieldTypeRegistry extends Registry implements FieldTypeRegistrarInte
                 $registry->register($type);
             }
 
+            /**
+             * Fires after the built-in field types are registered, so add-ons can add their own.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::FORM_FIELD_TYPES_REGISTER_ACTION, $registry);
         });
     }
 
-    /** @return bool False when refused (see the class comment). */
+    /**
+     * Adds a field type after checking its layout and settings for conflicts.
+     *
+     * @since 1.0.0
+     *
+     * @return bool False when refused (see the class comment).
+     */
     public function register(FieldTypeInterface $type): bool
     {
         $layouts = [FieldTypeInterface::LAYOUT_FIELD, FieldTypeInterface::LAYOUT_GROUP, FieldTypeInterface::LAYOUT_HIDDEN, FieldTypeInterface::LAYOUT_CONTENT];
@@ -86,6 +110,11 @@ final class FieldTypeRegistry extends Registry implements FieldTypeRegistrarInte
         return true;
     }
 
+    /**
+     * Returns the field type with the given key, or null when there is none.
+     *
+     * @since 1.0.0
+     */
     public function get(string $key): ?FieldTypeInterface
     {
         $type = $this->find($key);
@@ -93,7 +122,13 @@ final class FieldTypeRegistry extends Registry implements FieldTypeRegistrarInte
         return $type instanceof FieldTypeInterface ? $type : null;
     }
 
-    /** @return FieldTypeInterface[] In registration order. */
+    /**
+     * Returns every registered field type.
+     *
+     * @since 1.0.0
+     *
+     * @return FieldTypeInterface[] In registration order.
+     */
     public function all(): array
     {
         return $this->items();

@@ -11,7 +11,7 @@
  * adapter empties the shell hooks once its own shell has run them.
  *
  * Input on STDIN: {theme, url, user: "admin"|"guest", keep_native: string[], force_generic?: bool, third_party?: array<string,string>,
- * options?: array<string,mixed>, exit_on_template_redirect?: string}.
+ * options?: array<string,mixed>, exit_on_template_redirect?: string, main_loop_content?: string}.
  * The theme and any `options` are forced through pre_option filters seeded
  * before WordPress loads, so the site's stored values are never changed.
  *
@@ -95,10 +95,24 @@ foreach ((array) ($input['third_party'] ?? []) as $hook => $marker) {
     }, 'accepted_args' => 1];
 }
 
+// `main_loop_content` is appended to the content only inside the main loop.
+if (isset($input['main_loop_content'])) {
+    $GLOBALS['wp_filter']['the_content'][20][] = ['function' => static function ($content) use ($input) {
+        return in_the_loop() && is_main_query() ? $content . $input['main_loop_content'] : $content;
+    }, 'accepted_args' => 1];
+}
+
+// Where the main query stands when the theme's footer runs.
+$footer_query = null;
+$GLOBALS['wp_filter']['wp_footer'][1][] = ['function' => static function () use (&$footer_query): void {
+    global $wp_query;
+    $footer_query = ['current_post' => $wp_query->current_post, 'in_the_loop' => $wp_query->in_the_loop, 'post' => (int) get_the_ID()];
+}, 'accepted_args' => 1];
+
 // Registered before WordPress loads, so it runs before WordPress's own
 // shutdown handler flushes every open buffer straight to the output.
 $level = null;
-register_shutdown_function(static function () use (&$level, &$calls, &$renders, &$redirect): void {
+register_shutdown_function(static function () use (&$level, &$calls, &$renders, &$redirect, &$footer_query): void {
     if (null === $level) {
         return;
     }
@@ -115,7 +129,7 @@ register_shutdown_function(static function () use (&$level, &$calls, &$renders, 
     $adapter = \Elemacy\Modules\ThemeBuilder\Compatibility\CompatibilityManager::instance()->active();
     $missing = $adapter instanceof \Elemacy\Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility ? $adapter->missing_callbacks() : [];
 
-    echo json_encode(['html' => $html, 'calls' => $calls, 'missing_callbacks' => $missing, 'renders' => $renders, 'redirect' => $redirect], JSON_THROW_ON_ERROR);
+    echo json_encode(['html' => $html, 'calls' => $calls, 'missing_callbacks' => $missing, 'renders' => $renders, 'redirect' => $redirect, 'footer_query' => $footer_query], JSON_THROW_ON_ERROR);
 });
 
 define('WP_USE_THEMES', true);

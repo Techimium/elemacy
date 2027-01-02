@@ -14,10 +14,15 @@ use WP_User;
  * current page's own query is for (an author archive page) when there is no
  * active loop item.
  *
- * @internal
+ * @since 1.0.0
  */
 class User
 {
+    /**
+     * Returns the user of the current loop item, else the queried user, or null.
+     *
+     * @since 1.0.0
+     */
     public static function get_current_user(): ?WP_User
     {
         $item = LoopContext::current();

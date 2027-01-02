@@ -30,9 +30,27 @@
     transition-property: transform;
 }
 
-/* Custom Navigation */
+/* Custom Navigation: arrows beside the slides, dots in a row below them. */
 .elemacy-loop-carousel-container {
     position: relative;
+    --elemacy-carousel-arrow-room: 50px;
+}
+
+.elemacy-loop-carousel-container--arrows {
+    padding-inline: var(--elemacy-carousel-arrow-room);
+}
+
+.elemacy-loop-carousel-container--arrows > .elemacy-swiper-button-prev {
+    left: 0;
+}
+
+.elemacy-loop-carousel-container--arrows > .elemacy-swiper-button-next {
+    right: 0;
+}
+
+/* Centred on the slides, not on slides plus the dots row. */
+.elemacy-loop-carousel-container--dots > .elemacy-swiper-button {
+    top: calc(50% - 15px);
 }
 
 .elemacy-swiper-button {
@@ -73,24 +91,28 @@
     pointer-events: none;
 }
 
+/* Swiper locks the arrows when every slide already fits. */
+.elemacy-swiper-button.swiper-button-lock {
+    display: none;
+}
+
 /* Hide default swiper nav icons if using custom */
 .elemacy-swiper-button::after {
     display: none;
 }
 
 /* Pagination */
-.elemacy-loop-carousel .swiper-pagination {
-    position: absolute;
+.elemacy-loop-carousel-container > .swiper-pagination {
+    position: static;
+    margin-top: 12px;
+    line-height: 1;
     text-align: center;
     transition: 0.3s opacity;
-    transform: translate3d(0, 0, 0);
-    z-index: 10;
-    bottom: 10px;
-    left: 0;
+    transform: none;
     width: 100%;
 }
 
-.elemacy-loop-carousel .swiper-pagination-bullet {
+.elemacy-loop-carousel-container .swiper-pagination-bullet {
     width: 8px;
     height: 8px;
     display: inline-block;
@@ -101,7 +123,7 @@
     cursor: pointer;
 }
 
-.elemacy-loop-carousel .swiper-pagination-bullet-active {
+.elemacy-loop-carousel-container .swiper-pagination-bullet-active {
     opacity: 1;
     background: #007cba;
 }

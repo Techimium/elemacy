@@ -6,6 +6,7 @@ import type { CreatePopup, TriggerRule } from '@/features/popups/schemas/popup';
 import { useRuleTypes } from '@/features/popups/services/rules';
 import { generateEntryId } from '@/features/popups/lib/seed-params';
 import { RuleRow } from './rule-row';
+import { paramErrors } from '@/features/popups/lib/param-errors';
 
 /** Whether a rule needs at least one chosen role to restrict anything. */
 function requiresRole(rule: TriggerRule): boolean {
@@ -15,8 +16,9 @@ function requiresRole(rule: TriggerRule): boolean {
 }
 
 export function RulesField() {
-    const { control } = useFormContext<CreatePopup>();
-    const { fields, append, remove, update } = useFieldArray({
+    const { control, setValue, formState } = useFormContext<CreatePopup>();
+    // Written with setValue, not update(), which remounts the row; see TriggersField.
+    const { fields, append, remove } = useFieldArray({
         control,
         name: 'rules',
     });
@@ -69,9 +71,15 @@ export function RulesField() {
                     {fields.map((field, index) => (
                         <RuleRow
                             key={field.id}
-                            entry={field as unknown as TriggerRule}
+                            entry={rules[index] ?? (field as unknown as TriggerRule)}
                             types={types}
-                            onChange={(entry) => update(index, entry)}
+                            errors={paramErrors(formState.errors.rules?.[index])}
+                            onChange={(entry) =>
+                                setValue(`rules.${index}`, entry, {
+                                    shouldDirty: true,
+                                    shouldValidate: formState.isSubmitted,
+                                })
+                            }
                             onRemove={() => remove(index)}
                         />
                     ))}

@@ -24,25 +24,42 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityRegistrarInterface;
 /**
  * Selects and boots exactly one theme compatibility adapter per request.
  *
- * @internal
+ * @since 1.0.0
  */
 class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
 {
     /**
+     * Shared instance of the compatibility manager.
+     *
+     * @since 1.0.0
+     *
      * @var CompatibilityManager|null
      */
     protected static $instance = null;
 
-    /** @var array<string, class-string<ThemeCompatibilityInterface>> */
+    /**
+     * Adapter class names keyed by theme slug.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, class-string<ThemeCompatibilityInterface>>
+     */
     protected array $adapters = [];
 
     /**
      * The adapter serving this request, once booted.
      *
+     * @since 1.0.0
+     *
      * @var ThemeCompatibilityInterface|null
      */
     protected ?ThemeCompatibilityInterface $active = null;
 
+    /**
+     * Returns the shared compatibility manager, creating it on first use.
+     *
+     * @since 1.0.0
+     */
     public static function instance()
     {
         if (is_null(static::$instance)) {
@@ -52,6 +69,11 @@ class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
         return static::$instance;
     }
 
+    /**
+     * Hooks theme adapter setup into the wp action.
+     *
+     * @since 1.0.0
+     */
     public function register_hooks(): void
     {
         add_action('wp', [$this, 'boot']);
@@ -62,6 +84,8 @@ class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
      * (stylesheet or template directory name). A later registration for the
      * same slug replaces the earlier one.
      *
+     * @since 1.0.0
+     *
      * @param string $theme_slug
      * @param string $adapter_class A ThemeCompatibilityInterface class name.
      * @return void
@@ -71,6 +95,11 @@ class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
         $this->adapters[$theme_slug] = $adapter_class;
     }
 
+    /**
+     * Sets up the active theme's adapter when a header or footer is replaced.
+     *
+     * @since 1.0.0
+     */
     public function boot(): void
     {
         $this->active = null;
@@ -111,7 +140,11 @@ class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
         }
     }
 
-    /** The adapter replacing native chrome on this request, or null when none does. */
+    /**
+     * The adapter replacing native chrome on this request, or null when none does.
+     *
+     * @since 1.0.0
+     */
     public function active(): ?ThemeCompatibilityInterface
     {
         return $this->active;
@@ -120,6 +153,8 @@ class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
     /**
      * Registers the adapters this module ships, then fires the extension point
      * for add-ons/site-specific adapters.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -136,9 +171,19 @@ class CompatibilityManager implements ThemeCompatibilityRegistrarInterface
         $this->register('bb-theme', BBThemeCompatibility::class);
         $this->register('hello-elementor', HelloElementorCompatibility::class);
 
+        /**
+         * Fires after the built-in theme adapters are registered, so more can be added.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::THEME_BUILDER_COMPATIBILITY_REGISTER_ACTION, $this);
     }
 
+    /**
+     * Returns the adapter for the theme slugs, else a block or classic theme fallback.
+     *
+     * @since 1.0.0
+     */
     protected function resolve_compatibility(array $theme_slugs): ?ThemeCompatibilityInterface
     {
         // Block themes share one template-part-based mechanism regardless

@@ -12,18 +12,39 @@ use JsonException;
  * Reads the persisted authoring tree; never executes a source or an Elementor
  * widget. Builder placement and source-context policy remain separate checks.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PublishedLoopDefinitionResolver
 {
+    /**
+     * Error code for a loop definition that cannot be served.
+     *
+     * @since 1.0.0
+     */
     public const UNAVAILABLE = PublicRenderPolicy::UNAVAILABLE;
 
-    /** @var PublicRenderPolicy */
+    /**
+     * Policy that decides whether the owner document is public.
+     *
+     * @since 1.0.0
+     *
+     * @var PublicRenderPolicy
+     */
     private PublicRenderPolicy $policy;
-    /** @var ItemPresenterRegistry */
+    /**
+     * Registry of item presenters by widget type.
+     *
+     * @since 1.0.0
+     *
+     * @var ItemPresenterRegistry
+     */
     private ItemPresenterRegistry $presenters;
 
     /**
+     * Sets up the resolver with the render policy and presenter registry.
+     *
+     * @since 1.0.0
+     *
      * @param PublicRenderPolicy         $policy     Native document eligibility.
      * @param ItemPresenterRegistry|null $presenters Defaults to the shared instance.
      */
@@ -35,6 +56,8 @@ final class PublishedLoopDefinitionResolver
 
     /**
      * Resolve a request against the current saved definition and revision.
+     *
+     * @since 1.0.0
      *
      * @param PublicLoopRequest $request Validated request shape.
      * @return PublishedLoopDefinition
@@ -51,6 +74,8 @@ final class PublishedLoopDefinitionResolver
 
     /**
      * Read server-owned settings for payload generation or request resolution.
+     *
+     * @since 1.0.0
      *
      * @param int    $owner_id Authoring document ID.
      * @param string $widget_id Exact saved widget ID.
@@ -98,6 +123,8 @@ final class PublishedLoopDefinitionResolver
     /**
      * Require a unique identity across containers and widgets in the saved tree.
      *
+     * @since 1.0.0
+     *
      * @param array  $tree Saved Elementor elements.
      * @param string $widget_id Identity being resolved.
      * @return array
@@ -129,7 +156,13 @@ final class PublishedLoopDefinitionResolver
         return $found;
     }
 
-    /** @return ValidationException Client-safe unavailable-definition error. */
+    /**
+     * Returns the error for a loop definition that cannot be served.
+     *
+     * @since 1.0.0
+     *
+     * @return ValidationException Client-safe unavailable-definition error.
+     */
     private static function unavailable(): ValidationException
     {
         return PublicRenderPolicy::unavailable();

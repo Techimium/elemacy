@@ -4,24 +4,44 @@ namespace Elemacy\Http\Validation;
 
 defined('ABSPATH') || exit;
 
-use Elemacy\Core\Constants\Validation;
 use Elemacy\Http\Contracts\RuleInterface;
 use Elemacy\Http\Exceptions\InvalidValidationRuleException;
 use Elemacy\Http\Exceptions\ValidationException;
+use Elemacy\Http\Validation\Rules\ArrayRule;
 use Elemacy\Http\Validation\Rules\BaseRule;
+use Elemacy\Http\Validation\Rules\InRule;
+use Elemacy\Http\Validation\Rules\IntegerRule;
+use Elemacy\Http\Validation\Rules\NullableRule;
+use Elemacy\Http\Validation\Rules\RequiredRule;
+use Elemacy\Http\Validation\Rules\StringRule;
 use Closure;
-use InvalidArgumentException;
 
 /**
  * Handles data validation against defined rules.
  *
  * @since 1.0.0
- * @api
  */
 class Validator
 {
     /**
+     * The rule names a rule string may use (`required|string|in:a,b`), each
+     * with the class that checks it. Only the rules Elemacy's own requests use.
+     *
+     * @since 1.0.0
+     */
+    public const RULE_MAP = [
+        'required' => RequiredRule::class,
+        'nullable' => NullableRule::class,
+        'string'   => StringRule::class,
+        'integer'  => IntegerRule::class,
+        'array'    => ArrayRule::class,
+        'in'       => InRule::class,
+    ];
+
+    /**
      * The input data to validate.
+     *
+     * @since 1.0.0
      *
      * @var array
      */
@@ -30,12 +50,16 @@ class Validator
     /**
      * The validated data after passing all rules.
      *
+     * @since 1.0.0
+     *
      * @var array
      */
     protected $validated_data = [];
 
     /**
      * The validation rules for the data.
+     *
+     * @since 1.0.0
      *
      * @var array
      */
@@ -44,12 +68,16 @@ class Validator
     /**
      * The errors encountered during validation.
      *
+     * @since 1.0.0
+     *
      * @var array
      */
     protected $errors = [];
 
     /**
      * Create a new Validator instance.
+     *
+     * @since 1.0.0
      *
      * @param array $data  The input data.
      * @param array $rules The validation rules.
@@ -63,6 +91,8 @@ class Validator
     /**
      * Static factory method for creating a Validator instance.
      *
+     * @since 1.0.0
+     *
      * @param array $data
      * @param array $rules
      * @return static
@@ -73,48 +103,9 @@ class Validator
     }
 
     /**
-     * Apply if we need to validate a field rules if the callback is resolved.
-     *
-     * @param string|array $field   The fields to validate.
-     * @param string       $rules         The validation rules to applied if $callback returns true.
-     * @param callable     $callback    The callback to check if the field should be validated.
-     *
-     * @return static
-     */
-    public function apply_if($field, string $rules, callable $callback)
-    {
-        if (empty($field) || empty($rules)) {
-            throw new InvalidArgumentException('Field and rules are required for sometimes validation.');
-        }
-
-        if (!is_array($field)) {
-            $field = [$field];
-        }
-
-        if (!$callback($this->data)) {
-            return $this;
-        }
-
-        foreach ($field as $item) {
-            $this->rules[$item] = $rules;
-        }
-
-        return $this;
-    }
-
-    /**
-     * Determine if the data passed validation.
-     *
-     * @return bool
-     */
-    public function is_valid()
-    {
-        $this->run_validation();
-        return empty($this->errors);
-    }
-
-    /**
      * Determine if the validation failed
+     *
+     * @since 1.0.0
      *
      * @return bool
      */
@@ -126,6 +117,8 @@ class Validator
 
     /**
      * Validate the data against the defined rules.
+     *
+     * @since 1.0.0
      *
      * @return bool
      * @throws ValidationException When any field fails its rules, carrying every error.
@@ -150,6 +143,8 @@ class Validator
     /**
      * Get the validated data.
      *
+     * @since 1.0.0
+     *
      * @return array
      */
     public function validated()
@@ -158,17 +153,9 @@ class Validator
     }
 
     /**
-     * Get validation errors, if any.
-     *
-     * @return array|null
-     */
-    public function get_errors()
-    {
-        return !empty($this->errors) ? $this->errors : null;
-    }
-
-    /**
      * Run validation on the data using defined rules.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -187,6 +174,8 @@ class Validator
     /**
      * Recursively traverses the input data structure according to a dot-notated rule key,
      * handling wildcard segments (e.g., *) to apply validation rules at dynamic levels.
+     *
+     * @since 1.0.0
      *
      * @param mixed $current_data               The current level of data being inspected. This is a portion
      *                                          of the original data array.
@@ -256,6 +245,8 @@ class Validator
     /**
      * Applies a set of rules to a given value.
      *
+     * @since 1.0.0
+     *
      * @param array      $rules      An array of validation rules to apply.
      * @param string     $traversed_key   The dot-notated key of the value being validated.
      * @param mixed|null $value      The value being validated.
@@ -323,6 +314,8 @@ class Validator
      * Validate strict rules.
      * check is there any rule is true then return true otherwise false and set errors
      *
+     * @since 1.0.0
+     *
      * @param array $strict_validations
      * @return bool
      */
@@ -344,6 +337,8 @@ class Validator
     /**
      * Set the validated data using a series of keys to traverse the nested array structure.
      *
+     * @since 1.0.0
+     *
      * @param array $keys An array of keys representing the path in the nested array structure.
      * @param mixed $value The value to set at the specified path in the validated data array.
      *
@@ -364,6 +359,8 @@ class Validator
     /**
      * Get the rule class instance.
      *
+     * @since 1.0.0
+     *
      * @param string|RuleInterface $rule
      * @param string               $key
      * @param mixed                $value
@@ -378,8 +375,8 @@ class Validator
         $rule_name = $rule_name_value_array[0];
         $rule_value = isset($rule_name_value_array[1]) ? $rule_name_value_array[1] : null;
 
-        if (is_string($rule) && isset(Validation::RULE_MAP[$rule_name_value_array[0]])) {
-            $class_name = Validation::RULE_MAP[$rule_name];
+        if (is_string($rule) && isset(static::RULE_MAP[$rule_name_value_array[0]])) {
+            $class_name = static::RULE_MAP[$rule_name];
             return new $class_name($key, $value, $rule_value, $this->data, $all_applied_rules);
         }
 
@@ -392,18 +389,5 @@ class Validator
             __('The validation rule %s does not exist or is invalid', 'elemacy'),
             $rule_name
         )));
-    }
-
-    /**
-     * Set the error message for a given key in the errors array.
-     * The key can be a dot-notated string, e.g. `user.email`.
-     *
-     * @param string $key   The key to set the error.
-     * @param string $error_msg The error message.
-     * @return void
-     */
-    public function add_error($key, $error_msg)
-    {
-        $this->errors[$key] = $error_msg;
     }
 }

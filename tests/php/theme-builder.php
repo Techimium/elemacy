@@ -30,25 +30,26 @@ function elemacy_with_fresh_type_registry(callable $test)
     }
 }
 
-check('ThemeBuilder registers 404 as location-wide and every other type with its broadest condition as the default', static function () {
+check('ThemeBuilder registers 404 as location-wide, Single starting with Posts and every other type with its broadest condition', static function () {
     return elemacy_with_fresh_type_registry(static function (TypeRegistry $registry): bool {
         $register = new ReflectionMethod(ThemeBuilder::class, 'register_types');
         $register->setAccessible(true);
         $register->invoke(new ThemeBuilder());
         do_action('init');
 
+        // A new Single starts with Posts, so its defaults never take over Pages or the shop's pages.
         $expected = [
-            'header'  => 'general/entire_site',
-            'footer'  => 'general/entire_site',
-            'single'  => 'singular/post_type',
-            'archive' => 'archive/post_type',
-            'search'  => 'search/all',
+            'header'  => ['general/entire_site', ''],
+            'footer'  => ['general/entire_site', ''],
+            'single'  => ['singular/post_type', 'post'],
+            'archive' => ['archive/post_type', ''],
+            'search'  => ['search/all', ''],
         ];
 
-        foreach ($expected as $name => $condition) {
+        foreach ($expected as $name => [$condition, $value]) {
             $type = $registry->get($name);
             if ($type === null || $type->targets_location()
-                || $type->default_conditions !== [['type' => $condition, 'operator' => 'include', 'value' => '']]) {
+                || $type->default_conditions !== [['type' => $condition, 'operator' => 'include', 'value' => $value]]) {
                 return false;
             }
         }
@@ -227,6 +228,166 @@ check('Elementor Pro serves 404 pages from its single location and search result
     } finally {
         unset($GLOBALS['__pro_served_locations']);
     }
+});
+
+/* ── Elementor Pro's fallback shell, shared with the generic adapter ── */
+
+/** Stands in for Elementor Pro's Theme_Support: prints its shell on get_header/get_footer. */
+final class StubElementorProThemeSupport
+{
+    public function get_header()
+    {
+        echo '<pro-shell-open>';
+    }
+
+    public function get_footer()
+    {
+        echo '<pro-shell-close>';
+    }
+}
+
+/** Stands in for Elementor Pro's Theme Builder module, reduced to get_component(). */
+final class StubElementorProThemeBuilderModule
+{
+    /** @var object|null */
+    public static $theme_support = null;
+
+    public static function instance(): self
+    {
+        return new self();
+    }
+
+    public function get_component($id)
+    {
+        return 'theme_support' === $id && null !== self::$theme_support ? self::$theme_support : false;
+    }
+}
+
+if (!class_exists('ElementorPro\\Modules\\ThemeBuilder\\Module')) {
+    class_alias('StubElementorProThemeBuilderModule', 'ElementorPro\\Modules\\ThemeBuilder\\Module');
+}
+
+/** The generic adapter with its shells and template reduced to markers; Pro detection is real. */
+final class ForeignShellClassicThemeCompatibility extends \Elemacy\Modules\ThemeBuilder\Compatibility\Themes\ClassicThemeCompatibility
+{
+    /** @var int */
+    public $shells = 0;
+
+    protected function print_shell_open(): void
+    {
+        $this->shells++;
+        echo '<shell-header>';
+    }
+
+    protected function print_template(string $side): void
+    {
+        echo "<template-$side>";
+    }
+
+    protected function print_shell_close(): void
+    {
+        $this->shells++;
+        echo '<shell-footer>';
+    }
+}
+
+/**
+ * One page on a theme without Pro locations: Elemacy replaces only $side,
+ * and Elementor Pro's fallback is hooked on get_header/get_footer at
+ * $pro_priority (null: Pro loaded but its fallback not hooked).
+ *
+ * @return array{html: string, shells: int, discarded: int}
+ */
+function elemacy_mixed_chrome_page(string $side, ?int $pro_priority): array
+{
+    reset_classic_compat_hooks();
+    $support = new StubElementorProThemeSupport();
+    StubElementorProThemeBuilderModule::$theme_support = $support;
+
+    try {
+        if (null !== $pro_priority) {
+            add_action('get_header', [$support, 'get_header'], $pro_priority);
+            add_action('get_footer', [$support, 'get_footer'], $pro_priority);
+        }
+        $manager = new FixedChromeThemeBuilderManager();
+        if ('header' === $side) {
+            $manager->footer_id = null;
+        } else {
+            $manager->header_id = null;
+        }
+        $compat = new ForeignShellClassicThemeCompatibility();
+        $compat->register($manager);
+        $discarded = 0;
+        $GLOBALS['__locate_template_stub'] = static function () use (&$discarded) {
+            $discarded++;
+        };
+
+        ob_start();
+        get_header();
+        get_footer();
+
+        return ['html' => (string) ob_get_clean(), 'shells' => $compat->shells, 'discarded' => $discarded];
+    } finally {
+        StubElementorProThemeBuilderModule::$theme_support = null;
+        reset_classic_compat_hooks();
+    }
+}
+
+check('Elementor Pro\'s fallback shell is found by its get_header/get_footer hook, and only once it is hooked', static function () {
+    $support = new StubElementorProThemeSupport();
+    StubElementorProThemeBuilderModule::$theme_support = $support;
+    reset_classic_compat_hooks();
+
+    try {
+        $before = \Elemacy\Modules\ThemeBuilder\Compatibility\ElementorProLocations::shell_priority('footer');
+        add_action('get_footer', [$support, 'get_footer']);
+        add_action('get_footer', [new StubElementorProThemeSupport(), 'get_header'], 5);
+
+        return null === $before
+            && 10 === \Elemacy\Modules\ThemeBuilder\Compatibility\ElementorProLocations::shell_priority('footer')
+            && null === \Elemacy\Modules\ThemeBuilder\Compatibility\ElementorProLocations::shell_priority('header')
+            && null === \Elemacy\Modules\ThemeBuilder\Compatibility\ElementorProLocations::shell_priority('single');
+    } finally {
+        StubElementorProThemeBuilderModule::$theme_support = null;
+        reset_classic_compat_hooks();
+    }
+});
+
+check('without Elementor Pro\'s theme_support component no fallback shell is reported', static function () {
+    reset_classic_compat_hooks();
+    add_action('get_header', [new StubElementorProThemeSupport(), 'get_header']);
+
+    try {
+        return null === \Elemacy\Modules\ThemeBuilder\Compatibility\ElementorProLocations::shell_priority('header');
+    } finally {
+        reset_classic_compat_hooks();
+    }
+});
+
+check('an Elemacy header inside Elementor Pro\'s fallback shell prints only its template, after Pro opened the document', static function () {
+    $page = elemacy_mixed_chrome_page('header', 10);
+
+    return '<pro-shell-open><template-header><pro-shell-close>' === $page['html'] && 0 === $page['shells'] && 0 === $page['discarded'];
+});
+
+check('an Elemacy footer inside Elementor Pro\'s fallback shell prints only its template, before Pro closes the document', static function () {
+    $page = elemacy_mixed_chrome_page('footer', 10);
+
+    return '<pro-shell-open><template-footer><pro-shell-close>' === $page['html'] && 0 === $page['shells'] && 0 === $page['discarded'];
+});
+
+check('a fallback footer shell hooked before the early hook still gets no second shell, and the template prints once', static function () {
+    $page = elemacy_mixed_chrome_page('footer', 5);
+
+    return '<pro-shell-open><pro-shell-close><template-footer>' === $page['html'] && 0 === $page['shells'];
+});
+
+check('with Elementor Pro loaded but its fallback not hooked, the generic adapter prints its own shell as before', static function () {
+    $header = elemacy_mixed_chrome_page('header', null);
+    $footer = elemacy_mixed_chrome_page('footer', null);
+
+    return '<shell-header><template-header>' === $header['html'] && 1 === $header['shells'] && 1 === $header['discarded']
+        && '<template-footer><shell-footer>' === $footer['html'] && 1 === $footer['shells'] && 1 === $footer['discarded'];
 });
 
 check('the served location template gives the page its elementor-page body class, and nothing else does', static function () {

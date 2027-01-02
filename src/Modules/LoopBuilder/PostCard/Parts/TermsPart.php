@@ -14,20 +14,35 @@ use WP_Term;
 /**
  * The post's terms in one taxonomy.
  *
- * @internal
+ * @since 1.0.0
  */
 final class TermsPart extends AbstractPostCardPart
 {
+    /**
+     * Returns the Terms part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'terms';
     }
 
+    /**
+     * Returns the Terms part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Terms', 'elemacy');
     }
 
+    /**
+     * Returns the Terms part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -38,6 +53,11 @@ final class TermsPart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Terms part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -92,6 +112,11 @@ final class TermsPart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Returns the post's terms up to the row's limit, joined by the separator.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         $taxonomy = '' !== $row['terms_taxonomy'] ? (string) $row['terms_taxonomy'] : $this->automatic_taxonomy($post);
@@ -111,6 +136,11 @@ final class TermsPart extends AbstractPostCardPart
         return implode('<span class="elemacy-post-card__separator" aria-hidden="true">' . esc_html((string) $row['terms_separator']) . '</span>', $items);
     }
 
+    /**
+     * Returns the first public taxonomy of the post type, skipping post formats.
+     *
+     * @since 1.0.0
+     */
     private function automatic_taxonomy(WP_Post $post): string
     {
         foreach (get_object_taxonomies($post->post_type, 'objects') as $taxonomy) {
@@ -122,6 +152,11 @@ final class TermsPart extends AbstractPostCardPart
         return '';
     }
 
+    /**
+     * Returns one term as a link, or as plain text when it is not linked.
+     *
+     * @since 1.0.0
+     */
     private function term_markup(WP_Term $term, bool $linked, PostCardContext $card): string
     {
         $url = $linked ? get_term_link($term) : '';

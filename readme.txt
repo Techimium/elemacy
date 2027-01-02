@@ -2,7 +2,7 @@
 Contributors: techimium, mdashraful
 Tags: elementor, theme builder, popup builder, form builder, loop builder
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.0.0
 Requires PHP: 7.4
 Requires Plugins: elementor
@@ -46,9 +46,9 @@ Elemacy's free Theme Builder includes:
 
 Use **display conditions** to choose where each template belongs. Free includes Entire Site, Singular Post Type, Post Type Archive and Search Results conditions, with include and exclude rules. A new template starts as a draft; the published 404 template applies to missing pages without a separate condition.
 
-The template list shows where designs apply and flags missing include rules or templates overridden by a newer design. Keep reusable sections and Loop Item templates in the **Template Library**, ready for the next layout.
+The template list shows where designs apply and flags missing include rules or templates overridden by a newer design. Keep your Loop Item templates in the **Template Library**, ready for the next layout.
 
-Classic and block themes are supported, with dedicated compatibility for Hello Elementor, Astra, Blocksy, GeneratePress, Kadence, Neve, OceanWP, Storefront, Genesis and Beaver Builder Theme.
+Classic and block themes are supported, with dedicated compatibility for Hello Elementor, Astra, Blocksy, GeneratePress, Kadence, Neve, OceanWP and Storefront. Support for Genesis and Beaver Builder Theme is included but has not been tested on the real themes yet.
 
 = Design one card. Let your content do the rest: Loop Builder =
 
@@ -57,13 +57,15 @@ Your latest stories should appear without rebuilding a row of cards. Your team d
 **Free loop data sources:**
 
 * **Posts** — display posts, pages or public custom post types. Set the item count, order, offset and whether to exclude the current post.
+* **Manual Selection** — pick the posts yourself and show them in the order you choose.
+* **Related Posts** — show posts that share categories, tags or other terms with the current post.
 * **Current Query** — follow the content WordPress is already showing on an archive, search results, blog or shop page.
 * **Terms** — create grids of categories, tags or other public taxonomy terms, with ordering and an option to hide empty terms.
 * **Users** — build author or team directories, filter by role, set the order and optionally exclude the current user.
 
-The **Loop Grid** gives you responsive columns and spacing. Choose page numbers, Previous/Next links, or both, with optional AJAX loading. Use a **Load More** button or **Infinite Scroll** when you want the next items to appear in the same grid.
+The **Elemacy Loop Grid** gives you responsive columns and spacing. Choose page numbers, Previous/Next links, or both, with optional AJAX loading. Use a **Load More** button or **Infinite Scroll** when you want the next items to appear in the same grid.
 
-The **Loop Carousel** presents your loop design as a swipeable slider. Set slides per view, slides to scroll, equal height, autoplay, pause on hover, infinite looping, transition speed, arrows and pagination dots.
+The **Elemacy Loop Carousel** presents your loop design as a swipeable slider. Set slides per view, slides to scroll, equal height, autoplay, pause on hover, infinite looping, transition speed, arrows and pagination dots.
 
 Don't need a custom design? **Post Grid** and **Post Carousel** list posts of any public type, including custom post types, with no template to build. Arrange a card from parts (image, title, excerpt, meta, terms, author, button and custom fields), place each one on the image, in the body or in the footer, and choose where the image sits on each device. Post Grid also offers list and masonry layouts and every pagination type.
 
@@ -124,9 +126,11 @@ The widgets are included in Elemacy Free. Repeater and gallery fields are separa
 
 Use the **Elemacy Nav Menu** widget for horizontal, vertical or dropdown navigation. Choose pointers and hover animations, style submenus, and set the breakpoint for a responsive hamburger menu. Full-width dropdowns, custom toggle icons, dividers and normal/hover/active styling help the menu fit your design. Submenus support mouse, touch and keyboard interaction.
 
-The **Search** widget offers Classic, Minimal and Full Screen layouts. Customize the placeholder, icon or button text and styling, and optionally limit searches to selected public post types.
+The **Elemacy Search** widget offers Classic, Minimal and Full Screen layouts. Customize the placeholder, icon or button text and styling, and optionally limit searches to selected public post types.
 
-The **Site Logo** widget uses your Customizer logo or a custom image, with homepage, image-file, custom-URL or no-link options.
+The **Elemacy Site Logo** widget uses your Customizer logo or a custom image, with homepage, image-file, custom-URL or no-link options.
+
+The **Elemacy Post Comments** widget adds the viewed post's comments and comment form to a Single template. It uses your theme's comments template when it has one, and WordPress's comment list and form on block themes.
 
 For the last few details, add **Custom CSS** to supported Elementor widgets, containers, sections, columns or page settings. The `selector` keyword targets the current element. CSS knowledge is only needed when you choose to use this tool.
 
@@ -155,6 +159,18 @@ Replace a header. Give a contact form some care. Make one card and let a loop fi
 
 **Install Elemacy, open its dashboard, and start with the part your site needs next.**
 
+= Privacy =
+
+Elemacy Free makes no requests to external servers and sends no data to Techimium or anyone else. It adds no cookies.
+
+* **Forms** email each submission to the recipients you set, through your site's WordPress mail. Elemacy does not store submissions. To limit repeated submissions it keeps, in your site's database, a keyed hash of the visitor's IP address (never the address itself) with a count; the entry expires after 60 seconds and is removed by a later submission.
+* **Popups** remember, in the visitor's browser, how often each popup was shown so frequency rules work: `localStorage` and `sessionStorage` entries named `elemacy_{site}_popup_{id}`, holding a count and the time it was last shown. Nothing is sent back to your site.
+* **Elemacy Pro**, a separate plugin, sends its license key, the plugin version and your site's address to its license server to activate, check the license and look for updates. Its page-view and session rules keep counts in the visitor's browser (`elemacy_{site}_pageviews`, `elemacy_{site}_sessions` and `elemacy_{site}_session_counted`), and its popup analytics store lifetime impression and conversion totals on your own site, with no visitor data; to limit analytics requests it keeps the same kind of short-lived hashed-address entry as forms.
+
+= Source and build =
+
+The admin screens ship as a compiled script. Its human-readable source, and the source of every other file in the plugin, is published at [github.com/Techimium/elemacy](https://github.com/Techimium/elemacy) (the `src-react/` folder holds the admin app). To build the plugin from that source, run `composer install`, then in `src-react/` run `npm ci` and `npm run build:zip`; the archive is written to `build/`.
+
 == Installation ==
 
 1. Install and activate **Elementor 3.35.9 or newer**.
@@ -173,15 +189,15 @@ No. Elemacy's builders and widgets work with the free version of Elementor, vers
 
 = What is free, and what needs Elemacy Pro? =
 
-Free includes Theme Builder, the basic display conditions, Popup Builder with page-load/click triggers and the two free visibility rules, Form Builder, Loop Grid, Loop Carousel, all nine Elemacy widgets, Dynamic Tags, Custom CSS and the Template Library. Pro adds advanced conditions, popup triggers and rules, popup analytics, and ACF Repeater loop sources. The Pro addon is a separate purchase.
+Free includes Theme Builder, the basic display conditions, Popup Builder with page-load/click triggers and the two free visibility rules, Form Builder, all eleven Elemacy widgets (including Loop Grid, Loop Carousel, Post Grid and Post Carousel), Dynamic Tags, Custom CSS and the Template Library. Pro adds advanced conditions, popup triggers and rules, popup analytics, and ACF Repeater loop sources. The Pro addon is a separate purchase.
 
 = Can I build a header and footer with free Elementor? =
 
-Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them in Elementor, set their display conditions and publish them. Add Site Logo and Elemacy Nav Menu widgets to complete your header.
+Yes. Create Header and Footer templates in Elemacy's Theme Builder, design them in Elementor, set their display conditions and publish them. Add Elemacy Site Logo and Elemacy Nav Menu widgets to complete your header, and the Elemacy Post Comments widget to a Single template to keep comments on your posts.
 
 = How do I build a post grid or carousel? =
 
-Create a Loop Item in the Template Library and design one card with dynamic tags. Add Loop Builder or Loop Carousel to a page, choose that template and select a data source. Posts, Current Query, Terms and Users are included free. ACF Repeater rows require Elemacy Pro and ACF repeater support.
+Create a Loop Item in the Template Library and design one card with dynamic tags. Add Loop Grid or Loop Carousel to a page, choose that template and select a data source. Posts, Manual Selection, Related Posts, Current Query, Terms and Users are included free. ACF Repeater rows require Elemacy Pro and ACF repeater support. If you don't need a custom card, use Post Grid or Post Carousel instead; neither needs a template.
 
 = How do display conditions work? =
 
@@ -219,6 +235,20 @@ No. The free toolkit runs on your WordPress site without an Elemacy account. Opt
 
 Deactivation keeps your saved content, but Elemacy templates and widgets need the plugin to render their functionality. Deleting Elemacy also keeps its templates, popups and settings by default. To remove owned data on deletion, first add `define( 'ELEMACY_REMOVE_ALL_DATA', true );` to `wp-config.php`. Pro follows the same opt-in rule for popup analytics and its remaining settings; its license and temporary data are removed on deletion.
 
+= My site is behind a proxy or CDN. How do I make form rate limiting count real visitors? =
+
+By default Elemacy counts each submission against the address that connects to your server, and ignores forwarding headers, which visitors can forge. Behind a reverse proxy or CDN that address is the proxy's, so every visitor shares one limit. If your proxy always sets a header with the visitor's address, return it from the `elemacy/filter/client_ip` filter, for example in a small plugin or your theme's `functions.php`:
+
+    add_filter( 'elemacy/filter/client_ip', function ( $ip ) {
+        // Cloudflare sets CF-Connecting-IP; use the header your proxy sets.
+        if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+            return sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
+        }
+        return $ip;
+    } );
+
+Only do this when every request reaches your site through that proxy; otherwise a visitor can set the header themselves. Elemacy Pro's popup analytics use the same filter.
+
 = Where can I get help or contribute? =
 
 Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute at [GitHub](https://github.com/Techimium/elemacy). Elemacy Pro customers with an active license receive priority support through [elemacy.com](https://elemacy.com).
@@ -228,14 +258,14 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 1. Modules — enable the Theme Builder, Dynamic Tags, Loop Builder, Form Builder, Custom CSS, and Popups tools you need.
 2. Theme Builder — manage headers, footers, single posts, archives, search results, and other site templates.
 3. Display Conditions — assign theme templates using include and exclude rules. Advanced conditions are available with Elemacy Pro.
-4. Template Library — organize reusable page templates and loop item designs.
+4. Template Library — organize your loop item designs.
 5. Form Builder — design a studio contact form in Elementor with flexible fields, column widths, and email notifications.
 6. Popup Editor — design a newsletter popup and configure its width, position, overlay, animation, and close behavior in Elementor.
 7. Popup Formats — choose a popup, top or bottom bar, banner, or floating element.
 8. Popup Display Conditions — control where a popup appears. Advanced conditions are available with Elemacy Pro.
 9. Popup Triggers — configure when a popup appears. Page-load and click triggers are included free; advanced triggers require Elemacy Pro.
 10. Elemacy Nav Menu — style a WordPress menu with pointers, submenus, and responsive dropdown settings.
-11. Loop Builder — display WordPress posts in a responsive grid using your own loop item template.
+11. Loop Grid — display WordPress posts in a responsive grid using your own loop item template.
 12. Loop Carousel — present dynamic content in a carousel with arrows, pagination, and behavior controls.
 13. Dynamic Tags — connect Elementor designs to WordPress post, site, archive, author, and ACF data.
 14. Custom CSS — add per-element styling with the selector keyword directly in the Elementor Advanced panel.
@@ -257,11 +287,11 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 * Post Grid and Post Carousel: list posts of any public type as cards with no template to build, with composable card parts, grid, list and masonry layouts and pagination
 * Posts query: filter by term, author, date and custom field, with more sort orders, Ignore Sticky Posts, Avoid Duplicates and a Query ID for developers; new Manual Selection and Related Posts sources
 * Pagination: Page Limit and custom Previous/Next labels
-* Theme Builder: Header, Footer, Single, Archive, 404 and Search Results templates for classic and block themes, with support for public custom post types and blog archives; reusable sections and Loop Items in the Template Library
+* Theme Builder: Header, Footer, Single, Archive, 404 and Search Results templates for classic and block themes, with support for public custom post types and blog archives; Loop Item templates in the Template Library
 * Header and Footer templates edit on their own Elementor document types, showing only the settings that apply to site chrome
 * Display Conditions: Entire Site, Singular Post Type, Post Type Archive, and Search Results for Search templates (advanced conditions, including Search Results by post type, available in Elemacy Pro); when several templates match a page, the most specific one is used
 * Popups & Floating Elements: popups, top/bottom bars, banners, and floating elements designed in Elementor, with display conditions, Page Load/Click triggers, and Frequency Cap/Logged-in Users rules
-* Loop Builder Grid widget with AJAX pagination (up to 100 items per page), query builder, and responsive columns; a "Current Query" data source lists whatever the page itself queries (archives, search, shop, blog, single pages) and paginates through the page's own URLs, with AJAX updating the address bar and history; Loop Grid also offers Load More and Infinite Scroll pagination for every data source
+* Loop Grid widget with AJAX pagination (up to 100 items per page), query builder, and responsive columns; a "Current Query" data source lists whatever the page itself queries (archives, search, shop, blog, single pages) and paginates through the page's own URLs, with AJAX updating the address bar and history; it also offers Load More and Infinite Scroll pagination for every data source
 * The Archive Title dynamic tag shows "Search Results for: term" in a Search Results template; an Archive template can be previewed as a category, tag, taxonomy term, author or month, and the term, author and Loop Item preview pickers search as you type
 * Loop Grid and Loop Carousel data sources: Posts, Current Query, taxonomy Terms and Users; nested loops with context-aware dynamic tags
 * Loop Carousel widget
@@ -275,6 +305,13 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 * Dynamic Tags (WooCommerce, when active): Product Price, SKU, Stock, Rating, Short Description, Gallery, Add-to-Cart URL
 * Dynamic Tags (ACF): ACF Field, ACF Image, ACF Gallery, ACF Color, ACF DateTime, ACF Number, ACF URL
 * Module management admin page — enable or disable individual feature modules
+* Elemacy Post Comments widget: the viewed post's comments and comment form in a Single template, with your theme's comments template or WordPress's on block themes
+* The ACF Field tag lists your fields by label and shows a field's default value on posts that never saved it
+* Previewing a page shows its ACF content, and ACF edits you have not saved yet
+* Popups start as a white box with dark text (Style > Box), and a Top Bar always spans the screen
+* Elemacy Nav Menu turns on Appearance > Menus for block themes such as Twenty Twenty-Five
+* Load More and Infinite Scroll keep the page's URL parameters, and work in a draft preview
+* A new Single template starts with Posts, and "All" conditions leave WooCommerce's shop, products, cart, checkout and account pages to WooCommerce
 
 == Upgrade Notice ==
 

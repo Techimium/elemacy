@@ -3,11 +3,16 @@
 namespace Elemacy\Tests\Integration;
 
 use Elemacy\Core\Container;
+use Elemacy\Core\Hooks;
+use Elemacy\Http\ClientAddress;
 use Elemacy\Http\Route;
+use Elemacy\Modules\Popups\Services\PopupDisplayResolver;
+use Elemacy\Modules\Popups\Services\PopupService;
+use Elemacy\Tests\Integration\Fixtures\RequestSimulator;
 use ElemacyPro\Extensions\Popups\Services\AnalyticsService;
-use ElemacyPro\Extensions\Popups\Services\TrackingRateLimiter;
 
 require_once __DIR__ . '/IntegrationTestCase.php';
+require_once __DIR__ . '/fixtures/RequestSimulator.php';
 
 final class AnalyticsTrackingTest extends IntegrationTestCase
 {
@@ -31,7 +36,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
             $property->setAccessible(true);
             $this->rest_snapshot[$name] = $property->getValue($server);
         }
-        foreach (['routes', 'namespace_name', 'group_stack'] as $name) {
+        foreach (['routes', 'namespace_name'] as $name) {
             $property = new \ReflectionProperty(Route::class, $name);
             $property->setAccessible(true);
             $this->route_snapshot[$name] = $property->getValue();
@@ -56,7 +61,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
             $property->setAccessible(true);
             $property->setValue(rest_get_server(), $value);
         }
-        remove_all_filters(TrackingRateLimiter::CLIENT_IP_FILTER);
+        remove_all_filters(Hooks::CLIENT_IP_FILTER);
         unset($_SERVER['HTTP_X_FORWARDED_FOR']);
         if ($this->ip !== '') {
             global $wpdb;
@@ -95,7 +100,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
 
     private function bucket_key(string $address): string
     {
-        return 'elemacy_pro_track_limit_' . hash_hmac('sha256', TrackingRateLimiter::group($address), wp_salt('auth'));
+        return 'elemacy_pro_track_limit_' . hash_hmac('sha256', ClientAddress::group($address), wp_salt('auth'));
     }
 
     /** Fills $address's allowance for the next minute. */
@@ -148,6 +153,51 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
         self::assertSame(200, rest_get_server()->dispatch($request)->get_status());
     }
 
+    public function testAPopupLimitedToARoleCountsAndStaysHiddenFromOthers(): void
+    {
+        $id = $this->popup();
+        update_post_meta($id, '_elemacy_popup_rules', [['id' => 'r1', 'type' => 'roles', 'params' => ['roles' => ['administrator']]]]);
+        $shown = static fn (): bool => in_array($id, array_map(static fn ($popup): int => (int) $popup->id, PopupDisplayResolver::instance()->resolve_all()), true);
+        $request = new RequestSimulator();
+
+        self::assertSame(200, $this->track($id, 'impression')->get_status());
+        self::assertSame(200, $this->track($id, 'conversion')->get_status());
+        self::assertSame(['impressions' => 1, 'conversions' => 1], (Container::instance()->make(AnalyticsService::class))->get($id));
+
+        try {
+            $request->visit(home_url('/'));
+            self::assertFalse($shown(), 'A guest is not given the popup.');
+            wp_set_current_user(get_user_by('login', 'elemacy_test_admin')->ID);
+            self::assertTrue($shown(), 'A visitor the rule allows is.');
+        } finally {
+            $request->restore();
+        }
+    }
+
+    public function testAPopupWithAnUnavailableRuleDoesNotCount(): void
+    {
+        $id = $this->popup();
+        update_post_meta($id, '_elemacy_popup_rules', [['id' => 'r1', 'type' => 'unregistered', 'params' => []]]);
+
+        self::assertSame(404, $this->track($id, 'impression')->get_status());
+        self::assertSame([], get_post_meta($id, AnalyticsService::META_IMPRESSIONS));
+    }
+
+    public function testACopiedPopupStartsWithoutCounts(): void
+    {
+        $id = $this->popup();
+        self::assertSame(200, $this->track($id, 'impression')->get_status());
+        wp_set_current_user(get_user_by('login', 'elemacy_test_admin')->ID);
+
+        $copy = Container::instance()->make(PopupService::class)->duplicate($id);
+
+        try {
+            self::assertSame(['impressions' => 0, 'conversions' => 0], (Container::instance()->make(AnalyticsService::class))->get($copy->id));
+        } finally {
+            wp_delete_post($copy->id, true);
+        }
+    }
+
     public function testTheAnalyticsEndpointAnswersOnlyForPopups(): void
     {
         wp_set_current_user(get_user_by('login', 'elemacy_test_admin')->ID);
@@ -187,7 +237,7 @@ final class AnalyticsTrackingTest extends IntegrationTestCase
         $this->exhaust($this->ip);
         self::assertSame(429, $this->track($id, 'impression')->get_status(), 'Without the filter every visitor is the proxy.');
 
-        add_filter(TrackingRateLimiter::CLIENT_IP_FILTER, static fn () => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+        add_filter(Hooks::CLIENT_IP_FILTER, static fn () => $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
 
         foreach (['203.0.113.10', '203.0.113.11'] as $visitor) {
             $_SERVER['HTTP_X_FORWARDED_FOR'] = $visitor;

@@ -12,13 +12,22 @@ defined('ABSPATH') || exit;
  * an earlier field, else its builder's permanent item ID, else (malformed
  * data only) its position.
  *
- * @internal
+ * @since 1.0.0
  */
 final class FieldIdResolver
 {
+    /**
+     * Regular expression a usable field ID must match.
+     *
+     * @since 1.0.0
+     */
     public const PATTERN = '/\A[A-Za-z0-9_-]{1,64}\z/';
 
     /**
+     * Returns a unique ID per field row and lists the author IDs that were not used.
+     *
+     * @since 1.0.0
+     *
      * @param array[] $rows Authored fields in order. Each may carry 'custom_id'
      *                      (author ID) and '_id' (the builder's item ID).
      * @return array{ids: string[], invalid: array<int, string>, duplicate: array<int, string>}
@@ -68,6 +77,11 @@ final class FieldIdResolver
         return $result;
     }
 
+    /**
+     * Checks whether a string is usable as a field ID.
+     *
+     * @since 1.0.0
+     */
     public static function is_valid(string $id): bool
     {
         return 1 === preg_match(self::PATTERN, $id);

@@ -17,25 +17,57 @@ use Elemacy\Loop\Rendering\ItemPlacement;
 use Elemacy\Loop\Access\PublicLoopLimits;
 use Elemacy\Loop\Access\PublicLoopRequest;
 use Elemacy\Loop\LoopQueryDispatcher;
+use Elemacy\Http\Sanitizer;
+use Elemacy\Support\RequestQuery;
 
 /**
  * Resolves request → authored definition → policy → source query → render,
  * strictly in that order: every authorization check below must complete before
  * the first source query or Elementor render.
  *
- * @internal
+ * @since 1.0.0
  */
 class AjaxPaginationController
 {
+    /**
+     * Decides what a public request may load from a data source.
+     *
+     * @since 1.0.0
+     *
+     * @var PublicRenderPolicy
+     */
     protected PublicRenderPolicy $policy;
+    /**
+     * Finds the published loop definition a request refers to.
+     *
+     * @since 1.0.0
+     *
+     * @var PublishedLoopDefinitionResolver
+     */
     protected PublishedLoopDefinitionResolver $resolver;
+    /**
+     * Verifies the signed context sent with a request.
+     *
+     * @since 1.0.0
+     *
+     * @var PaginationContextSigner
+     */
     protected PaginationContextSigner $signer;
+    /**
+     * Renders the pagination markup of the loaded page.
+     *
+     * @since 1.0.0
+     *
+     * @var PaginationRenderer
+     */
     protected PaginationRenderer $pagination_renderer;
 
     /**
      * Built by the container; the shared registries behind these services
      * resolve to their populated singletons through the bindings each owner
      * registers.
+     *
+     * @since 1.0.0
      */
     public function __construct(
         PublicRenderPolicy $policy,
@@ -49,6 +81,11 @@ class AjaxPaginationController
         $this->pagination_renderer = $pagination_renderer;
     }
 
+    /**
+     * Authorizes a later-page request and responds with its items and pagination.
+     *
+     * @since 1.0.0
+     */
     public function index(Request $request)
     {
         $public_request = PublicLoopRequest::from_json($request->get_string('request'));
@@ -92,10 +129,16 @@ class AjaxPaginationController
             $placement = $definition->owner_id() . '-' . $definition->widget_id();
             $batch = (string) $public_request->page();
 
+            // The items read the URL parameters of the page they join, as the
+            // first page's items did.
+            $page_query = RequestQuery::from_search((string) $request->get('query', Sanitizer::TRIM, ''));
+
             ob_start();
-            foreach ($result->items as $occurrence => $item) {
-                $presenter->render_item($item, $definition->settings(), new ItemPlacement($placement, $definition->source_key(), $occurrence, $batch, $public_request->page()));
-            }
+            RequestQuery::within($page_query, static function () use ($result, $presenter, $definition, $placement, $batch, $public_request) {
+                foreach ($result->items as $occurrence => $item) {
+                    $presenter->render_item($item, $definition->settings(), new ItemPlacement($placement, $definition->source_key(), $occurrence, $batch, $public_request->page()));
+                }
+            });
             $items_html = ob_get_clean();
 
             // Pagination HTML, using the widget's own saved display settings —
@@ -134,6 +177,8 @@ class AjaxPaginationController
      * Page links for the base a widget's classic render handed the browser:
      * the widget's own argument on the page URL (page one without it), or the
      * site's paged URLs with the page number where `%#%` is.
+     *
+     * @since 1.0.0
      *
      * @param string $base      A URL of this site, with `%#%` where the page number goes.
      * @param string $widget_id

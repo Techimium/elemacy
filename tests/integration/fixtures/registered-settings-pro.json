@@ -1,0 +1,21 @@
+{
+    "settings": [
+        {"owner":"pro","kind":"document","subject":"elemacy_loop","setting":"acf_repeater_field","default":""},
+        {"owner":"pro","kind":"document","subject":"elemacy_loop","setting":"acf_repeater_options_page","default":""},
+        {"owner":"pro","kind":"document","subject":"elemacy_loop","setting":"acf_repeater_post_id","default":""},
+        {"owner":"pro","kind":"document","subject":"elemacy_loop","setting":"acf_repeater_preview_path","default":""},
+        {"owner":"pro","kind":"document","subject":"elemacy_loop","setting":"acf_repeater_source","default":"current_post"},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-carousel","setting":"acf_repeater_field","default":""},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-carousel","setting":"acf_repeater_number","default":0},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-carousel","setting":"acf_repeater_offset","default":0},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-carousel","setting":"acf_repeater_options_page","default":""},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-carousel","setting":"acf_repeater_post_id","default":""},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-carousel","setting":"acf_repeater_source","default":"current_post"},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-grid","setting":"acf_repeater_field","default":""},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-grid","setting":"acf_repeater_number","default":0},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-grid","setting":"acf_repeater_offset","default":0},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-grid","setting":"acf_repeater_options_page","default":""},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-grid","setting":"acf_repeater_post_id","default":""},
+        {"owner":"pro","kind":"widget","subject":"elemacy-loop-grid","setting":"acf_repeater_source","default":"current_post"}
+    ]
+}

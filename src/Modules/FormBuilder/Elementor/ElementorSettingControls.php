@@ -13,10 +13,15 @@ defined('ABSPATH') || exit;
  * a field type or action registered by any add-on gets its editor UI here
  * without writing Elementor code.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ElementorSettingControls
 {
+    /**
+     * Maps each engine setting kind to an Elementor control type.
+     *
+     * @since 1.0.0
+     */
     private const TYPES = [
         Setting::TEXT => Controls_Manager::TEXT,
         Setting::TEXTAREA => Controls_Manager::TEXTAREA,
@@ -25,7 +30,11 @@ final class ElementorSettingControls
         Setting::SELECT => Controls_Manager::SELECT,
     ];
 
-    /** The Elementor control arguments for one setting, merged with $extra. */
+    /**
+     * The Elementor control arguments for one setting, merged with $extra.
+     *
+     * @since 1.0.0
+     */
     public static function control(Setting $setting, array $extra = []): array
     {
         $control = [
@@ -64,6 +73,8 @@ final class ElementorSettingControls
     /**
      * Every field-type setting once, in first-declared order, with the type
      * keys that declare it (for the repeater control's condition).
+     *
+     * @since 1.0.0
      *
      * @param FieldTypeInterface[] $types
      * @return array<string, array{setting: Setting, types: string[]}>

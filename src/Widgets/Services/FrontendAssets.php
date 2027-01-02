@@ -5,15 +5,20 @@ namespace Elemacy\Widgets\Services;
 use Elemacy\Widgets\NavMenu\BreakpointStyles;
 use Elemacy\Widgets\Support\WidgetAssets;
 
-if (!defined('ABSPATH')) {
-    exit;
-}
+defined('ABSPATH') || exit;
 
 /**
- * @internal
+ * Registers the front-end styles and scripts of the general widgets.
+ *
+ * @since 1.0.0
  */
 class FrontendAssets
 {
+    /**
+     * Hooks the asset registration into wp_enqueue_scripts.
+     *
+     * @since 1.0.0
+     */
     public function __construct()
     {
         add_action('wp_enqueue_scripts', [$this, 'register_assets']);
@@ -22,6 +27,8 @@ class FrontendAssets
     /**
      * Registers (does not enqueue) the general widgets' frontend assets.
      * Widgets declare them by handle, so a page loads only what it uses.
+     *
+     * @since 1.0.0
      */
     public function register_assets(): void
     {

@@ -13,30 +13,55 @@ use Elementor\Modules\PageTemplates\Module as PageTemplatesModule;
 /**
  * Elementor document for Loop Item templates.
  *
- * @internal
+ * @since 1.0.0
  */
 class LoopDocument extends PreviewablePageBase
 {
+    /**
+     * Returns the loop item document's type.
+     *
+     * @since 1.0.0
+     */
     public static function get_type()
     {
         return 'elemacy_loop';
     }
 
+    /**
+     * Returns the loop item document's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy_loop';
     }
 
+    /**
+     * Returns the loop item document's title.
+     *
+     * @since 1.0.0
+     */
     public static function get_title()
     {
         return esc_html__('Loop Item', 'elemacy');
     }
 
+    /**
+     * Returns the loop item document's plural title.
+     *
+     * @since 1.0.0
+     */
     public static function get_plural_title()
     {
         return esc_html__('Loop Items', 'elemacy');
     }
 
+    /**
+     * Returns the loop document properties, with kit support and no library listing.
+     *
+     * @since 1.0.0
+     */
     public static function get_properties()
     {
         $properties = parent::get_properties();
@@ -50,6 +75,8 @@ class LoopDocument extends PreviewablePageBase
 
     /**
      * Forces Canvas so a freshly-created loop item opens bare, before _wp_page_template persists.
+     *
+     * @since 1.0.0
      */
     public function __construct(array $data = [])
     {
@@ -66,11 +93,35 @@ class LoopDocument extends PreviewablePageBase
         parent::__construct($data);
     }
 
+    /**
+     * Setting key of the data source used to preview the loop item.
+     *
+     * @since 1.0.0
+     */
     public const PREVIEW_DATA_SOURCE = 'preview_data_source';
 
+    /**
+     * Cached preview item resolved for the current settings.
+     *
+     * @since 1.0.0
+     *
+     * @var LoopItemInterface|null
+     */
     private ?LoopItemInterface $preview_item = null;
+    /**
+     * Hash of the settings the cached preview item was resolved for.
+     *
+     * @since 1.0.0
+     *
+     * @var string|null
+     */
     private ?string $preview_item_key = null;
 
+    /**
+     * Adds the preview source picker and every source's preview controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_preview_controls(): void
     {
         $registry = LoopDataSourceRegistry::instance();
@@ -102,6 +153,8 @@ class LoopDocument extends PreviewablePageBase
     /**
      * Resolved once per preview settings state: every dynamic tag and nested
      * loop of one editor render asks for it.
+     *
+     * @since 1.0.0
      */
     public function get_preview_item(): ?LoopItemInterface
     {

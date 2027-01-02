@@ -129,8 +129,65 @@ async function carousel() {
   await page.locator('[data-id="fxcar01"] .elemacy-swiper-button-next').click();
   await page.waitForTimeout(800);
   check('The next arrow moves the carousel', await offset() !== before);
+  for (const width of [390, 768, 1400]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(400);
+    const covered = await page.evaluate(() => {
+      const root = document.querySelector('[data-id="fxcar01"]');
+      const view = root.querySelector('.swiper').getBoundingClientRect();
+      const nav = [...root.querySelectorAll('.elemacy-swiper-button, .swiper-pagination-bullet')].filter(node => node.offsetParent).map(node => node.getBoundingClientRect());
+      const text = [...root.querySelectorAll('.elemacy-post-card__part--title, .elemacy-post-card__part--excerpt')].map(node => {
+        const box = node.getBoundingClientRect();
+        return { left: Math.max(box.left, view.left), right: Math.min(box.right, view.right), top: Math.max(box.top, view.top), bottom: Math.min(box.bottom, view.bottom) };
+      }).filter(box => box.right > box.left && box.bottom > box.top);
+      return nav.some(a => text.some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+    });
+    check(`At ${width}px no carousel arrow or dot covers a visible title or excerpt`, !covered);
+  }
+  await page.setViewportSize({ width: 1400, height: 900 });
   const sources = await page.evaluate(() => [...document.querySelectorAll('script[src]')].map(node => node.src).join(' '));
   check('A carousel page does not load the grid pagination scripts', !/post-grid|loop-incremental/.test(sources));
+
+  // Task 7.1: a page whose only slider is a Post Carousel loads Elementor's own Swiper script and style.
+  const styles = await page.evaluate(() => [...document.querySelectorAll('link[rel="stylesheet"]')].map(node => node.href).join(' '));
+  check('The Post Carousel loads Elementor\'s Swiper script', /elementor\/assets\/lib\/swiper\//.test(sources));
+  check('The Post Carousel loads Elementor\'s Swiper style', /elementor\/assets\/lib\/swiper\/.*\.css|e-swiper/.test(styles));
+
+  // Slides per view switch at the site's Elementor breakpoints (fixture: 3 on desktop, 2 on tablet, phone default 1).
+  const perView = async (target, width) => {
+    await target.setViewportSize({ width, height: 900 });
+    await target.waitForTimeout(400);
+    return target.evaluate(() => document.querySelector('[data-id="fxcar01"] .elemacy-loop-carousel').swiper.params.slidesPerView);
+  };
+  check('At 1024 px (the default tablet breakpoint) the carousel shows its tablet value', await perView(page, 1024) === 2);
+  check('Just above the tablet breakpoint the carousel shows its desktop value', await perView(page, 1025) === 3);
+  check('At 767 px the carousel shows one slide', await perView(page, 767) === 1);
+  check('One slider runs for the widget', await page.evaluate(() => document.querySelectorAll('[data-id="fxcar01"] .swiper-initialized').length === 1));
+  await page.setViewportSize({ width: 1400, height: 900 });
+
+  // A custom tablet breakpoint (1100 px) as the site's Elementor settings would print it.
+  const custom = await browser.newContext({ viewport: { width: 1050, height: 900 } });
+  await custom.addInitScript(() => {
+    let config;
+    Object.defineProperty(window, 'elementorFrontendConfig', {
+      configurable: true,
+      get: () => config,
+      set: value => {
+        // The page prints only responsive.breakpoints; Elementor's frontend derives activeBreakpoints from it.
+        if (value && value.responsive && value.responsive.breakpoints && value.responsive.breakpoints.tablet) {
+          value.responsive.breakpoints.tablet.value = 1100;
+          if (value.responsive.activeBreakpoints && value.responsive.activeBreakpoints.tablet) value.responsive.activeBreakpoints.tablet.value = 1100;
+        }
+        config = value;
+      },
+    });
+  });
+  const customPage = await custom.newPage();
+  await visit(customPage, fixture.urls.carousel);
+  await customPage.waitForSelector('[data-id="fxcar01"] .elemacy-loop-carousel.swiper-initialized', { timeout: 15_000 });
+  check('With a 1100 px tablet breakpoint, 1050 px shows the tablet value', await perView(customPage, 1050) === 2);
+  check('With a 1100 px tablet breakpoint, 1101 px shows the desktop value', await perView(customPage, 1101) === 3);
+  await custom.close();
 }
 
 async function links() {

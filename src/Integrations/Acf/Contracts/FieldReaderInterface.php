@@ -9,11 +9,15 @@ defined('ABSPATH') || exit;
  * ACF integration itself) can consume without importing any concrete
  * ACF/Dynamic Tags class directly.
  *
- * @api
+ * @since 1.0.0
  */
 interface FieldReaderInterface
 {
     /**
+     * Returns the value of the named field for the post or current row.
+     *
+     * @since 1.0.0
+     *
      * @param string           $key Field name (or opaque ACF post-id-shaped key, e.g. "term_5").
      * @param int|string|false $post_id Native post ID, an ACF post-id string, or false for the current post/sub-field context.
      * @return mixed

@@ -51,6 +51,8 @@ final class LoopPageArgumentTest extends IntegrationTestCase
             $this->posts[] = (int) wp_insert_post([
                 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Page argument post ' . $i . ' ' . $suffix,
                 'post_content' => 'Page argument fixture.', 'post_category' => $i <= 2 ? [$term['term_id']] : [],
+                // One second apart, so the date order never depends on how the database breaks a tie.
+                'post_date' => wp_date('Y-m-d H:i:s', time() - 30 + $i),
             ]);
         }
     }
@@ -154,7 +156,7 @@ final class LoopPageArgumentTest extends IntegrationTestCase
         }
         $html = $this->renderWidget($owner, self::FIRST);
         self::assertSame($this->expectedIds(2), $this->itemIds($html));
-        self::assertMatchesRegularExpression('#href="[^"]*(?:/3/|[?&](?:amp;|\#038;)?page=3)[^"]*"#', $html);
+        self::assertMatchesRegularExpression('#href="[^"]*(?:/3/|[?&](?:amp;|\#0?38;)?page=3)[^"]*"#', $html);
         self::assertStringNotContainsString('elemacy-page-', $html);
 
         $this->request->visit($this->singularUrl($owner, 4));

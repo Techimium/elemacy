@@ -16,17 +16,36 @@ use Elemacy\TemplateLibrary\Services\BlockTemplateService;
 use Elemacy\TemplateLibrary\TypeRegistry;
 
 /**
- * @internal
+ * REST controller for listing and managing block templates.
+ *
+ * @since 1.0.0
  */
 class LibraryController
 {
+    /**
+     * Service that reads and writes block templates.
+     *
+     * @since 1.0.0
+     *
+     * @var BlockTemplateService
+     */
     protected BlockTemplateService $service;
 
+    /**
+     * Stores the block template service.
+     *
+     * @since 1.0.0
+     */
     public function __construct(BlockTemplateService $service)
     {
         $this->service = $service;
     }
 
+    /**
+     * Responds with the registered block template types.
+     *
+     * @since 1.0.0
+     */
     public function types()
     {
         $types = array_map(
@@ -42,6 +61,11 @@ class LibraryController
         ]);
     }
 
+    /**
+     * Responds with a filtered, paginated list of block templates.
+     *
+     * @since 1.0.0
+     */
     public function index(Request $request)
     {
         $result = $this->service->get_all(BlockTemplateListFilterDTO::from_array($request->all()));
@@ -55,6 +79,11 @@ class LibraryController
         ]);
     }
 
+    /**
+     * Responds with a single block template.
+     *
+     * @since 1.0.0
+     */
     public function show(Request $request, $id)
     {
         $template = $this->service->get_or_fail((int) $id);
@@ -65,6 +94,11 @@ class LibraryController
         ]);
     }
 
+    /**
+     * Creates a block template from the validated request.
+     *
+     * @since 1.0.0
+     */
     public function store(CreateBlockTemplateRequest $request)
     {
         $template = $this->service->create(CreateBlockTemplateDTO::from_array($request->clean()));
@@ -75,6 +109,11 @@ class LibraryController
         ], Response::CREATED);
     }
 
+    /**
+     * Updates a block template from the validated request.
+     *
+     * @since 1.0.0
+     */
     public function update(UpdateBlockTemplateRequest $request, $id)
     {
         $template = $this->service->update((int) $id, UpdateBlockTemplateDTO::from_array($request->clean()));
@@ -85,6 +124,11 @@ class LibraryController
         ]);
     }
 
+    /**
+     * Duplicates a block template and responds with the copy.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(Request $request, $id)
     {
         $template = $this->service->duplicate((int) $id);
@@ -95,6 +139,11 @@ class LibraryController
         ], Response::CREATED);
     }
 
+    /**
+     * Permanently deletes a block template.
+     *
+     * @since 1.0.0
+     */
     public function destroy(Request $request, $id)
     {
         $this->service->delete((int) $id);

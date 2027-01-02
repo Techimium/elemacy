@@ -13,18 +13,32 @@ use Elemacy\Widgets\NavMenu\NavMenu;
 /**
  * Style > Main Menu: the desktop menu's items, pointers and dividers.
  *
- * @internal
+ * @since 1.0.0
  */
 final class MainMenuStyleSection
 {
+    /**
+     * CSS selector of the top level items of the main menu.
+     *
+     * @since 1.0.0
+     */
     private const ITEM = '{{WRAPPER}} .elemacy-nav-menu__main .elemacy-nav-menu__item';
 
-    /** An item in a hover-like state: hovered, focused, current page, or parent of an open submenu. */
+    /**
+     * An item in a hover-like state: hovered, focused, current page, or parent of an open submenu.
+     *
+     * @since 1.0.0
+     */
     private const ITEM_HIGHLIGHTED = '{{WRAPPER}} .elemacy-nav-menu__main .elemacy-nav-menu__item:hover,
         {{WRAPPER}} .elemacy-nav-menu__main .elemacy-nav-menu__item.elemacy-nav-menu__link--active,
         {{WRAPPER}} .elemacy-nav-menu__main .elemacy-nav-menu__item.elemacy-nav-menu__link--open,
         {{WRAPPER}} .elemacy-nav-menu__main .elemacy-nav-menu__item:focus';
 
+    /**
+     * Adds the Main Menu style section to the Nav Menu widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(NavMenu $widget): void
     {
         $widget->start_controls_section('section_style_main-menu', [
@@ -53,6 +67,11 @@ final class MainMenuStyleSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the normal, hover and active color tabs for main menu items.
+     *
+     * @since 1.0.0
+     */
     private static function register_state_tabs(NavMenu $widget): void
     {
         $widget->start_controls_tabs('tabs_menu_item_style');
@@ -134,7 +153,11 @@ final class MainMenuStyleSection
         $widget->end_controls_tabs();
     }
 
-    /** Line and background pointers are painted with background-color, the framed pointer with its border. */
+    /**
+     * Line and background pointers are painted with background-color, the framed pointer with its border.
+     *
+     * @since 1.0.0
+     */
     private static function pointer_color_selectors(string $state): array
     {
         $item = '.elemacy-nav-menu__item' . $state;
@@ -147,6 +170,11 @@ final class MainMenuStyleSection
         ];
     }
 
+    /**
+     * Adds the controls for the divider between main menu items.
+     *
+     * @since 1.0.0
+     */
     private static function register_divider(NavMenu $widget): void
     {
         $widget->add_control('nav_menu_divider', [
@@ -233,6 +261,11 @@ final class MainMenuStyleSection
         ]);
     }
 
+    /**
+     * Adds the pointer width, padding, spacing and radius controls.
+     *
+     * @since 1.0.0
+     */
     private static function register_spacing(NavMenu $widget): void
     {
         $widget->add_responsive_control('pointer_width', [

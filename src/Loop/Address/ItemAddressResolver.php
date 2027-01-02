@@ -11,21 +11,43 @@ use Elemacy\Loop\Contracts\LoopItemInterface;
  * each step from its already validated parent. One instance serves one
  * request: a prefix it already rebuilt is not resolved again.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ItemAddressResolver
 {
+    /**
+     * Registry of the resolvers for each step kind.
+     *
+     * @since 1.0.0
+     *
+     * @var AddressStepResolverRegistry
+     */
     private AddressStepResolverRegistry $registry;
 
-    /** @var array<string, LoopItemInterface|null> Canonical prefix => rebuilt item. */
+    /**
+     * Items already rebuilt, keyed by the address string up to them.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, LoopItemInterface|null> Canonical prefix => rebuilt item.
+     */
     private array $memo = [];
 
+    /**
+     * Sets up the resolver with a step resolver registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?AddressStepResolverRegistry $registry = null)
     {
         $this->registry = $registry ?? AddressStepResolverRegistry::instance();
     }
 
     /**
+     * Rebuilds the loop items of an address, or returns null if it cannot.
+     *
+     * @since 1.0.0
+     *
      * @return LoopItemInterface[]|null The items outermost first, or null when
      *                                  any step can no longer be rebuilt.
      */
@@ -63,6 +85,8 @@ final class ItemAddressResolver
     /**
      * One hash over every step's content fingerprint, so any change anywhere
      * in the chain is detected.
+     *
+     * @since 1.0.0
      *
      * @param ItemAddress         $address
      * @param LoopItemInterface[] $items The address's items, outermost first.

@@ -9,7 +9,11 @@ import App from '@/App.tsx'
 
 exposeElemacyGlobals()
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false },
+  },
+})
 
 createRoot(document.getElementById('elemacy_root')!).render(
   <StrictMode>

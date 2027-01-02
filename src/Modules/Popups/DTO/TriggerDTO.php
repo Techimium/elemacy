@@ -11,20 +11,42 @@ use Elemacy\Modules\Popups\Support\RuleTriggerParams;
 /**
  * A single trigger attached to a popup (page-load, exit-intent, scroll, etc.).
  *
- * @api
+ * @since 1.0.0
  */
 class TriggerDTO extends DTO
 {
-    /** @var string */
+    /**
+     * Unique ID of this saved trigger.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $id = '';
 
-    /** @var string */
+    /**
+     * Name of the trigger type.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     public $type = '';
 
-    /** @var array */
+    /**
+     * Settings saved for the trigger.
+     *
+     * @since 1.0.0
+     *
+     * @var array
+     */
     public $params = [];
 
     /**
+     * Returns the trigger as an array of ID, type and params.
+     *
+     * @since 1.0.0
+     *
      * @return array{id: string, type: string, params: array}
      */
     public function to_array(): array
@@ -38,6 +60,8 @@ class TriggerDTO extends DTO
 
     /**
      * Hydrate a list of triggers from their stored array form.
+     *
+     * @since 1.0.0
      *
      * @param array $triggers
      * @return self[]
@@ -57,6 +81,8 @@ class TriggerDTO extends DTO
      * neither a TriggerDTO instance nor a plain array is unsupported input
      * and must be rejected outright, not silently substituted with a blank/
      * default trigger the caller never actually asked for.
+     *
+     * @since 1.0.0
      *
      * @param array $triggers
      * @return self[]
@@ -83,6 +109,8 @@ class TriggerDTO extends DTO
 
     /**
      * Serialize a list of triggers (DTOs and/or arrays) back to plain arrays.
+     *
+     * @since 1.0.0
      *
      * @param iterable $triggers
      * @return array<int, array{id: string, type: string, params: array}>

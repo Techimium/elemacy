@@ -12,10 +12,15 @@ use Elemacy\Modules\Popups\Services\TriggerManager;
  * Shared write-boundary validation for RuleDTO/TriggerDTO `params` — the one
  * field an editor payload fully controls.
  *
- * @internal
+ * @since 1.0.0
  */
 final class RuleTriggerParams
 {
+    /**
+     * Param keys that a trigger or rule may not set.
+     *
+     * @since 1.0.0
+     */
     private const RESERVED_KEYS = ['type', 'id'];
 
     /**
@@ -23,6 +28,8 @@ final class RuleTriggerParams
      * payload: every type must be registered (a placeholder for an extension
      * that is not active counts, so a popup built with Pro can still be saved
      * without it), and every parameter must be a supported shape.
+     *
+     * @since 1.0.0
      *
      * @param array $data The request's cleaned data.
      * @return array The same data with sanitized parameters.
@@ -58,6 +65,7 @@ final class RuleTriggerParams
                 $params = is_array($item['params'] ?? null) ? $item['params'] : [];
                 self::assert_valid($field, $params);
                 $data[$field][$index]['params'] = self::sanitize($params);
+                self::assert_valid_selectors($field, $data[$field][$index]['params']);
             }
         }
 
@@ -69,6 +77,8 @@ final class RuleTriggerParams
      * leaves percent-encoded sequences alone (a Referrer URL such as
      * `example.com/?q=a%20b` must round-trip), and still strips markup, control
      * characters and line breaks. Keys and non-text values are untouched.
+     *
+     * @since 1.0.0
      *
      * @param array $params
      * @return array
@@ -90,6 +100,10 @@ final class RuleTriggerParams
     }
 
     /**
+     * Throws if params use a reserved key or hold nested arrays or objects.
+     *
+     * @since 1.0.0
+     *
      * @throws ValidationException When the params do not match the rule's or trigger's schema.
      */
     public static function assert_valid(string $field, array $params): void
@@ -119,6 +133,33 @@ final class RuleTriggerParams
                 throw ValidationException::with_errors([
                     // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, never rendered as HTML output.
                     $field => [esc_html__('One or more parameters has an unsupported shape.', 'elemacy')],
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Rejects an empty or certainly invalid CSS selector in a trigger, which
+     * would otherwise be saved and leave the popup unable to open.
+     *
+     * @since 1.0.0
+     *
+     * @param string               $field  "triggers" or "rules".
+     * @param array<string, mixed> $params Sanitized params.
+     *
+     * @throws ValidationException When a selector param is unusable.
+     */
+    private static function assert_valid_selectors(string $field, array $params): void
+    {
+        if ('triggers' !== $field) {
+            return;
+        }
+
+        foreach (CssSelector::PARAM_KEYS as $key) {
+            if (array_key_exists($key, $params) && !CssSelector::is_plausible(is_string($params[$key]) ? $params[$key] : '')) {
+                throw ValidationException::with_errors([
+                    // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception message, never rendered as HTML output.
+                    $field => [esc_html__('Enter a valid CSS selector, such as .my-button or #signup.', 'elemacy')],
                 ]);
             }
         }

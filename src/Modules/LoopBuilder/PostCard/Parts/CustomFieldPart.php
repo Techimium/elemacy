@@ -13,20 +13,35 @@ use WP_Post;
 /**
  * A post meta value or ACF field.
  *
- * @internal
+ * @since 1.0.0
  */
 final class CustomFieldPart extends AbstractPostCardPart
 {
+    /**
+     * Returns the Custom Field part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'custom_field';
     }
 
+    /**
+     * Returns the Custom Field part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Custom Field', 'elemacy');
     }
 
+    /**
+     * Returns the Custom Field part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -38,6 +53,11 @@ final class CustomFieldPart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Custom Field part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         foreach (
@@ -71,6 +91,11 @@ final class CustomFieldPart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Returns the field value with its surrounding text and link, or the fallback.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         $value = PostCardFields::value(trim((string) $row['custom_field_key']), $post);
@@ -93,6 +118,8 @@ final class CustomFieldPart extends AbstractPostCardPart
     /**
      * An absolute http or https address. Read from the value alone, never by
      * resolving its host, which would look it up on every render.
+     *
+     * @since 1.0.0
      */
     private function is_web_address(string $value): bool
     {

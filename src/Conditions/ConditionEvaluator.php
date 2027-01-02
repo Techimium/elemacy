@@ -7,19 +7,45 @@ defined('ABSPATH') || exit;
 use Elemacy\Conditions\DTO\ConditionRuleDTO;
 
 /**
- * @internal
+ * Decides whether a set of display condition rules matches the current request.
+ *
+ * @since 1.0.0
  */
 class ConditionEvaluator
 {
+    /**
+     * Stores the shared instance of the evaluator.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
+    /**
+     * Stores the registry that conditions are looked up in.
+     *
+     * @since 1.0.0
+     *
+     * @var ConditionManager
+     */
     protected ConditionManager $manager;
 
+    /**
+     * Sets up the evaluator with a condition registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?ConditionManager $manager = null)
     {
         $this->manager = $manager ?? ConditionManager::instance();
     }
 
+    /**
+     * Returns the shared evaluator, creating it on first use.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -33,6 +59,8 @@ class ConditionEvaluator
      * Flat matching model (mirrors Elementor, no AND/grouping): includes are
      * OR'd, any exclude match vetoes, and an exclude-only set is based on
      * "show everywhere".
+     *
+     * @since 1.0.0
      *
      * @param ConditionRuleDTO[] $conditions
      */
@@ -50,6 +78,8 @@ class ConditionEvaluator
      * template carrying a narrow exclusion never outranks a genuinely narrow
      * one. An exclude-only set still means "show everywhere" and so reports
      * the broadest level, as does an empty set.
+     *
+     * @since 1.0.0
      *
      * @param ConditionRuleDTO[] $conditions
      * @return int|null The matched specificity, or null when this set does not

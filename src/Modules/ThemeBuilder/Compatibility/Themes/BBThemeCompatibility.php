@@ -8,10 +8,17 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeChromeInterface;
 use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
 
 /**
- * @internal
+ * Theme Builder compatibility adapter for the Beaver Builder theme.
+ *
+ * @since 1.0.0
  */
 class BBThemeCompatibility implements ThemeCompatibilityInterface
 {
+    /**
+     * Disables the Beaver Builder theme's header and footer and prints the templates.
+     *
+     * @since 1.0.0
+     */
     public function register(ThemeChromeInterface $manager): void
     {
         if ($manager->replaces_native_chrome('header')) {

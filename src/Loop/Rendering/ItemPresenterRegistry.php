@@ -12,15 +12,33 @@ use Elemacy\Loop\Contracts\ItemPresenterInterface;
  * endpoint may serve. A widget type with no entry is refused, so registering
  * one is what opens a widget to the endpoint.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ItemPresenterRegistry
 {
+    /**
+     * Shared registry instance.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     private static ?self $instance = null;
 
-    /** @var array<string, class-string<ItemPresenterInterface>> */
+    /**
+     * Presenter class names, keyed by widget type.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string, class-string<ItemPresenterInterface>>
+     */
     private array $presenters = [];
 
+    /**
+     * Returns the shared registry instance.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (null === self::$instance) {
@@ -31,6 +49,10 @@ final class ItemPresenterRegistry
     }
 
     /**
+     * Sets the presenter class that renders a widget type's items.
+     *
+     * @since 1.0.0
+     *
      * @param string $widget_type Elementor widget name.
      * @param string $presenter   An ItemPresenterInterface class, built from the container on first use.
      * @return void
@@ -40,6 +62,11 @@ final class ItemPresenterRegistry
         $this->presenters[$widget_type] = $presenter;
     }
 
+    /**
+     * Returns the presenter for a widget type, or null if none is registered.
+     *
+     * @since 1.0.0
+     */
     public function for_widget(string $widget_type): ?ItemPresenterInterface
     {
         if (!isset($this->presenters[$widget_type])) {

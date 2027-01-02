@@ -47,6 +47,7 @@ use Elemacy\Loop\Contracts\AddressStepResolverRegistrarInterface;
 use Elemacy\Loop\Address\AddressStepResolverRegistry;
 use Elemacy\Integrations\Acf\Contracts\AcfRowCursorInterface;
 use Elemacy\Integrations\Acf\AcfCursor;
+use Elemacy\Integrations\Acf\PreviewFieldSource;
 use Elemacy\TemplateLibrary\Contracts\LibraryTypeRegistrarInterface;
 use Elemacy\Loop\Contracts\PlacementResolverRegistrarInterface;
 use Elemacy\Elementor\Contracts\QueryResolverRegistrarInterface;
@@ -59,10 +60,15 @@ use Elemacy\Elementor\Contracts\TemplateAssetsRegistrarInterface;
  * container-built service always receives the populated singleton, and for
  * the contracts those bootstraps depend on.
  *
- * @internal
+ * @since 1.0.0
  */
 class CoreServiceProvider implements ServiceProviderInterface
 {
+    /**
+     * Binds the shared registries and public contracts in the container.
+     *
+     * @since 1.0.0
+     */
     public function register(ContainerInterface $container): void
     {
         $registries = [
@@ -104,6 +110,11 @@ class CoreServiceProvider implements ServiceProviderInterface
         $container->bind(TemplateAssetsRegistrarInterface::class, static fn (Container $container) => $container->singleton(TemplateAssetsRegistrar::class));
     }
 
+    /**
+     * Sets up request resets and attaches the hooks of the core services.
+     *
+     * @since 1.0.0
+     */
     public function boot(): void
     {
         RequestState::register_hooks();
@@ -125,6 +136,7 @@ class CoreServiceProvider implements ServiceProviderInterface
         $container->make(WidgetsBootstrap::class)->register_hooks();
         $container->make(PreviewManager::class)->register_hooks();
         $container->make(PreviewAssets::class)->register_hooks();
+        $container->make(PreviewFieldSource::class)->register_hooks();
         $container->make(QueryControlManager::class)->register_hooks();
         // Shared, so TemplateAssetsRegistrarInterface resolves to this hooked instance.
         $container->singleton(TemplateAssetsRegistrar::class)->register_hooks();

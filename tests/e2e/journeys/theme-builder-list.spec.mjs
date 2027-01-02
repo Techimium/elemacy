@@ -171,14 +171,14 @@ test('elemacy:journey:conditions:one-id-per-check @theme-builder', async ({ page
   await expect(page.getByRole('option', { name: 'All Archives', exact: true }), 'No separate All Archives condition').toHaveCount(0);
   await expect(page.getByRole('option', { name: 'Search Results', exact: true }), 'One Search Results condition, offered on Header templates').toHaveCount(1);
   await page.getByRole('option', { name: 'Post Type Archive', exact: true }).click();
-  await expect(dialog.getByRole('combobox', { name: 'Value', exact: true })).toHaveText('All');
+  await expect(dialog.getByRole('combobox', { name: 'Value', exact: true })).toHaveText('All archives (blog, categories, tags, dates, authors)');
   await dialog.getByRole('button', { name: 'Create Template', exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await checkpoint('all-archives-created');
 
   const settings = await openTemplateSettings(page, title);
   await expect(settings.getByRole('combobox', { name: 'Condition', exact: true }).filter({ hasText: /^Post Type Archive$/ }), 'The choice persisted').toBeVisible();
-  await expect(settings.getByRole('combobox', { name: 'Value', exact: true })).toHaveText('All');
+  await expect(settings.getByRole('combobox', { name: 'Value', exact: true })).toHaveText('All archives (blog, categories, tags, dates, authors)');
   await checkpoint('all-archives-persisted');
   await page.keyboard.press('Escape');
 

@@ -13,19 +13,41 @@ defined('ABSPATH') || exit;
  * value. Values are formatted by their field type and HTML-escaped; the
  * authored body around them is trusted as written.
  *
- * @internal
+ * @since 1.0.0
  */
 final class EmailTemplate
 {
+    /**
+     * Placeholder replaced by a list of every submitted field.
+     *
+     * @since 1.0.0
+     */
     public const ALL_FIELDS = '[all-fields]';
 
+    /**
+     * Holds the field types used to format submitted values.
+     *
+     * @since 1.0.0
+     *
+     * @var FieldTypeRegistry
+     */
     private FieldTypeRegistry $types;
 
+    /**
+     * Sets up the template renderer with the field type registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(FieldTypeRegistry $types)
     {
         $this->types = $types;
     }
 
+    /**
+     * Returns the email body with its field placeholders replaced by submitted values.
+     *
+     * @since 1.0.0
+     */
     public function render(string $body, Submission $submission): string
     {
         // One pass, so a submitted value that looks like a placeholder stays text.
@@ -34,7 +56,11 @@ final class EmailTemplate
         }, $body);
     }
 
-    /** One field's value as plain text, '' when the field submitted none. */
+    /**
+     * One field's value as plain text, '' when the field submitted none.
+     *
+     * @since 1.0.0
+     */
     public function text(Submission $submission, string $field_id): string
     {
         $field = $submission->field($field_id);
@@ -47,6 +73,11 @@ final class EmailTemplate
         return $type->format($field, $submission->value($field_id));
     }
 
+    /**
+     * Returns every submitted field as escaped "Label: value" HTML lines.
+     *
+     * @since 1.0.0
+     */
     private function all_fields(Submission $submission): string
     {
         $lines = [];

@@ -14,20 +14,44 @@ use Elemacy\Widgets\NavMenu\NavMenu;
 /**
  * Style > Dropdown: desktop submenus and, below the breakpoint, the whole mobile dropdown.
  *
- * @internal
+ * @since 1.0.0
  */
 final class DropdownStyleSection
 {
+    /**
+     * CSS selector of the dropdown menus.
+     *
+     * @since 1.0.0
+     */
     private const DROPDOWN = '{{WRAPPER}} .elemacy-nav-menu__dropdown';
+    /**
+     * CSS selector of the links in a dropdown.
+     *
+     * @since 1.0.0
+     */
     private const LINK = '{{WRAPPER}} .elemacy-nav-menu__dropdown a';
+    /**
+     * CSS selector of the current page link in a dropdown.
+     *
+     * @since 1.0.0
+     */
     private const LINK_ACTIVE = '{{WRAPPER}} .elemacy-nav-menu__dropdown a.elemacy-nav-menu__link--active';
 
-    /** A link in a hover-like state: hovered, focused, current page, or parent of an open submenu. */
+    /**
+     * A link in a hover-like state: hovered, focused, current page, or parent of an open submenu.
+     *
+     * @since 1.0.0
+     */
     private const LINK_HIGHLIGHTED = '{{WRAPPER}} .elemacy-nav-menu__dropdown a:hover,
         {{WRAPPER}} .elemacy-nav-menu__dropdown a:focus,
         {{WRAPPER}} .elemacy-nav-menu__dropdown a.elemacy-nav-menu__link--active,
         {{WRAPPER}} .elemacy-nav-menu__dropdown a.elemacy-nav-menu__link--open';
 
+    /**
+     * Adds the Dropdown style section to the Nav Menu widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(NavMenu $widget): void
     {
         $widget->start_controls_section('section_style_dropdown', [
@@ -48,6 +72,11 @@ final class DropdownStyleSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the normal, hover and active color tabs for dropdown items.
+     *
+     * @since 1.0.0
+     */
     private static function register_state_tabs(NavMenu $widget): void
     {
         $widget->start_controls_tabs('tabs_dropdown_item_style');
@@ -129,6 +158,11 @@ final class DropdownStyleSection
         $widget->end_controls_tabs();
     }
 
+    /**
+     * Adds the typography, border, radius and shadow controls of the dropdown.
+     *
+     * @since 1.0.0
+     */
     private static function register_box(NavMenu $widget): void
     {
         $widget->add_group_control(Group_Control_Typography::get_type(), [
@@ -163,6 +197,11 @@ final class DropdownStyleSection
         ]);
     }
 
+    /**
+     * Adds the padding, divider and distance controls of dropdown items.
+     *
+     * @since 1.0.0
+     */
     private static function register_items(NavMenu $widget): void
     {
         $widget->add_responsive_control('padding_horizontal_dropdown_item', [

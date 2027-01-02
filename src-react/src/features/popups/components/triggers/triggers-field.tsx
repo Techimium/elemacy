@@ -1,4 +1,4 @@
-import { useFieldArray, useFormContext } from 'react-hook-form';
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form';
 import { __ } from '@wordpress/i18n';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -6,13 +6,18 @@ import type { CreatePopup, TriggerRule } from '@/features/popups/schemas/popup';
 import { useTriggerTypes } from '@/features/popups/services/triggers';
 import { generateEntryId } from '@/features/popups/lib/seed-params';
 import { TriggerRow } from './trigger-row';
+import { paramErrors } from '@/features/popups/lib/param-errors';
 
 export function TriggersField() {
-    const { control } = useFormContext<CreatePopup>();
-    const { fields, append, remove, update } = useFieldArray({
+    const { control, setValue, formState } = useFormContext<CreatePopup>();
+    // Rows are keyed by field.id and written with setValue: useFieldArray's
+    // update() gives the row a new id, so it remounted and lost focus on
+    // every keystroke.
+    const { fields, append, remove } = useFieldArray({
         control,
         name: 'triggers',
     });
+    const values = (useWatch({ control, name: 'triggers' }) ?? []) as TriggerRule[];
     const { data: types = [] } = useTriggerTypes();
 
     const addTrigger = () => {
@@ -43,9 +48,15 @@ export function TriggersField() {
                     {fields.map((field, index) => (
                         <TriggerRow
                             key={field.id}
-                            entry={field as unknown as TriggerRule}
+                            entry={values[index] ?? (field as unknown as TriggerRule)}
                             types={types}
-                            onChange={(entry) => update(index, entry)}
+                            errors={paramErrors(formState.errors.triggers?.[index])}
+                            onChange={(entry) =>
+                                setValue(`triggers.${index}`, entry, {
+                                    shouldDirty: true,
+                                    shouldValidate: formState.isSubmitted,
+                                })
+                            }
                             onRemove={() => remove(index)}
                         />
                     ))}

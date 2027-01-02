@@ -11,23 +11,34 @@ defined('ABSPATH') || exit;
  * contracts only, never a Free implementation class.
  *
  * @since 1.0.0
- * @api
  */
 interface ContainerInterface
 {
-    /** One instance per request, built on first resolve. */
+    /**
+     * One instance per request, built on first resolve.
+     *
+     * @since 1.0.0
+     */
     public const SHARED = 'shared';
 
-    /** A new instance on every resolve. */
+    /**
+     * A new instance on every resolve.
+     *
+     * @since 1.0.0
+     */
     public const FRESH = 'fresh';
 
     /**
      * Whether a shared instance of the contract is already cached.
+     *
+     * @since 1.0.0
      */
     public function has(string $class_name): bool;
 
     /**
      * Registers a factory for a contract. The factory receives this container.
+     *
+     * @since 1.0.0
      *
      * @param class-string             $contract
      * @param callable(self): object   $factory
@@ -37,16 +48,22 @@ interface ContainerInterface
 
     /**
      * Whether a contract has a registered factory.
+     *
+     * @since 1.0.0
      */
     public function bound(string $contract): bool;
 
     /**
      * A new instance, unless the contract is bound SHARED.
+     *
+     * @since 1.0.0
      */
     public function make(string $class_name): object;
 
     /**
      * The shared instance, unless the contract is bound FRESH.
+     *
+     * @since 1.0.0
      */
     public function singleton(string $class_name): object;
 }

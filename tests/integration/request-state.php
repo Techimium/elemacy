@@ -69,6 +69,9 @@ final class RequestStateTest extends IntegrationTestCase
 
     public function testASecondPageInTheSameProcessPreparesItsOwnForeignDocuments(): void
     {
+        if (!wp_get_theme('twentytwentyfive')->exists()) {
+            self::markTestSkipped("Theme 'twentytwentyfive' is not available in this environment.");
+        }
         $header = $this->documents->create_everywhere('Request state header', 'header', 'publish', LibraryDocument::heading('Request state header'));
         update_post_meta($header, '_elemacy_fixture_item_marker', '1');
         $first = $this->post('Request state page one');

@@ -67,6 +67,58 @@ async function allThirdPartyWidgetsHydrated(container) {
   return flags.every(flag => flag === 'true');
 }
 
+/**
+ * Clicks a numbered page link while holding the request that loads the page
+ * (task 7.3, loop-pagination spec), and reports what a keyboard or
+ * screen-reader visitor gets: the loop's aria-busy while the page loads,
+ * where focus lands once it is shown, and whether the scroll back to the loop
+ * had already finished at that moment (it must, under reduced motion).
+ */
+async function accessiblePageChange(page, container, linkText, isPageRequest) {
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  let observed;
+  const requested = new Promise(resolve => { observed = resolve; });
+  const hold = async route => {
+    if (!isPageRequest(route.request())) return route.fallback();
+    observed();
+    await held;
+    return route.fallback();
+  };
+  // Record the scroll position in the same task that clears the busy state.
+  await container.evaluate(el => {
+    window.__elemacySwapScroll = null;
+    new MutationObserver((records, observer) => {
+      if (el.hasAttribute('aria-busy')) return;
+      observer.disconnect();
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const target = Math.max(0, Math.min(el.getBoundingClientRect().top + window.scrollY - 80, max));
+      window.__elemacySwapScroll = { y: window.scrollY, target };
+    }).observe(el, { attributes: true, attributeFilter: ['aria-busy'] });
+  });
+  await page.route('**/*', hold);
+  try {
+    await container.locator('.elemacy-pagination a.page-numbers', { hasText: linkText }).first().click();
+    await requested;
+    const busyDuring = await container.getAttribute('aria-busy');
+    release();
+    await page.waitForFunction(el => !el.hasAttribute('aria-busy') && window.__elemacySwapScroll, await container.elementHandle(), { timeout: 8000 });
+    const after = await container.evaluate(el => {
+      const grid = el.querySelector('.elemacy-loop-grid');
+      const first = grid && [...grid.children].find(child => !/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(child.tagName));
+      return {
+        onFirstItem: !!first && document.activeElement === first,
+        onBody: document.activeElement === document.body || document.activeElement === null,
+        scroll: window.__elemacySwapScroll,
+      };
+    });
+    return { busyDuring, ...after, scrolledInstantly: Math.abs(after.scroll.y - after.scroll.target) <= 1 };
+  } finally {
+    release();
+    await page.unroute('**/*', hold);
+  }
+}
+
 async function waitForAjaxSuccess(page, container, action) {
   const [response] = await Promise.all([
     page.waitForResponse(res => res.url().includes('admin-ajax.php') && res.request().method() === 'POST'),
@@ -173,6 +225,69 @@ try {
   assert.ok(await allThirdPartyWidgetsHydrated(reloadedGrid), 'A SECOND consecutive AJAX load\'s items must also be hydrated, not silently skipped by the adapter\'s already-initialized guard.');
   results.push('PASS: a second, consecutive AJAX load onto the same grid container hydrates its new items too (not silently skipped)');
 
+  // --- Keyboard and screen-reader safety (task 7.3) ---
+  // The page carries no per-visitor token: only the endpoint address.
+  response = await page.goto(fixture.flat_url, { waitUntil: 'networkidle' });
+  const source = await response.text();
+  assert.ok(!source.includes('elemacy_ajax_nonce') && !/var elemacy\s*=/.test(source), 'The page source holds no front-end nonce or `elemacy` global.');
+  assert.ok(source.includes('elemacyLoopConfig'), 'The loop script carries its endpoint as elemacyLoopConfig.');
+  results.push('PASS: the page source holds no front-end nonce, only elemacyLoopConfig');
+  const a11yGrid = page.locator('.elemacy-ajax-pagination').first();
+  await a11yGrid.waitFor();
+  const isEndpoint = request => request.url().includes('admin-ajax.php') && request.method() === 'POST';
+  let change = await accessiblePageChange(page, a11yGrid, '2', isEndpoint);
+  assert.equal(change.busyDuring, 'true', 'The grid is marked busy while page 2 loads.');
+  assert.ok(change.onFirstItem, 'Focus moves to the first item of page 2.');
+  assert.ok(!change.onBody, 'Focus is not left on the document body.');
+  results.push('PASS: endpoint pagination marks the grid busy, then focuses the first item of the new page');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { document.body.style.paddingBottom = '3000px'; window.scrollTo(0, document.documentElement.scrollHeight); });
+  change = await accessiblePageChange(page, a11yGrid, '1', isEndpoint);
+  assert.ok(change.scrolledInstantly, `Under reduced motion the view is back at the loop at once: ${JSON.stringify(change.scroll)}`);
+  assert.ok(change.onFirstItem, 'Focus moves to the first item of page 1.');
+  await page.emulateMedia({ reducedMotion: null });
+  results.push('PASS: under reduced motion the view returns to the loop without an animated scroll');
+
+  // --- Fast clicks: the last page clicked is the one shown ---
+  // Page 2's answer is held until page 3 is on screen, then let go.
+  await page.goto(fixture.flat_url, { waitUntil: 'networkidle' });
+  const fastGrid = page.locator('.elemacy-ajax-pagination').first();
+  await fastGrid.waitFor();
+  const fastUrl = page.url();
+  const currentPage = () => fastGrid.locator('.elemacy-pagination .page-numbers.current').textContent();
+  let releasePageTwo;
+  const pageTwoHeld = new Promise(resolve => { releasePageTwo = resolve; });
+  let pageTwoDone;
+  const pageTwoAnswered = new Promise(resolve => { pageTwoDone = resolve; });
+  const holdPageTwo = async route => {
+    const sent = JSON.parse(new URLSearchParams(route.request().postData() || '').get('request') || '{}');
+    if (sent.page !== 2) return route.fallback();
+    await pageTwoHeld;
+    // The browser may already have dropped the replaced request.
+    await route.continue().catch(() => {});
+    pageTwoDone();
+  };
+  await page.route('**/admin-ajax.php', holdPageTwo);
+  try {
+    await fastGrid.locator('.elemacy-pagination a.page-numbers', { hasText: '2' }).first().click();
+    await fastGrid.locator('.elemacy-pagination a.page-numbers', { hasText: '3' }).first().click();
+    await page.waitForFunction(el => !el.hasAttribute('aria-busy')
+      && el.querySelector('.elemacy-pagination .page-numbers.current')?.textContent.trim() === '3',
+    await fastGrid.elementHandle(), { timeout: 8000 });
+    const lastClicked = await itemIds(fastGrid);
+    releasePageTwo();
+    await pageTwoAnswered;
+    await page.waitForLoadState('networkidle');
+    await delay(500);
+    assert.equal((await currentPage()).trim(), '3', 'The older request must not replace the page clicked last.');
+    assert.deepEqual(await itemIds(fastGrid), lastClicked, 'The items of the page clicked last stay.');
+    assert.equal(page.url(), fastUrl, 'A replaced request never navigates away.');
+  } finally {
+    releasePageTwo();
+    await page.unroute('**/admin-ajax.php', holdPageTwo);
+  }
+  results.push('PASS: after fast clicks on two page numbers the list shows the last one clicked');
+
   // --- No page-embedded token, and any failure falls back to the real link ---
   // A cached page may be days old, so the request must carry no nonce, and a
   // rejected or unsuccessful answer must end in an ordinary page load.
@@ -233,6 +348,90 @@ try {
   assert.notDeepEqual(nestedPage1, nestedPage2, 'The nested grid\'s page 2 must show different items.');
   assert.ok(await allThirdPartyWidgetsHydrated(nestedGrid), 'The nested grid\'s AJAX-loaded page-2 items must be hydrated too.');
   results.push('PASS: a nested Loop Grid (inside another Loop Grid\'s item template) paginates via AJAX in a real browser, and hydrates its Elementor widgets at every level');
+
+  // --- Columns follow the screen without any setup ---
+  const viewport = page.viewportSize();
+  await page.goto(fixture.nested_url, { waitUntil: 'networkidle' });
+  const columns = {};
+  for (const width of [1280, 800, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    columns[width] = await page.locator('.elemacy-loop-grid').first().evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  }
+  await page.setViewportSize(viewport);
+  assert.deepEqual(columns, { 375: 1, 800: 2, 1280: 3 }, 'A new grid shows 3 columns on desktop, 2 on tablet and 1 on mobile.');
+  results.push('PASS: a new Loop Grid shows 3, 2 and 1 columns on desktop, tablet and mobile');
+
+  // --- A list only ever changes itself ---
+  // Two outer items, each with its own inner list over the same posts.
+  const lists = async () => {
+    await page.locator('.elemacy-loop-builder-grid .elemacy-loop-builder-grid').nth(1).waitFor();
+    const outer = page.locator('.elemacy-loop-builder-grid').first();
+    const inner = outer.locator('.elemacy-loop-builder-grid');
+    return { outer, first: inner.nth(0), second: inner.nth(1) };
+  };
+  const ownItems = list => list.evaluate(el => [...el.querySelector(':scope > .elemacy-loop-grid').children]
+    .filter(child => child.matches('.elemacy-loop-item'))
+    .map(child => child.dataset.elemacyItem));
+  const ownPage = list => list.evaluate(el => el.querySelector(':scope > .elemacy-pagination .page-numbers.current')?.textContent.trim() ?? null);
+  const ownLink = (list, text) => list.locator('xpath=./*[contains(concat(" ", @class, " "), " elemacy-pagination ")]').locator('a.page-numbers', { hasText: text }).first();
+  let requests = 0;
+  page.on('request', request => { if (request.url().includes('admin-ajax.php') && request.method() === 'POST') requests++; });
+
+  await page.goto(fixture.nested_url, { waitUntil: 'networkidle' });
+  let { outer, first, second } = await lists();
+  let before = { outer: await ownItems(outer), first: await ownItems(first) };
+  assert.equal(before.outer.length, 2, 'The outer list shows two items.');
+  requests = 0;
+  await waitForAjaxSuccess(page, second, () => ownLink(second, '2').click());
+  await delay(300);
+  assert.equal(requests, 1, 'One click sends one request.');
+  assert.equal(await ownPage(second), '2', 'The clicked list is on its page 2.');
+  assert.equal(await ownPage(first), '1', 'The neighbouring list keeps its page.');
+  assert.deepEqual(await ownItems(first), before.first, 'The neighbouring list keeps its items.');
+  assert.notDeepEqual(await ownItems(second), before.first, 'The clicked list shows other items.');
+  assert.deepEqual(await ownItems(outer), before.outer, 'The outer list keeps its items.');
+  results.push('PASS: paging one of two inner lists in an unpaginated outer list changes only that list');
+
+  await page.goto(fixture.nested_paged_url, { waitUntil: 'networkidle' });
+  ({ outer, first, second } = await lists());
+  before = { outer: await ownItems(outer), first: await ownItems(first) };
+  requests = 0;
+  await waitForAjaxSuccess(page, second, () => ownLink(second, '2').click());
+  await delay(300);
+  assert.equal(requests, 1, 'An inner click reaches no outer handler.');
+  assert.deepEqual([await ownPage(outer), await ownPage(first), await ownPage(second)], ['1', '1', '2']);
+  assert.deepEqual(await ownItems(outer), before.outer, 'The outer list keeps its items.');
+  results.push('PASS: with both levels paginated, an inner page change leaves the outer list alone');
+  await waitForAjaxSuccess(page, outer, () => ownLink(outer, '2').click());
+  ({ outer, first, second } = await lists());
+  assert.notDeepEqual(await ownItems(outer), before.outer, 'The outer list shows its page 2.');
+  assert.deepEqual([await ownPage(outer), await ownPage(first), await ownPage(second)], ['2', '1', '1'], 'New inner lists keep their own pagination.');
+  requests = 0;
+  await waitForAjaxSuccess(page, first, () => ownLink(first, '2').click());
+  await delay(300);
+  assert.equal(requests, 1);
+  assert.deepEqual([await ownPage(outer), await ownPage(first), await ownPage(second)], ['2', '2', '1'], 'Lists loaded by AJAX page on their own too.');
+  results.push('PASS: paging the outer list brings new inner lists that page independently');
+
+  await page.goto(fixture.nested_load_more_url, { waitUntil: 'networkidle' });
+  const loadMoreUrl = page.url();
+  ({ outer, first, second } = await lists());
+  before = { outer: await ownItems(outer), first: await ownItems(first), second: await ownItems(second) };
+  for (let press = 0; press < 2; press++) {
+    requests = 0;
+    await Promise.all([
+      page.waitForResponse(res => res.url().includes('admin-ajax.php') && res.request().method() === 'POST'),
+      second.locator('a.elemacy-load-more').first().click(),
+    ]);
+    await page.waitForLoadState('networkidle');
+    await delay(300);
+    assert.equal(requests, 1, 'One press sends one request.');
+  }
+  assert.equal(page.url(), loadMoreUrl, 'The visitor stays on the page.');
+  assert.ok((await ownItems(second)).length > before.second.length, 'The pressed list grows.');
+  assert.deepEqual(await ownItems(first), before.first, 'The neighbouring list does not grow.');
+  assert.deepEqual(await ownItems(outer), before.outer, 'The outer list does not grow.');
+  results.push('PASS: Load More inside Load More grows only the pressed list');
 
   assert.deepEqual(errors, [], 'Browser console/network failures are recorded in loop-pagination-report.json');
   results.push('PASS: no browser JavaScript or console failures across all scenarios');

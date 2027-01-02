@@ -1,73 +1,24 @@
-# React + TypeScript + Vite
+# Elemacy admin app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript admin screens for the Elemacy plugin, built with Vite into `../assets/admin/`.
+Code is grouped by area under `src/features/<area>/` (`pages/`, `components/`, `services/`,
+`schemas/`); shared pieces live in `src/components/`, `src/lib/` and `src/schemas/`.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Run these in this folder after `npm install`.
 
-## React Compiler
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Vite dev server with hot reload (`http://localhost:5173`). WordPress loads it only when `wp-config.php` defines `ELEMACY_ENV` as `'dev'`; otherwise it loads the built bundle. Set `ELEMACY_VITE_DEV_SERVER` to use another address. |
+| `npm run build` | Type-checks (`tsc -b`) and writes the production bundle to `../assets/admin/`. |
+| `npm run lint` | ESLint for the admin app and the plugin's plain front-end scripts (`../src/**/assets/js`, `../assets/frontend/js`). |
+| `npm run build:contract` | Builds `contract/dist/index.d.ts`, the types-only admin contract Elemacy Pro compiles against. Pro checks its pinned copy with `node src-react/scripts/verify-contract-pin.mjs --free ../elemacy`. The build orders type unions at random, so rerun it before treating a pin failure as real. |
+| `npm run build:zip` | Builds the release archive (see `../docs/RELEASE.md`). |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Conventions
 
-## Expanding the ESLint configuration
+- Validate every API response at the boundary with a Zod schema through `parseResponse` (`src/lib/api.ts`) or `parsePage` (`src/lib/pagination.ts`).
+- Wrap every user-facing string in `__()` from `@wordpress/i18n` with the `'elemacy'` text domain.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+See [`../CONTRIBUTING.md`](../CONTRIBUTING.md) for the full workflow and checks.

@@ -77,6 +77,20 @@ with zipfile.ZipFile(archive) as package:
         if name.endswith('.map'):
             fail('Source map shipped: ' + name)
     licensed = [n[len(slug) + 1:] for n in names if n.endswith(('.js', '.css', '.php')) and LICENSE_HEADER.search(package.read(n))]
+    # A fresh development install names its autoloader after the lock's content-hash; the shipped one must
+    # not, or loading both in one process (the integration runner does) is a fatal class redeclaration.
+    if slug + '/vendor/autoload.php' in names:
+        lock_file = root / 'composer.lock'
+        content_hash = json.loads(lock_file.read_text()).get('content-hash', '') if lock_file.exists() else ''
+        expected_suffix = re.sub(r'[^A-Za-z0-9]', '_', slug) + '_' + content_hash
+        found_suffix = (re.search(r'ComposerAutoloaderInit(\w+)::', package.read(slug + '/vendor/autoload.php').decode('utf-8', 'replace')) or [None, None])[1]
+        if found_suffix != expected_suffix:
+            fail(f'vendor/autoload.php declares ComposerAutoloaderInit{found_suffix}, not the package suffix {expected_suffix} (build with build-zip.mjs).')
+    if free:
+        # WordPress loads WordPress.org translations just in time; Plugin Check flags the manual loader.
+        for name in names:
+            if name.endswith('.php') and b'load_plugin_textdomain(' in package.read(name):
+                fail('Shipped file calls load_plugin_textdomain(): ' + name[len(slug) + 1:])
     if any(n.startswith(slug + '/vendor/') for n in names) and slug + '/composer.json' not in names:
         fail('vendor/ is shipped without the composer.json that describes it.')
 if hashlib.sha256(archive.read_bytes()).hexdigest() != evidence['zipSha256']:

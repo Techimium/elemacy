@@ -13,10 +13,15 @@ use WP_Query;
  * Caches the per-type candidate index used to resolve which library items
  * apply to a request. The index holds published items' ids + raw conditions.
  *
- * @internal
+ * @since 1.0.0
  */
 class ResolverCache
 {
+    /**
+     * Option key of the stored candidate index.
+     *
+     * @since 1.0.0
+     */
     public const OPTION = 'elemacy_library_index';
 
     /**
@@ -25,6 +30,8 @@ class ResolverCache
      * written by another release (older or newer), so it is never
      * interpreted: it is a miss and gets rebuilt. Bump this whenever an
      * index entry's structure changes; a cache is rebuilt, never migrated.
+     *
+     * @since 1.0.0
      */
     public const SHAPE = 1;
 
@@ -34,6 +41,8 @@ class ResolverCache
      * under an older generation can detect a newer one landed while it was
      * still running and discard its own result instead of overwriting
      * fresher data.
+     *
+     * @since 1.0.0
      */
     public const GENERATION_OPTION = 'elemacy_library_index_generation';
 
@@ -43,18 +52,40 @@ class ResolverCache
      * that only reduces redundant concurrent rebuild queries — correctness
      * against a stale overwrite is the generation check above, not this
      * lock, so losing the race to acquire it is always safe to skip.
+     *
+     * @since 1.0.0
      */
     public const LOCK_KEY = 'elemacy_library_index_rebuild_lock';
+    /**
+     * Seconds after which the rebuild lock expires.
+     *
+     * @since 1.0.0
+     */
     public const LOCK_TTL = 30;
 
     /**
+     * Cached candidate index for this request.
+     *
+     * @since 1.0.0
+     *
      * @var array<string, array<int, array{id:int, conditions:array}>>|null
      */
     protected static ?array $memo = null;
 
+    /**
+     * Whether an index rebuild is already scheduled for shutdown.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected static bool $rebuild_scheduled = false;
 
     /**
+     * Returns the candidate index by type, building it when the cache is missing.
+     *
+     * @since 1.0.0
+     *
      * @return array<string, array<int, array{id:int, conditions:array}>>
      */
     public function get_index(): array
@@ -81,7 +112,7 @@ class ResolverCache
         // best-effort optimization for the *next* request, applied only if
         // no concurrent write landed while this build ran (the same
         // generation guard as invalidate()'s own scheduled rebuild below).
-        $generation = (int) get_option(self::GENERATION_OPTION, 0);
+        $generation = static::current_generation();
         $index = $this->build_index();
 
         if ($this->acquire_lock()) {
@@ -99,28 +130,34 @@ class ResolverCache
         return $index;
     }
 
+    /**
+     * Deletes the cached index and schedules a rebuild at shutdown.
+     *
+     * @since 1.0.0
+     */
     public function invalidate(): void
     {
         static::$memo = null;
         delete_option(self::OPTION);
-        $generation = ((int) get_option(self::GENERATION_OPTION, 0)) + 1;
-        update_option(self::GENERATION_OPTION, $generation, true);
+        update_option(self::GENERATION_OPTION, static::current_generation() + 1, true);
 
         if (!static::$rebuild_scheduled) {
             static::$rebuild_scheduled = true;
-            add_action('shutdown', static function () use ($generation): void {
+            add_action('shutdown', static function (): void {
                 static::$memo = null;
                 static::$rebuild_scheduled = false;
-                (new static())->rebuild_if_still_current($generation);
+                (new static())->rebuild_if_still_current(static::current_generation());
             });
         }
     }
 
     /**
      * Rebuilds and persists the index only if no later invalidate() has
-     * bumped the generation since this rebuild was scheduled — checked both
+     * bumped the generation since this rebuild started — checked both
      * before and after the (potentially slow) candidate query, since a
      * concurrent request's write can land at any point during it.
+     *
+     * @since 1.0.0
      */
     protected function rebuild_if_still_current(int $expected_generation): void
     {
@@ -146,11 +183,34 @@ class ResolverCache
         }
     }
 
+    /**
+     * Checks whether the index was invalidated after the given generation.
+     *
+     * @since 1.0.0
+     */
     protected function generation_changed(int $expected_generation): bool
     {
-        return ((int) get_option(self::GENERATION_OPTION, 0)) !== $expected_generation;
+        return static::current_generation() !== $expected_generation;
     }
 
+    /**
+     * The stored generation, read from the database: get_option() would return
+     * what this request loaded at its start, hiding another request's change.
+     *
+     * @since 1.0.0
+     */
+    protected static function current_generation(): int
+    {
+        global $wpdb;
+
+        return (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::GENERATION_OPTION));
+    }
+
+    /**
+     * Takes the rebuild lock, returning false when it is already held.
+     *
+     * @since 1.0.0
+     */
     protected function acquire_lock(): bool
     {
         if (false !== get_transient(self::LOCK_KEY)) {
@@ -162,12 +222,21 @@ class ResolverCache
         return true;
     }
 
+    /**
+     * Frees the rebuild lock.
+     *
+     * @since 1.0.0
+     */
     protected function release_lock(): void
     {
         delete_transient(self::LOCK_KEY);
     }
 
     /**
+     * Wraps the index with its structure version for storage.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, array<int, array{id:int, conditions:array}>> $index
      * @return array{shape:int, index:array<string, array<int, array{id:int, conditions:array}>>}
      */
@@ -188,6 +257,8 @@ class ResolverCache
      * array. (A full invalidate() here would wrongly delete and schedule a
      * rebuild of the *current* site's index for a change that happened on a
      * *different* site.)
+     *
+     * @since 1.0.0
      */
     public static function forget_memo(): void
     {
@@ -195,6 +266,10 @@ class ResolverCache
     }
 
     /**
+     * Builds the index of published items and their conditions, newest first.
+     *
+     * @since 1.0.0
+     *
      * @return array<string, array<int, array{id:int, conditions:array}>>
      */
     protected function build_index(): array
@@ -249,6 +324,10 @@ class ResolverCache
     }
 
     /**
+     * Returns the type and conditions meta of the given posts in one query.
+     *
+     * @since 1.0.0
+     *
      * @param int[] $post_ids
      * @return array<int, array<string, mixed>> post_id => [meta_key => unserialized value]
      */

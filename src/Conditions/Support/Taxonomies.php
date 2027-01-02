@@ -11,10 +11,15 @@ use WP_Taxonomy;
  * Public taxonomies used to fan out the per-taxonomy conditions — "In {Tax}"
  * (singular) and "{Tax} Archive".
  *
- * @api
+ * @since 1.0.0
  */
 class Taxonomies
 {
+    /**
+     * Taxonomies left out of the per-taxonomy conditions by default.
+     *
+     * @since 1.0.0
+     */
     protected const EXCLUDED = [
         'nav_menu',
         'link_category',
@@ -28,10 +33,17 @@ class Taxonomies
     /**
      * Public taxonomy objects, minus internal / Elementor ones.
      *
+     * @since 1.0.0
+     *
      * @return WP_Taxonomy[]
      */
     public static function public_objects(): array
     {
+        /**
+         * Filters the taxonomy names left out of the per-taxonomy conditions.
+         *
+         * @since 1.0.0
+         */
         $excluded   = apply_filters(Hooks::CONDITIONS_EXCLUDED_TAXONOMIES_FILTER, static::EXCLUDED);
         $taxonomies = get_taxonomies(['public' => true], 'objects');
 

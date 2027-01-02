@@ -13,17 +13,33 @@ defined('ABSPATH') || exit;
  * during module init and via Hooks::LIBRARY_TYPES_REGISTER_ACTION; never
  * persisted.
  *
- * @internal
+ * @since 1.0.0
  */
 class TypeRegistry implements LibraryTypeRegistrarInterface
 {
+    /**
+     * Shared instance of the registry.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
     /**
+     * Registered type definitions, keyed by name.
+     *
+     * @since 1.0.0
+     *
      * @var array<string, TypeDefinition>
      */
     protected array $types = [];
 
+    /**
+     * Returns the shared type registry.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -33,20 +49,27 @@ class TypeRegistry implements LibraryTypeRegistrarInterface
         return static::$instance;
     }
 
+    /**
+     * Adds a type definition unless the registry guard refuses its name.
+     *
+     * @since 1.0.0
+     */
     public function register(TypeDefinition $definition): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Library type',
-            $definition->name,
-            $this->types[$definition->name] ?? null,
-            $definition
-        );
+        $name = $definition->name;
 
-        $this->types[$definition->name] = $definition;
+        if (RegistryIdentifierGuard::accepts('Library type', $name, $this->types[$name] ?? null, $definition)) {
+            $this->types[$name] = $definition;
+        }
 
         return $this;
     }
 
+    /**
+     * Returns the type definition with this name, or null.
+     *
+     * @since 1.0.0
+     */
     public function get(string $name): ?TypeDefinition
     {
         return $this->types[$name] ?? null;
@@ -56,6 +79,8 @@ class TypeRegistry implements LibraryTypeRegistrarInterface
      * Whether a stored library type identifier is still registered by any
      * module. No Pro-placeholder concept exists for this registry today, so
      * this only distinguishes a live registration from an unregistered one.
+     *
+     * @since 1.0.0
      */
     public function get_availability(string $name): FeatureAvailability
     {
@@ -65,6 +90,10 @@ class TypeRegistry implements LibraryTypeRegistrarInterface
     }
 
     /**
+     * Returns every registered type definition.
+     *
+     * @since 1.0.0
+     *
      * @return TypeDefinition[]
      */
     public function all(): array
@@ -73,6 +102,10 @@ class TypeRegistry implements LibraryTypeRegistrarInterface
     }
 
     /**
+     * Returns the type definitions that belong to a group.
+     *
+     * @since 1.0.0
+     *
      * @return TypeDefinition[]
      */
     public function by_group(string $group): array
@@ -84,6 +117,10 @@ class TypeRegistry implements LibraryTypeRegistrarInterface
     }
 
     /**
+     * Returns the type names that belong to a group.
+     *
+     * @since 1.0.0
+     *
      * @return string[]
      */
     public function names_in_group(string $group): array

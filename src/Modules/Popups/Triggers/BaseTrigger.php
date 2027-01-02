@@ -8,15 +8,27 @@ use Elemacy\Modules\Popups\Contracts\TriggerInterface;
 use Elemacy\Modules\Popups\DTO\TriggerDTO;
 
 /**
- * @api
+ * Base class of popup triggers with default behaviour.
+ *
+ * @since 1.0.0
  */
 abstract class BaseTrigger implements TriggerInterface
 {
+    /**
+     * Returns an empty settings schema by default.
+     *
+     * @since 1.0.0
+     */
     public function get_config_schema(): array
     {
         return [];
     }
 
+    /**
+     * Returns the saved params with the trigger's name as the type.
+     *
+     * @since 1.0.0
+     */
     public function to_js_config(TriggerDTO $dto): array
     {
         // The registered type must win regardless of anything already stored
@@ -29,6 +41,11 @@ abstract class BaseTrigger implements TriggerInterface
         );
     }
 
+    /**
+     * Returns false as a trigger is a working implementation by default.
+     *
+     * @since 1.0.0
+     */
     public function is_placeholder(): bool
     {
         return false;

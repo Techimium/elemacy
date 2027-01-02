@@ -14,11 +14,15 @@ defined('ABSPATH') || exit;
  * A closure has no name, so the defining file is the one test that works for
  * functions, methods and closures alike.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ThemeHookCleaner
 {
     /**
+     * Removes the active theme's own callbacks from a hook and returns how many.
+     *
+     * @since 1.0.0
+     *
      * @param string $hook         The theme's chrome hook.
      * @param int    $max_priority Callbacks above this priority are left alone (for a theme that hangs
      *                             something unrelated to its chrome high on the same hook).
@@ -30,6 +34,10 @@ final class ThemeHookCleaner
     }
 
     /**
+     * Removes a hook's callbacks defined inside the given folders and returns how many.
+     *
+     * @since 1.0.0
+     *
      * @param string   $hook        The hook to clean.
      * @param string[] $directories Callbacks defined in a file below any of these are removed.
      * @param int      $max_priority Callbacks above this priority are left alone.
@@ -65,6 +73,10 @@ final class ThemeHookCleaner
     }
 
     /**
+     * Checks whether a file lies inside one of the given folders.
+     *
+     * @since 1.0.0
+     *
      * @param string   $file  A file path.
      * @param string[] $roots Directories, each ending in a slash.
      */
@@ -81,6 +93,10 @@ final class ThemeHookCleaner
     }
 
     /**
+     * Returns the file that defines a callback, or null when it cannot be found.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $handler A function name, 'Class::method', [object|class, method], closure or invokable object.
      */
     private static function defining_file($handler): ?string
@@ -89,7 +105,8 @@ final class ThemeHookCleaner
             if ($handler instanceof \Closure || (is_string($handler) && false === strpos($handler, '::'))) {
                 $file = (new \ReflectionFunction($handler))->getFileName();
             } elseif (is_string($handler)) {
-                $file = (new \ReflectionMethod($handler))->getFileName();
+                [$class, $method] = explode('::', $handler, 2);
+                $file = (new \ReflectionMethod($class, $method))->getFileName();
             } elseif (is_array($handler) && 2 === count($handler)) {
                 $file = (new \ReflectionMethod($handler[0], $handler[1]))->getFileName();
             } elseif (is_object($handler)) {

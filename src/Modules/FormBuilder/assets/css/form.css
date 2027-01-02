@@ -88,7 +88,7 @@
 
 .elemacy-form-control:focus {
     outline: none;
-    border-color: #0073aa;
+    border-color: var(--e-global-color-accent, #61ce70);
 }
 
 textarea.elemacy-form-control {
@@ -99,7 +99,7 @@ textarea.elemacy-form-control {
 .elemacy-form-button {
     display: inline-block;
     padding: 12px 24px;
-    background-color: #0073aa;
+    background-color: var(--e-global-color-accent, #61ce70);
     color: #fff;
     border: none;
     border-radius: 4px;
@@ -111,32 +111,13 @@ textarea.elemacy-form-control {
 }
 
 .elemacy-form-button:hover {
-    background-color: #005177;
+    /* Darkens whatever the background is, the site's Accent by default. */
+    filter: brightness(0.92);
 }
 
 .elemacy-form-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-}
-
-/* Alignment */
-.elemacy-form-button-align-start .elemacy-form-button {
-    align-self: flex-start;
-}
-
-.elemacy-form-button-align-center .elemacy-form-button {
-    align-self: center;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.elemacy-form-button-align-end .elemacy-form-button {
-    align-self: flex-end;
-    margin-left: auto;
-}
-
-.elemacy-form-button-align-stretch .elemacy-form-button {
-    width: 100%;
 }
 
 .elemacy-form-field-submit {

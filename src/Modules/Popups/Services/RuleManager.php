@@ -10,15 +10,35 @@ use Elemacy\Modules\Popups\Contracts\RuleInterface;
 use Elemacy\Modules\Popups\Contracts\RuleRegistrarInterface;
 
 /**
- * @internal
+ * Registry of popup display rules.
+ *
+ * @since 1.0.0
  */
 class RuleManager implements RuleRegistrarInterface
 {
+    /**
+     * Shared instance of the rule registry.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
-    /** @var RuleInterface[] */
+    /**
+     * Registered rules keyed by name.
+     *
+     * @since 1.0.0
+     *
+     * @var RuleInterface[]
+     */
     protected array $rules = [];
 
+    /**
+     * Returns the shared rule registry, creating it on first use.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -28,20 +48,27 @@ class RuleManager implements RuleRegistrarInterface
         return static::$instance;
     }
 
+    /**
+     * Adds a rule unless the registry guard rejects its name.
+     *
+     * @since 1.0.0
+     */
     public function register(RuleInterface $rule): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Popup rule',
-            $rule->get_name(),
-            $this->rules[$rule->get_name()] ?? null,
-            $rule
-        );
+        $name = $rule->get_name();
 
-        $this->rules[$rule->get_name()] = $rule;
+        if (RegistryIdentifierGuard::accepts('Popup rule', $name, $this->rules[$name] ?? null, $rule)) {
+            $this->rules[$name] = $rule;
+        }
 
         return $this;
     }
 
+    /**
+     * Returns the rule with the given name, or null if it is not registered.
+     *
+     * @since 1.0.0
+     */
     public function get(string $name): ?RuleInterface
     {
         return $this->rules[$name] ?? null;
@@ -53,6 +80,8 @@ class RuleManager implements RuleRegistrarInterface
      * rule (unregistered, or only a non-functional Pro placeholder) cannot be
      * relied on by either side to gate the popup, so neither treats it as
      * satisfied.
+     *
+     * @since 1.0.0
      */
     public function get_availability(string $name): FeatureAvailability
     {
@@ -69,7 +98,13 @@ class RuleManager implements RuleRegistrarInterface
         return FeatureAvailability::available();
     }
 
-    /** @return RuleInterface[] */
+    /**
+     * Returns all registered rules keyed by name.
+     *
+     * @since 1.0.0
+     *
+     * @return RuleInterface[]
+     */
     public function get_all(): array
     {
         return $this->rules;

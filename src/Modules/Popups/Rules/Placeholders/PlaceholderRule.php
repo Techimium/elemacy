@@ -11,10 +11,15 @@ use Elemacy\Modules\Popups\Rules\BaseRule;
  * see what Pro adds. It declares a name, a label and a settings shape and
  * never contains the feature's logic.
  *
- * @internal
+ * @since 1.0.0
  */
 abstract class PlaceholderRule extends BaseRule
 {
+    /**
+     * Returns true to mark the rule as a non-working placeholder.
+     *
+     * @since 1.0.0
+     */
     public function is_placeholder(): bool
     {
         return true;

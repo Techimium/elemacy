@@ -14,10 +14,15 @@ use Elemacy\Widgets\NavMenu\MenuOptions;
 /**
  * Content > Layout: which menu, how it is laid out, and how it collapses on small screens.
  *
- * @internal
+ * @since 1.0.0
  */
 final class LayoutSection
 {
+    /**
+     * Adds the Layout content section to the Nav Menu widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(NavMenu $widget): void
     {
         $widget->start_controls_section('section_layout', [
@@ -34,6 +39,11 @@ final class LayoutSection
         $widget->end_controls_section();
     }
 
+    /**
+     * Adds the menu name and menu selection controls.
+     *
+     * @since 1.0.0
+     */
     private static function register_menu(NavMenu $widget): void
     {
         $widget->add_control('menu_name', [
@@ -77,6 +87,11 @@ final class LayoutSection
         ]);
     }
 
+    /**
+     * Adds the layout and alignment controls.
+     *
+     * @since 1.0.0
+     */
     private static function register_layout(NavMenu $widget): void
     {
         $widget->add_control('layout', [
@@ -120,6 +135,11 @@ final class LayoutSection
         ]);
     }
 
+    /**
+     * Adds the pointer style and pointer animation controls.
+     *
+     * @since 1.0.0
+     */
     private static function register_pointer(NavMenu $widget): void
     {
         $widget->add_control('pointer', [
@@ -212,6 +232,11 @@ final class LayoutSection
         }
     }
 
+    /**
+     * Adds the submenu indicator icon control.
+     *
+     * @since 1.0.0
+     */
     private static function register_submenu_indicator(NavMenu $widget): void
     {
         $widget->add_control('submenu_icon', [
@@ -232,6 +257,11 @@ final class LayoutSection
         ]);
     }
 
+    /**
+     * Adds the breakpoint, full width and text align controls of the mobile menu.
+     *
+     * @since 1.0.0
+     */
     private static function register_mobile_dropdown(NavMenu $widget): void
     {
         $widget->add_control('heading_mobile_dropdown', [
@@ -287,6 +317,11 @@ final class LayoutSection
         ]);
     }
 
+    /**
+     * Adds the toggle button, toggle icon and toggle alignment controls.
+     *
+     * @since 1.0.0
+     */
     private static function register_toggle(NavMenu $widget): void
     {
         $widget->add_control('toggle', [
@@ -382,7 +417,11 @@ final class LayoutSection
         ]);
     }
 
-    /** A toggle icon picker whose inline "Default" option is the given Elementor icon. */
+    /**
+     * A toggle icon picker whose inline "Default" option is the given Elementor icon.
+     *
+     * @since 1.0.0
+     */
     private static function toggle_icon_args(string $default_icon, array $recommended): array
     {
         return [

@@ -25,35 +25,73 @@ use WP_User;
  * terms, so a Loop Grid/Carousel can build a team directory, author grid, or
  * staff listing.
  *
- * @internal
+ * @since 1.0.0
  */
 class UsersDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicyInterface
 {
+    /**
+     * Runs the user query for this data source.
+     *
+     * @since 1.0.0
+     *
+     * @var UsersQuery
+     */
     protected UsersQuery $query;
+    /**
+     * Rules for what public loop requests may ask of the users source.
+     *
+     * @since 1.0.0
+     *
+     * @var UsersPolicy
+     */
     protected UsersPolicy $policy;
 
+    /**
+     * Sets up the user query and public policy, creating defaults when none are given.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?UsersQuery $query = null, ?UsersPolicy $policy = null)
     {
         $this->query = $query ?? new UsersQuery();
         $this->policy = $policy ?? new UsersPolicy($this->query);
     }
 
+    /**
+     * Returns the users data source's key.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string
     {
         return 'users';
     }
 
+    /**
+     * Returns the users data source's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return esc_html__('Users', 'elemacy');
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         return $this->policy->get_public_settings($settings, $context, $page);
     }
 
+    /**
+     * Returns the translated role names keyed by role slug.
+     *
+     * @since 1.0.0
+     */
     protected function get_roles(): array
     {
         $options = [];
@@ -65,6 +103,11 @@ class UsersDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         return $options;
     }
 
+    /**
+     * Adds the users query controls to the widget.
+     *
+     * @since 1.0.0
+     */
     public function register_controls(BaseWidget $widget): void
     {
         $condition = ['data_source' => $this->get_key()];
@@ -136,11 +179,21 @@ class UsersDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
+    /**
+     * Returns the loop items for the users matching the settings.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         return $this->query->get_items($settings);
     }
 
+    /**
+     * Adds the preview user control to the loop document.
+     *
+     * @since 1.0.0
+     */
     public function register_preview_controls(PreviewablePageBase $document): void
     {
         $condition = ['preview_data_source' => $this->get_key()];
@@ -164,6 +217,11 @@ class UsersDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicy
         );
     }
 
+    /**
+     * Returns the chosen preview user, or the first user found.
+     *
+     * @since 1.0.0
+     */
     public function resolve_preview_item(array $settings): ?LoopItemInterface
     {
         $selected = (int) ($settings['preview_user'] ?? 0);

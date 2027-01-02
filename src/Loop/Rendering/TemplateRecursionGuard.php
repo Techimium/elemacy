@@ -12,16 +12,33 @@ use Elemacy\Loop\Exceptions\TemplateRecursionException;
  * nesting depth, without refusing a repeated template across sequential (non-
  * nested) items, which is entirely legal.
  *
- * @internal
+ * @since 1.0.0
  */
 final class TemplateRecursionGuard
 {
+    /**
+     * Deepest allowed nesting of loop templates.
+     *
+     * @since 1.0.0
+     */
     public const MAX_DEPTH = LoopLimits::MAX_DEPTH;
 
-    /** @var int[] Outermost first; the last entry is the template rendering right now. */
+    /**
+     * IDs of the templates being rendered, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @var int[] Outermost first; the last entry is the template rendering right now.
+     */
     private static array $stack = [];
 
-    /** @throws TemplateRecursionException If $template_id is already an active ancestor, or entering it would exceed MAX_DEPTH. */
+    /**
+     * Records a template as rendering, refusing cycles and too deep nesting.
+     *
+     * @since 1.0.0
+     *
+     * @throws TemplateRecursionException If $template_id is already an active ancestor, or entering it would exceed MAX_DEPTH.
+     */
     public static function enter(int $template_id): void
     {
         if (in_array($template_id, self::$stack, true)) {
@@ -35,17 +52,33 @@ final class TemplateRecursionGuard
         self::$stack[] = $template_id;
     }
 
+    /**
+     * Removes the innermost template from the stack.
+     *
+     * @since 1.0.0
+     */
     public static function exit(): void
     {
         array_pop(self::$stack);
     }
 
-    /** @return int[] Outermost first. */
+    /**
+     * Returns the IDs of the templates being rendered, outermost first.
+     *
+     * @since 1.0.0
+     *
+     * @return int[] Outermost first.
+     */
     public static function stack(): array
     {
         return self::$stack;
     }
 
+    /**
+     * Returns how many templates are currently nested.
+     *
+     * @since 1.0.0
+     */
     public static function depth(): int
     {
         return count(self::$stack);

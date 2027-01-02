@@ -14,9 +14,14 @@ use WP_Term;
  * LoopItemInterface::get_field() key contract, and one that never requires
  * checking a concrete item class.
  *
- * @api
+ * @since 1.0.0
  */
 interface NativeTermItemInterface
 {
+    /**
+     * Returns the WordPress term behind the item.
+     *
+     * @since 1.0.0
+     */
     public function get_term(): WP_Term;
 }

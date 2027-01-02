@@ -14,21 +14,47 @@ defined('ABSPATH') || exit;
  * type is no longer registered is skipped. Validating comes before
  * sanitizing, so a malformed shape or injected header cannot disappear.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SubmissionValidator
 {
+    /**
+     * Most values one submission may contain.
+     *
+     * @since 1.0.0
+     */
     public const MAX_FIELDS = 200;
+    /**
+     * Largest JSON size of the submitted values, in bytes.
+     *
+     * @since 1.0.0
+     */
     public const MAX_BYTES  = 65536;
 
+    /**
+     * Holds the registry of form field types.
+     *
+     * @since 1.0.0
+     *
+     * @var FieldTypeRegistry
+     */
     private FieldTypeRegistry $types;
 
+    /**
+     * Sets up the validator with the field type registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(FieldTypeRegistry $types)
     {
         $this->types = $types;
     }
 
     /**
+     * Returns the sanitized values, or throws with the errors of each invalid field.
+     *
+     * @since 1.0.0
+     *
      * @param FormDefinition $form   The saved form.
      * @param mixed          $values The submitted form_fields, keyed by field ID.
      * @return array<string, string|string[]> Sanitized values by field ID, in field order.
@@ -80,6 +106,10 @@ final class SubmissionValidator
     }
 
     /**
+     * Creates the validation exception that carries the field error messages.
+     *
+     * @since 1.0.0
+     *
      * @param array<string, string> $errors Plain-text messages by field ID, or 'form'.
      */
     public static function failure(array $errors): ValidationException

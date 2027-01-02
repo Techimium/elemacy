@@ -11,14 +11,24 @@ use Elemacy\Loop\Rendering\ItemPresenterRegistry;
  * registered item presenter and whose Pagination setting is not None. Read
  * from the saved tree, so it needs no Elementor and no render.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PaginatedWidgets
 {
-    /** @var array<int, array{0: string, 1: array}> The last read per document: its saved JSON and the widgets found in it. */
+    /**
+     * Last read per document: its saved JSON and the widgets found in it.
+     *
+     * @since 1.0.0
+     *
+     * @var array<int, array{0: string, 1: array}> The last read per document: its saved JSON and the widgets found in it.
+     */
     private static array $read = [];
 
     /**
+     * Returns the paginated loop widgets saved in a document's Elementor data.
+     *
+     * @since 1.0.0
+     *
      * @param int $owner_id The document that saves the widgets.
      * @return array<int, array{id: string, type: string, settings: array}>
      */
@@ -76,6 +86,8 @@ final class PaginatedWidgets
      * which would otherwise all move with the one page of the URL. The same
      * answer for the widget's classic render, the page links the endpoint
      * returns and the 404 guard.
+     *
+     * @since 1.0.0
      *
      * @param int   $owner_id The document that saves the widget.
      * @param array $settings The widget's settings.

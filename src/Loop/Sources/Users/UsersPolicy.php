@@ -12,18 +12,34 @@ use Elemacy\Loop\Access\PublicLoopLimits;
  * widget/document dependency; UsersDataSource delegates get_public_settings()
  * to an instance of this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class UsersPolicy implements PublicLoopSourcePolicyInterface
 {
+    /**
+     * Users query that sanitizes the public settings.
+     *
+     * @since 1.0.0
+     *
+     * @var UsersQuery
+     */
     protected UsersQuery $query;
 
+    /**
+     * Sets up the policy with a users query.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?UsersQuery $query = null)
     {
         $this->query = $query ?? new UsersQuery();
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         PublicLoopLimits::assert_page($page);

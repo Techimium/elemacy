@@ -9,13 +9,24 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeChromeInterface;
 use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
 
 /**
- * @internal
+ * Theme Builder compatibility adapter for the Genesis framework.
+ *
+ * @since 1.0.0
  */
 class GenesisCompatibility implements ThemeCompatibilityInterface
 {
-    /** Genesis registers its header and footer markup up to priority 15; this adapter's own wrapper opens at 16. */
+    /**
+     * Genesis registers its header and footer markup up to priority 15; this adapter's own wrapper opens at 16.
+     *
+     * @since 1.0.0
+     */
     private const CHROME_MAX_PRIORITY = 15;
 
+    /**
+     * Replaces Genesis header and footer output with the templates inside its wrappers.
+     *
+     * @since 1.0.0
+     */
     public function register(ThemeChromeInterface $manager): void
     {
         if ($manager->replaces_native_chrome('header')) {

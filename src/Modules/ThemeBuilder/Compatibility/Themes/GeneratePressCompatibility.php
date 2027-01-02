@@ -12,10 +12,15 @@ use Elemacy\Modules\ThemeBuilder\Compatibility\HookedThemeCompatibility;
  * `generate_before_header`/`generate_after_header`, which also carry page
  * content (the page hero), so those are named one by one.
  *
- * @internal
+ * @since 1.0.0
  */
 class GeneratePressCompatibility extends HookedThemeCompatibility
 {
+    /**
+     * Returns the GeneratePress hooks where the header and footer templates render.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_locations(): array
     {
         return [
@@ -24,6 +29,11 @@ class GeneratePressCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Returns the GeneratePress hooks whose theme callbacks are all header or footer.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_hooks(): array
     {
         return [
@@ -32,6 +42,11 @@ class GeneratePressCompatibility extends HookedThemeCompatibility
         ];
     }
 
+    /**
+     * Returns the GeneratePress top bar and navigation callbacks to remove by name.
+     *
+     * @since 1.0.0
+     */
     protected function chrome_callbacks(): array
     {
         return [

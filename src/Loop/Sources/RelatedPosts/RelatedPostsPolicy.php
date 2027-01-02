@@ -13,11 +13,15 @@ use Elemacy\Loop\Sources\Posts\PostsSettings;
  * The Related Posts source's public-context policy: the current post comes
  * only from verified host facts, never from the request.
  *
- * @internal
+ * @since 1.0.0
  */
 class RelatedPostsPolicy implements PublicLoopSourcePolicyInterface
 {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         PublicLoopLimits::assert_page($page);

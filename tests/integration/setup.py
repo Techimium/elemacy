@@ -91,16 +91,25 @@ def main():
     database = "elemacy_integration_" + token
     private_socket = None
     if args.private_mysql:
+        version = subprocess.run(['mysqld', '--version'], capture_output=True, text=True).stdout
+        if 'mariadb' in version.lower():
+            raise SystemExit('--private-mysql needs MySQL 8 (mysqld --initialize-insecure); this mysqld is MariaDB. '
+                             'Install mysql-server (tests/cloud/setup.sh does), or point ELEMACY_TEST_DB_* at a database '
+                             '(tests/integration/README.md).')
         datadir = parent / 'mysql-data'
         datadir.mkdir()
         private_socket = str(parent / 'mysql.sock')
         mysql_common = ['mysqld', '--no-defaults', '--datadir=' + str(datadir),
                         '--innodb-buffer-pool-size=64M', '--innodb-redo-log-capacity=64M']
+        if os.geteuid() == 0:
+            mysql_common.append('--user=root')
         subprocess.run(mysql_common + ['--initialize-insecure', '--log-error=' + str(parent / 'mysql-initialize.log')], check=True)
         subprocess.run(mysql_common + [
             '--daemonize', '--skip-networking', '--mysqlx=0', '--skip-log-bin',
             '--socket=' + private_socket, '--pid-file=' + str(parent / 'mysql.pid'),
             '--log-error=' + str(parent / 'mysql.log'),
+            # The packaged default, /var/lib/mysql-files, may not exist; mysqld refuses to start without it.
+            '--secure-file-priv=' + str(parent),
         ], check=True)
     environment = {
         "purpose": "elemacy-disposable-integration-v1",
@@ -223,7 +232,8 @@ require_once ABSPATH . 'wp-settings.php';
     manifest.write_text(json.dumps(environment, indent=2) + "\n")
 
     def wp(*arguments, **kwargs):
-        subprocess.run(["wp", "--path=" + str(root), *arguments], check=True, **kwargs)
+        root_flags = ["--allow-root"] if os.geteuid() == 0 else []
+        subprocess.run(["wp", "--path=" + str(root), *root_flags, *arguments], check=True, **kwargs)
 
     # The generated admin password is passed over stdin, never logged or stored.
     wp("core", "install", "--url=" + environment["url"], "--title=Elemacy integration",
@@ -244,19 +254,30 @@ require_once ABSPATH . 'wp-settings.php';
         manifest.write_text(json.dumps(environment, indent=2) + "\n")
     wp("option", "update", "elemacy_integration_environment", token)
     wp("theme", "activate", "elemacy-fixture")
-    wp("plugin", "activate", "elementor", "elemacy")
+    # One command for every plugin: Elementor's activation leaves a one-time
+    # redirect that WP-CLI 3 follows on the next command, which then exits
+    # successfully without doing its work.
+    plugins_to_activate = ["elementor", "elemacy"]
     if args.acf_plugin:
-        wp("plugin", "activate", args.acf_plugin.resolve().name)
+        plugins_to_activate.append(args.acf_plugin.resolve().name)
     if args.with_pro:
-        wp("plugin", "activate", "elemacy-pro")
+        plugins_to_activate.append("elemacy-pro")
     if args.elementor_pro_plugin:
-        wp("plugin", "activate", "elementor-pro")
+        plugins_to_activate.append("elementor-pro")
+    wp("plugin", "activate", *plugins_to_activate)
+    # Consume that redirect before the checks below, so none of them is the one lost.
+    wp("transient", "delete", "elementor_activation_redirect")
+    for plugin in plugins_to_activate:
+        wp("plugin", "is-active", plugin)
     # A fresh site shows Elementor's own first-visit screens once: activation
     # sends the next admin request (within a minute) to its onboarding wizard
-    # instead of the page asked for, and the editor auto-opens its Angie guide
-    # over the panel. Neither is Elemacy's; provision a site past both, so a
-    # browser test opening the editor right after setup gets the editor.
-    wp("transient", "delete", "elementor_activation_redirect")
+    # instead of the page asked for (deleted above), Elementor 4.4 and later
+    # also send the first admin page within 14 days of activation there (the
+    # pending flag, deleted here; absent on older releases), and the editor
+    # auto-opens its Angie guide over the panel. None is Elemacy's; provision a
+    # site past them, so a browser test opening the editor right after setup
+    # gets the editor.
+    wp("eval", "delete_option('elementor_onboarding_pending');")
     wp("option", "update", "elementor_angie_guide_auto_shown", "yes")
     print("ELEMACY_TEST_ENV=" + str(manifest))
     print("Disposable schema: " + database)

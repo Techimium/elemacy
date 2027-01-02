@@ -12,16 +12,36 @@ defined('ABSPATH') || exit;
  * retries. Rows are elemacy_form_limit_<HMAC of the IP>, so raw IPs are
  * never stored. The limit and window come from Hooks::FORM_RATE_LIMIT_FILTER.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SubmissionRateLimiter
 {
+    /**
+     * Default number of submissions one IP may make per window.
+     *
+     * @since 1.0.0
+     */
     public const DEFAULT_LIMIT  = 5;
+    /**
+     * Default length of the rate limit window, in seconds.
+     *
+     * @since 1.0.0
+     */
     public const DEFAULT_WINDOW = 60;
 
+    /**
+     * Counts a submission for the IP and throws a 429 error when over the limit.
+     *
+     * @since 1.0.0
+     */
     public function consume(string $ip): void
     {
         global $wpdb;
+        /**
+         * Filters the form submission limit and its window in seconds.
+         *
+         * @since 1.0.0
+         */
         $policy = apply_filters(Hooks::FORM_RATE_LIMIT_FILTER, [
             'limit' => self::DEFAULT_LIMIT,
             'window' => self::DEFAULT_WINDOW,

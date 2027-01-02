@@ -9,10 +9,15 @@ defined('ABSPATH') || exit;
  * listeners. Adds a form field type.
  *
  * @since 1.0.0
- * @api
  */
 interface FieldTypeRegistrarInterface
 {
-    /** @return bool False when refused: the key is already taken. */
+    /**
+     * Adds a form field type under its key.
+     *
+     * @since 1.0.0
+     *
+     * @return bool False when refused: the key is already taken.
+     */
     public function register(FieldTypeInterface $type): bool;
 }

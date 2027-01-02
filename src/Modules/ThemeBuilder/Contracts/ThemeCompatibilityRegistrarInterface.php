@@ -9,11 +9,14 @@ defined('ABSPATH') || exit;
  * listeners. Adds a compatibility adapter for an exact theme slug; a later registration for the same slug replaces the earlier one.
  *
  * @since 1.0.0
- * @api
  */
 interface ThemeCompatibilityRegistrarInterface
 {
     /**
+     * Registers the compatibility adapter class to use for a theme slug.
+     *
+     * @since 1.0.0
+     *
      * @param string $theme_slug    Stylesheet or template directory name.
      * @param string $adapter_class A ThemeCompatibilityInterface class name.
      */

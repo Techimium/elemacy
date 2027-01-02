@@ -39,7 +39,7 @@ function elemacy_test_environment(string $filename): array
             throw new RuntimeException('Managed browser target configuration or packages changed.');
         }
         foreach ($environment['installed_files'] as $file => $hash) {
-            if (!preg_match('#\A(?:elemacy|elemacy-pro)/[a-zA-Z0-9_./-]+\z#', $file) || str_contains($file, '..')) {
+            if (!preg_match('#\A(?:elemacy|elemacy-pro)/[a-zA-Z0-9_./-]+\z#', $file) || false !== strpos($file, '..')) {
                 throw new RuntimeException('Invalid package file identity.');
             }
             $installed = $root . '/wp-content/plugins/' . $file;

@@ -12,40 +12,75 @@ use Elementor\Widget_Icon_List;
 /**
  * Renders an Elementor icon list populated from an ACF repeater field.
  *
- * @internal
+ * @since 1.0.0
  */
 class AcfIconList extends Widget_Icon_List
 {
+    /**
+     * Returns the ACF Icon List widget's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy-acf-icon-list';
     }
 
+    /**
+     * Returns the ACF Icon List widget's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title()
     {
         return esc_html__('ACF Icon List', 'elemacy');
     }
 
+    /**
+     * Returns the ACF Icon List widget's icon class.
+     *
+     * @since 1.0.0
+     */
     public function get_icon()
     {
         return 'eicon-bullet-list';
     }
 
+    /**
+     * Returns the ACF Icon List widget's categories.
+     *
+     * @since 1.0.0
+     */
     public function get_categories()
     {
         return ['elemacy'];
     }
 
+    /**
+     * Returns the ACF Icon List widget's search keywords.
+     *
+     * @since 1.0.0
+     */
     public function get_keywords()
     {
         return ['icon list', 'list', 'acf', 'repeater', 'dynamic'];
     }
 
+    /**
+     * Returns true, as the ACF Icon List widget's output depends on field values.
+     *
+     * @since 1.0.0
+     */
     protected function is_dynamic_content(): bool
     {
         return true;
     }
 
+    /**
+     * Replaces the icon list's manual items with ACF repeater and icon controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         parent::register_controls();
@@ -89,6 +124,11 @@ class AcfIconList extends Widget_Icon_List
         $this->end_injection();
     }
 
+    /**
+     * Returns the settings with the list items filled from the ACF repeater.
+     *
+     * @since 1.0.0
+     */
     public function get_settings_for_display($setting_key = null)
     {
         $settings = parent::get_settings_for_display();
@@ -99,6 +139,10 @@ class AcfIconList extends Widget_Icon_List
     }
 
     /**
+     * Builds the list items from the rows of the ACF repeater.
+     *
+     * @since 1.0.0
+     *
      * @return array<int, array{text: string, selected_icon: array}>
      */
     private function build_items(array $settings): array
@@ -129,6 +173,11 @@ class AcfIconList extends Widget_Icon_List
         return $items;
     }
 
+    /**
+     * Renders the icon list from the ACF items.
+     *
+     * @since 1.0.0
+     */
     protected function render()
     {
         $settings = $this->get_settings_for_display();
@@ -168,6 +217,8 @@ class AcfIconList extends Widget_Icon_List
      * Disable Elementor's JS template — items come from PHP-resolved ACF data
      * and have no client-side representation. Editor preview falls back to the
      * AJAX-rendered PHP output above.
+     *
+     * @since 1.0.0
      */
     protected function content_template()
     {

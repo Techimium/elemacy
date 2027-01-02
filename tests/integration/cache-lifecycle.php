@@ -273,6 +273,52 @@ final class CacheLifecycleTest extends IntegrationTestCase
         );
     }
 
+    public function testARebuildSeesAnotherRequestsChangeThisRequestHasNotLoaded(): void
+    {
+        global $wpdb;
+        $this->popup('Cache lifecycle: change by another request');
+        $generation = (int) get_option(ResolverCache::GENERATION_OPTION, 0);
+        delete_option(ResolverCache::OPTION);
+        // Another request's write: in the database, but not in this request's option cache.
+        $wpdb->update($wpdb->options, ['option_value' => $generation + 1], ['option_name' => ResolverCache::GENERATION_OPTION]);
+        self::assertSame($generation, (int) get_option(ResolverCache::GENERATION_OPTION), 'Sanity: this request still holds the old value.');
+
+        $rebuild = new \ReflectionMethod(ResolverCache::class, 'rebuild_if_still_current');
+        $rebuild->setAccessible(true);
+        $rebuild->invoke(new ResolverCache(), $generation);
+
+        self::assertFalse(get_option(ResolverCache::OPTION), 'An index built before another request\'s change must not be stored.');
+
+        (new ResolverCache())->invalidate();
+        self::assertSame($generation + 2, (int) $wpdb->get_var($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", ResolverCache::GENERATION_OPTION)), 'A change after it counts on from the stored value.');
+    }
+
+    public function testSeveralChangesInOneRequestStillLeaveAStoredIndex(): void
+    {
+        $id = $this->popup('Cache lifecycle: several changes');
+        $shutdown = $GLOBALS['wp_filter']['shutdown'] ?? null;
+        unset($GLOBALS['wp_filter']['shutdown']);
+        $scheduled = new \ReflectionProperty(ResolverCache::class, 'rebuild_scheduled');
+        $scheduled->setAccessible(true);
+        $scheduled->setValue(null, false);
+
+        try {
+            $cache = new ResolverCache();
+            $cache->invalidate();
+            $cache->invalidate();
+            do_action('shutdown');
+        } finally {
+            unset($GLOBALS['wp_filter']['shutdown']);
+            if (null !== $shutdown) {
+                $GLOBALS['wp_filter']['shutdown'] = $shutdown;
+            }
+        }
+
+        $stored = get_option(ResolverCache::OPTION);
+        self::assertIsArray($stored, 'The index is stored for the next request.');
+        self::assertContains($id, array_column($stored['index']['popup'] ?? [], 'id'));
+    }
+
     /**
      * Task 11.4: the rebuild lock is a bounded WordPress transient — if a
      * prior holder never releases it (e.g. a fatal error mid-rebuild), it

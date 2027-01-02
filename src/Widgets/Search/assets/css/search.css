@@ -81,14 +81,6 @@
     fill: currentColor;
 }
 
-/* ── Size modifiers ──────────────────────────────────────────────────────── */
-
-.elemacy-search-form--size-xs { --elemacy-search-input-height: 34px; --elemacy-search-font-size: 12px; }
-.elemacy-search-form--size-sm { --elemacy-search-input-height: 40px; --elemacy-search-font-size: 13px; }
-.elemacy-search-form--size-md { --elemacy-search-input-height: 50px; --elemacy-search-font-size: 15px; }
-.elemacy-search-form--size-lg { --elemacy-search-input-height: 60px; --elemacy-search-font-size: 17px; }
-.elemacy-search-form--size-xl { --elemacy-search-input-height: 72px; --elemacy-search-font-size: 19px; }
-
 /* ──────────────────────────────────────────────────────────────────────────
    Skin: classic
    Input + Submit button glued together (border-radius adjustments).
@@ -212,15 +204,21 @@
     background-color: rgba(0, 0, 0, 0.8);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    /* Closing: fade out, then hide (visibility flips after the fade). */
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 
 .elemacy-search-form--skin-full_screen.is-open .elemacy-search-form__container {
     opacity: 1;
     visibility: visible;
+    /* Opening: visible at once so the field can take focus immediately. */
+    transition: opacity 0.3s ease, visibility 0s;
 }
 
 .elemacy-search-form--skin-full_screen .elemacy-search-form__input {
+    /* Named properties only: a theme's "transition: all" would also delay the
+       visibility the field inherits, and a hidden field cannot take focus. */
+    transition: box-shadow 0.2s ease;
     flex: 0 1 800px;
     max-width: 800px;
     height: auto;
@@ -279,6 +277,51 @@
 /* Lock body scroll while the lightbox is open. */
 body.elemacy-search-form-is-open {
     overflow: hidden;
+}
+
+/* ── Theme and kit button styles ───────────────────────────────────────────
+   Themes (Hello Elementor) and Elementor's Theme Style > Buttons colour
+   every plain button, with selectors such as `button:hover` and
+   `.elementor-kit-4 button`. `html button.<class>` outranks those and still
+   yields to every widget control (`{{WRAPPER}} .<class>`). */
+
+html button.elemacy-search-form__toggle,
+html button.elemacy-search-form__close,
+html button.elemacy-search-form__toggle:hover,
+html button.elemacy-search-form__toggle:focus,
+html button.elemacy-search-form__close:hover,
+html button.elemacy-search-form__close:focus {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+html button.elemacy-search-form__toggle,
+html button.elemacy-search-form__toggle:hover,
+html button.elemacy-search-form__toggle:focus {
+    color: inherit;
+}
+
+html button.elemacy-search-form__close,
+html button.elemacy-search-form__close:hover,
+html button.elemacy-search-form__close:focus {
+    color: #ffffff;
+}
+
+/* The icon follows this colour unless Icon Color is set. */
+html button.elemacy-search-form__submit {
+    color: #ffffff;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+html button.elemacy-search-form__submit:hover,
+html button.elemacy-search-form__submit:focus {
+    color: #ffffff;
+    background-color: #6a7378;
 }
 
 /* ── Accessibility: respect reduced motion ───────────────────────────────── */

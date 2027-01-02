@@ -12,20 +12,35 @@ use WP_Post;
 /**
  * The post's author: avatar and name.
  *
- * @internal
+ * @since 1.0.0
  */
 final class AuthorPart extends AbstractPostCardPart
 {
+    /**
+     * Returns the Author part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'author';
     }
 
+    /**
+     * Returns the Author part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Author', 'elemacy');
     }
 
+    /**
+     * Returns the Author part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -36,6 +51,11 @@ final class AuthorPart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Author part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -72,6 +92,11 @@ final class AuthorPart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Returns the author avatar and name, or nothing if the post has no author.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         if (!post_type_supports($post->post_type, 'author') || !$post->post_author) {
@@ -84,6 +109,11 @@ final class AuthorPart extends AbstractPostCardPart
         return $html . $this->name($author, $row, $card);
     }
 
+    /**
+     * Returns the author name markup, linked to the author archive if the row asks.
+     *
+     * @since 1.0.0
+     */
     private function name(int $author, array $row, PostCardContext $card): string
     {
         $name = 'yes' === $row['author_name'] ? (string) get_the_author_meta('display_name', $author) : '';

@@ -14,15 +14,24 @@ use Elemacy\Support\Utils;
  * src/Conditions/Config/conditions.php. The list includes placeholder conditions that elemacy-
  * pro overrides (by name) with real implementations when active.
  *
- * @internal
+ * @since 1.0.0
  */
 class ConditionsBootstrap
 {
+    /**
+     * Stores whether the WordPress hooks have already been attached.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $hooked = false;
 
     /**
      * Attaches this class's WordPress hooks. Idempotent: a second call does
      * nothing.
+     *
+     * @since 1.0.0
      */
     public function register_hooks(): void
     {
@@ -35,6 +44,11 @@ class ConditionsBootstrap
         add_action('init', [$this, 'register'], 99);
     }
 
+    /**
+     * Registers Free's conditions and then lets extensions register theirs.
+     *
+     * @since 1.0.0
+     */
     public function register()
     {
         $manager = ConditionManager::instance();
@@ -43,6 +57,11 @@ class ConditionsBootstrap
             $manager->register($condition);
         }
 
+        /**
+         * Fires after Free's conditions are registered, so more can be added.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::CONDITIONS_REGISTER_ACTION, $manager);
     }
 }

@@ -54,6 +54,8 @@ final class LoopLoadMoreTest extends IntegrationTestCase
             $this->posts[] = (int) wp_insert_post([
                 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Load more post ' . $i . ' ' . $suffix,
                 'post_content' => 'Load more fixture.', 'post_author' => $user, 'post_category' => [$term['term_id']],
+                // One second apart, so the date order never depends on how the database breaks a tie.
+                'post_date' => wp_date('Y-m-d H:i:s', time() - 30 + $i),
             ]);
         }
     }
@@ -223,6 +225,35 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         self::assertStringContainsString('data-elemacy-loop-page="2"', $html);
     }
 
+    public function testANewGridLimitedToAnAuthorNeverShowsAnotherAuthorsStickyPost(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('load_more', ['posts_per_page' => 1, 'posts_include_authors' => [$this->users[0], $this->users[1]]]));
+        stick_post($this->posts[4]);
+
+        try {
+            $this->request->visit(get_permalink($owner));
+            $shown = array_merge($this->itemIds($this->renderWidget($owner)), $this->itemIds($this->endpointPage($owner, 2)['items']));
+        } finally {
+            unstick_post($this->posts[4]);
+        }
+
+        self::assertEqualsCanonicalizing([(string) $this->posts[0], (string) $this->posts[1]], $shown);
+    }
+
+    public function testAnEmptyLoopGridSaysNothingFoundToVisitors(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('', ['offset' => 10000]));
+        $this->request->visit(get_permalink($owner));
+        $administrator = get_current_user_id();
+        wp_set_current_user(0);
+
+        try {
+            self::assertStringContainsString('Nothing found.', $this->renderWidget($owner));
+        } finally {
+            wp_set_current_user($administrator);
+        }
+    }
+
     public function testAGridWithoutPaginationShowsTheSameItemsOnEveryUrl(): void
     {
         $owner = $this->hostPage($this->postsGrid(''));
@@ -285,6 +316,33 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         return [['posts'], ['terms'], ['users']];
     }
 
+    public function testADraftPreviewLoadsInPlaceForAUserWhoMayReadIt(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('load_more'));
+        wp_update_post(['ID' => $owner, 'post_status' => 'draft']);
+        $this->request->visit(get_permalink($owner));
+
+        self::assertStringContainsString('data-elemacy-loop-request="', $this->renderWidget($owner), 'The preview carries a signed request, not just links.');
+        self::assertSame($owner, (new PublishedLoopDefinitionResolver($this->policy()))->find($owner, self::WIDGET_ID)->owner_id());
+    }
+
+    public function testADraftIsStillRefusedToAVisitor(): void
+    {
+        $owner = $this->hostPage($this->postsGrid('load_more'));
+        wp_update_post(['ID' => $owner, 'post_status' => 'draft']);
+        $administrator = get_current_user_id();
+        wp_set_current_user(0);
+
+        try {
+            (new PublishedLoopDefinitionResolver($this->policy()))->find($owner, self::WIDGET_ID);
+            self::fail('A visitor must not load a draft list.');
+        } catch (\Elemacy\Http\Exceptions\ValidationException $error) {
+            self::assertSame(PublishedLoopDefinitionResolver::UNAVAILABLE, $error->get_errors()['code']);
+        } finally {
+            wp_set_current_user($administrator);
+        }
+    }
+
     public function testTamperingWithALoadRequestIsRefusedLikeAnyOther(): void
     {
         $owner = $this->hostPage($this->postsGrid('load_more'));
@@ -320,8 +378,8 @@ final class LoopLoadMoreTest extends IntegrationTestCase
         $this->request->visit(get_permalink($owner));
         $html = $this->renderWidget($owner);
 
-        self::assertMatchesRegularExpression('#(/2/|[?&](?:amp;|\#038;)?page=2)#', $html, 'A singular page\'s links are its own paged URLs.');
-        self::assertDoesNotMatchRegularExpression('#(/3/|[?&](?:amp;|\#038;)?page=3)#', $html);
+        self::assertMatchesRegularExpression('#(/2/|[?&](?:amp;|\#0?38;)?page=2)#', $html, 'A singular page\'s links are its own paged URLs.');
+        self::assertDoesNotMatchRegularExpression('#(/3/|[?&](?:amp;|\#0?38;)?page=3)#', $html);
     }
 
     public function testAClassicUrlPastTheLimitShowsTheLastAllowedPage(): void

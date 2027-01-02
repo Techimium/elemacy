@@ -14,10 +14,17 @@ use Elemacy\Modules\Popups\Services\TriggerManager;
 use Elemacy\TemplateLibrary\TypeRegistry;
 
 /**
- * @internal
+ * Shapes a single popup for the REST API.
+ *
+ * @since 1.0.0
  */
 class PopupResource extends Resource
 {
+    /**
+     * Returns the full popup data with availability of its type and settings.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [
@@ -51,6 +58,8 @@ class PopupResource extends Resource
      * Annotates each stored entry with its current {@see \Elemacy\Core\Capabilities\FeatureAvailability}
      * so the admin app can identify an unavailable saved condition/rule/trigger
      * instead of it merely appearing unset.
+     *
+     * @since 1.0.0
      *
      * @param array<int, array{type: string}>                                  $entries
      * @param callable(string): \Elemacy\Core\Capabilities\FeatureAvailability $resolve

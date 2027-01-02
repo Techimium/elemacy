@@ -12,13 +12,32 @@ use Elemacy\Elementor\Compatibility\StylesRendererAdapter;
  * AtomicElementsAdapter/StylesRendererAdapter) on behalf of anything that
  * needs a post's atomic CSS as a plain string.
  *
- * @internal
+ * @since 1.0.0
  */
 class AtomicStylesRenderer
 {
+    /**
+     * Adapter that reads atomic element styles from a post.
+     *
+     * @since 1.0.0
+     *
+     * @var AtomicElementsAdapter
+     */
     protected AtomicElementsAdapter $elements;
+    /**
+     * Adapter that turns atomic style definitions into CSS.
+     *
+     * @since 1.0.0
+     *
+     * @var StylesRendererAdapter
+     */
     protected StylesRendererAdapter $styles_renderer;
 
+    /**
+     * Sets up the renderer with its element and style adapters.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?AtomicElementsAdapter $elements = null, ?StylesRendererAdapter $styles_renderer = null)
     {
         $this->elements = $elements ?? new AtomicElementsAdapter();
@@ -29,6 +48,8 @@ class AtomicStylesRenderer
      * $post_id's atomic CSS for every style that does NOT contain a dynamic-
      * tag-bound value anywhere in it, using Styles_Renderer's own default
      * `.elementor` selector prefix.
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return string
@@ -42,6 +63,8 @@ class AtomicStylesRenderer
      * $post_id's atomic CSS for only the styles that DO contain a
      * dynamic-tag-bound value somewhere in them, scoped under
      * $selector_prefix instead of the default `.elementor` prefix.
+     *
+     * @since 1.0.0
      *
      * @param int    $post_id
      * @param string $selector_prefix
@@ -57,6 +80,8 @@ class AtomicStylesRenderer
      * dynamic tag, so callers can skip a render_dynamic() pass when it
      * would produce nothing.
      *
+     * @since 1.0.0
+     *
      * @param int $post_id
      * @return bool
      */
@@ -66,6 +91,10 @@ class AtomicStylesRenderer
     }
 
     /**
+     * Returns the CSS of the styles under the given selector prefix.
+     *
+     * @since 1.0.0
+     *
      * @param array  $styles
      * @param string $selector_prefix
      * @return string
@@ -80,6 +109,8 @@ class AtomicStylesRenderer
      * presence of a dynamic-tag-bound value (anywhere in that element's whole
      * style definition, checked as one unit — never split apart) matches
      * $want_dynamic, merged into one flat array.
+     *
+     * @since 1.0.0
      *
      * @param int  $post_id
      * @param bool $want_dynamic
@@ -106,6 +137,8 @@ class AtomicStylesRenderer
      * collect_styles() can decide per element whether it belongs in the
      * base or the dynamic pass.
      *
+     * @since 1.0.0
+     *
      * @param int $post_id
      * @return array<int, array>
      */
@@ -115,6 +148,10 @@ class AtomicStylesRenderer
     }
 
     /**
+     * Checks whether the value holds a dynamic tag binding at any depth.
+     *
+     * @since 1.0.0
+     *
      * @param mixed $value
      * @return bool
      */

@@ -34,35 +34,67 @@ use Elemacy\Modules\Popups\Contracts\PopupRepositoryInterface;
 use Elemacy\Modules\Popups\Services\PopupService;
 
 /**
- * @internal
+ * Module that provides popups, bars, banners and floating elements.
+ *
+ * @since 1.0.0
  */
 class Popups extends Module
 {
+    /**
+     * Returns the Popups module's slug.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'popups';
     }
 
+    /**
+     * Makes the Popups module active on newly seeded sites.
+     *
+     * @since 1.0.0
+     */
     public function is_default_active(): bool
     {
         return true;
     }
 
+    /**
+     * Returns the Popups module's title.
+     *
+     * @since 1.0.0
+     */
     public function get_title(): string
     {
         return __('Popups & Floating Elements', 'elemacy');
     }
 
+    /**
+     * Returns the Popups module's icon name.
+     *
+     * @since 1.0.0
+     */
     public function get_icon(): string
     {
         return 'message-circle';
     }
 
+    /**
+     * Returns the Popups module's description.
+     *
+     * @since 1.0.0
+     */
     public function get_description(): string
     {
         return __('Build popups, top/bottom bars, banners and floating elements with display conditions and triggers.', 'elemacy');
     }
 
+    /**
+     * Binds the popup registries and published contracts into the container.
+     *
+     * @since 1.0.0
+     */
     public function register(ContainerInterface $container): void
     {
         foreach ([PopupManager::class, PopupDisplayResolver::class, RuleManager::class, TriggerManager::class] as $registry) {
@@ -76,6 +108,11 @@ class Popups extends Module
         $container->bind(PopupRepositoryInterface::class, static fn (ContainerInterface $container) => $container->singleton(PopupService::class));
     }
 
+    /**
+     * Sets up the popup document, preview, assets, display hooks and registries.
+     *
+     * @since 1.0.0
+     */
     public function boot(): void
     {
         (new DocumentManager())->register_hooks();
@@ -93,6 +130,8 @@ class Popups extends Module
     /**
      * Popups owns resetting its own request-level caches when a library
      * document changes or the acting site changes mid-request.
+     *
+     * @since 1.0.0
      */
     protected function register_cache_invalidation(): void
     {
@@ -123,6 +162,8 @@ class Popups extends Module
      * Contributes the Popup placement resolver into Widgets' public
      * pagination registry (see ThemeBuilder::register_placement_resolver()
      * for the same pattern).
+     *
+     * @since 1.0.0
      */
     protected function register_placement_resolver(): void
     {
@@ -131,6 +172,11 @@ class Popups extends Module
         });
     }
 
+    /**
+     * Loads the popup REST API routes.
+     *
+     * @since 1.0.0
+     */
     public function register_routes()
     {
         require_once Utils::get_plugin_path('src/Modules/Popups/Config/api.php');
@@ -139,6 +185,8 @@ class Popups extends Module
     /**
      * The popup item types this module owns. The CPT itself is registered by
      * Core, so enabling/disabling the module no longer needs a rewrite flush.
+     *
+     * @since 1.0.0
      */
     protected function register_types(): void
     {
@@ -162,6 +210,11 @@ class Popups extends Module
         });
     }
 
+    /**
+     * Adds the Popups submenu to the Elemacy admin menu on init.
+     *
+     * @since 1.0.0
+     */
     public function register_admin_menu()
     {
         add_action('init', function () {

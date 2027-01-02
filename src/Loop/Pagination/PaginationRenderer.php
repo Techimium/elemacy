@@ -10,11 +10,15 @@ defined('ABSPATH') || exit;
  * settings: page links for the link types, or a single "next page" link
  * styled as a button for Load More and Infinite Scroll.
  *
- * @internal
+ * @since 1.0.0
  */
 class PaginationRenderer
 {
     /**
+     * Prints the page links or the Load More link for a loop's current page.
+     *
+     * @since 1.0.0
+     *
      * @param array      $settings
      * @param int        $max_num_pages
      * @param int|null   $current_page
@@ -91,6 +95,8 @@ class PaginationRenderer
      * `page-numbers` class as the link types so every Pagination style
      * control already styles it. Nothing is rendered on the last page.
      *
+     * @since 1.0.0
+     *
      * @param array      $settings
      * @param int        $max_num_pages
      * @param int        $current_page
@@ -138,6 +144,8 @@ class PaginationRenderer
      * (hidden until the last page has loaded) and the live region the script
      * announces loaded items through. Printed once by the widget, outside the
      * link, so they survive the link being replaced or removed.
+     *
+     * @since 1.0.0
      *
      * @param array $settings
      * @return void

@@ -6,9 +6,7 @@
 
 use Elementor\Utils;
 
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly.
-}
+defined('ABSPATH') || exit;
 
 ?>
 <!DOCTYPE html>

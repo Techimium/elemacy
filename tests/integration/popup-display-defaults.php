@@ -134,6 +134,42 @@ final class PopupDisplayDefaultsTest extends IntegrationTestCase
      *
      * @return array<string, array{type: string, default: mixed}>
      */
+    public function testANewPopupHasAWhiteBoxWithDarkText(): void
+    {
+        foreach ([PopupTypes::POPUP, PopupTypes::TOPBAR] as $type) {
+            $id = $this->documents->create('White box (' . $type . ')', 'popup', 'publish');
+            update_post_meta($id, MetaKeys::TEMPLATE_TYPE, $type);
+            \Elementor\Plugin::instance()->documents->get($id, false);
+            $css = \Elementor\Core\Files\CSS\Post::create($id);
+            $css->update();
+            $content = (string) $css->get_content();
+
+            self::assertStringContainsString('background-color:#ffffff', $content, "$type: the box starts white.");
+            self::assertStringContainsString('color:#333333', $content, "$type: its text starts dark.");
+        }
+    }
+
+    public function testANewPopupNamesItselfInTheEditorTopBar(): void
+    {
+        // Elementor's top bar reads the document's Title setting.
+        $id = $this->documents->create('Spring Sale', 'popup', 'draft');
+        $document = \Elementor\Plugin::instance()->documents->get($id, false);
+        \Elementor\Plugin::instance()->controls_manager->delete_stack($document);
+
+        $controls = $document->get_controls();
+
+        self::assertArrayHasKey('post_title', $controls);
+        self::assertSame('Spring Sale', $controls['post_title']['default']);
+        self::assertSame('Spring Sale', $document->get_settings('post_title'));
+
+        // The panel opens its first section: that stays the popup's layout, not Title and Status.
+        $sections = array_values(array_filter(
+            $controls,
+            static fn (array $control): bool => \Elementor\Controls_Manager::SECTION === $control['type']
+        ));
+        self::assertSame('elemacy_popup_section', $sections[0]['name']);
+    }
+
     private function registered_controls(string $type): array
     {
         $id = $this->documents->create('Control defaults (' . $type . ')', 'popup', 'draft');

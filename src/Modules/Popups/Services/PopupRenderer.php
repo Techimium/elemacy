@@ -13,12 +13,24 @@ use Elemacy\Modules\Popups\Support\PopupTypes;
 /**
  * Renders a popup's root container into the page footer.
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupRenderer
 {
+    /**
+     * Template renderer that prepares popup content.
+     *
+     * @since 1.0.0
+     *
+     * @var TemplateRenderer
+     */
     protected TemplateRenderer $renderer;
 
+    /**
+     * Stores the template renderer, creating one when none is given.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?TemplateRenderer $renderer = null)
     {
         $this->renderer = $renderer ?? new TemplateRenderer();
@@ -26,6 +38,8 @@ class PopupRenderer
 
     /**
      * Echoes the popup's markup.
+     *
+     * @since 1.0.0
      *
      * @param PopupDTO $popup    The popup to render.
      * @param bool     $relocate Mark the root for the engine to move to the top of <body> (a top bar printed late because the theme never called wp_body_open).
@@ -49,6 +63,8 @@ class PopupRenderer
      * satisfied, so a popup is never left with no content instead of unprepared
      * content.
      *
+     * @since 1.0.0
+     *
      * @param PopupDTO $popup
      * @return string
      */
@@ -66,6 +82,8 @@ class PopupRenderer
      * frontend engine to hydrate on first open, or — for a top bar that opens
      * as soon as the page loads — already visible so the page below it does not
      * move when the engine starts.
+     *
+     * @since 1.0.0
      *
      * @param PopupDTO $popup    The popup to render.
      * @param bool     $relocate See render().
@@ -136,6 +154,8 @@ class PopupRenderer
      * page-load trigger without a delay, and no client-side rules. Such a bar
      * is printed visible; every other popup is opened by the engine.
      *
+     * @since 1.0.0
+     *
      * @param PopupDTO $popup
      * @return bool
      */
@@ -170,6 +190,8 @@ class PopupRenderer
      * what engine.js hydrate() builds in the browser, so a bar printed visible
      * is indistinguishable from one the engine opened. Keep the two in step;
      * the static-browser suite compares them.
+     *
+     * @since 1.0.0
      *
      * @param string $content      The prepared document fragment.
      * @param bool   $close_button Whether to print the close button.
@@ -210,6 +232,8 @@ class PopupRenderer
     /**
      * Locates the first element carrying the class `elementor` — the one engine.js
      * turns into the popup box — and its matching closing tag.
+     *
+     * @since 1.0.0
      *
      * @param string $html
      * @return array{0: int, 1: int, 2: int}|null Offsets of the opening tag's start and end and of the closing tag's start, or null when not found or unbalanced.
@@ -270,6 +294,11 @@ class PopupRenderer
         return null;
     }
 
+    /**
+     * Checks whether the popup's display settings show a close button.
+     *
+     * @since 1.0.0
+     */
     private function close_button_enabled(PopupDTO $popup): bool
     {
         $display = DocumentDisplay::for_popup((int) $popup->id);

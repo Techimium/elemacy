@@ -10,12 +10,16 @@ use Elemacy\Http\Request;
 use Elemacy\Http\Response;
 
 /**
- * @internal
+ * REST controller that lists the modules and turns them on or off.
+ *
+ * @since 1.0.0
  */
 class ModuleController
 {
     /**
      * Lists every registered module and its active/placeholder/headless state.
+     *
+     * @since 1.0.0
      *
      * @return Response
      */
@@ -25,12 +29,14 @@ class ModuleController
 
         return Response::create()->json([
             'data' => $module_manager->to_array(),
-            'message' => esc_html__('Modules fetched successfully', 'elemacy'),
+            'message' => __('Modules fetched successfully', 'elemacy'),
         ]);
     }
 
     /**
      * Enables or disables a module.
+     *
+     * @since 1.0.0
      *
      * @param Request $request The incoming REST request; expects an `action` param of `enable`/`disable`.
      * @param string  $name    The module slug to toggle.
@@ -62,7 +68,7 @@ class ModuleController
         }
 
         return Response::create()->json([
-            'message' => esc_html__('Module toggled successfully', 'elemacy'),
+            'message' => __('Module toggled successfully', 'elemacy'),
         ]);
     }
 }

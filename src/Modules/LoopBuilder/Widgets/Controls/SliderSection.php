@@ -11,10 +11,15 @@ use Elementor\Controls_Manager;
  * Slider behaviour for every carousel widget. These setting names are also
  * what loop-carousel.js reads, so they stay the same on every carousel.
  *
- * @internal
+ * @since 1.0.0
  */
 final class SliderSection
 {
+    /**
+     * Adds the slides per view, slides to scroll and equal height controls.
+     *
+     * @since 1.0.0
+     */
     public static function register_slide_controls(BaseWidget $widget): void
     {
         $widget->add_responsive_control(
@@ -68,6 +73,11 @@ final class SliderSection
         );
     }
 
+    /**
+     * Adds the carousel behaviour settings section to the widget.
+     *
+     * @since 1.0.0
+     */
     public static function register(BaseWidget $widget): void
     {
         $widget->start_controls_section(

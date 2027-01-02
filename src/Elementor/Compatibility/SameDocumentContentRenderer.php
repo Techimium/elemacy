@@ -15,12 +15,24 @@ defined('ABSPATH') || exit;
  * this tag), which is exactly the recursion PostContent needs to allow for a
  * *different* actively-rendering document.
  *
- * @internal
+ * @since 1.0.0
  */
 class SameDocumentContentRenderer
 {
+    /**
+     * Checks which Elementor features are available.
+     *
+     * @since 1.0.0
+     *
+     * @var Capabilities
+     */
     protected Capabilities $capabilities;
 
+    /**
+     * Sets up the renderer with an Elementor capability checker.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?Capabilities $capabilities = null)
     {
         $this->capabilities = $capabilities ?? new Capabilities();
@@ -29,6 +41,8 @@ class SameDocumentContentRenderer
     /**
      * Whether Elementor's Plugin/documents/editor/frontend shape this class
      * needs is actually present.
+     *
+     * @since 1.0.0
      */
     public function available(): bool
     {
@@ -50,6 +64,8 @@ class SameDocumentContentRenderer
      * Renders $post_id's Elementor content for embedding inside another
      * actively-rendering document. Returns '' (never a fatal) when unavailable
      * or Elementor itself has no builder content for $post_id.
+     *
+     * @since 1.0.0
      *
      * @param int $post_id
      * @return string
@@ -92,6 +108,8 @@ class SameDocumentContentRenderer
      * Pops Documents_Manager's own switch stack until its current document
      * matches $target — bounded so a genuinely corrupted stack can never
      * hang the request, same guard TemplateRenderer::restore_state() uses.
+     *
+     * @since 1.0.0
      *
      * @param object $documents
      * @param mixed  $target

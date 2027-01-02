@@ -155,14 +155,18 @@ test('elemacy:journey:condition:search/type-switch @theme-builder', async ({ pag
   await expect(dialog.getByRole('button', { name: 'Remove condition' })).toHaveCount(1);
   await checkpoint('default-followed-type');
 
-  // Once the author has chosen rules, switching type drops the ones the new type does not offer.
+  // Once the author has chosen rules, switching type drops the ones the new type does not offer,
+  // and when none is left to include anything, the new type's default takes their place, so the
+  // template is never silently shown nowhere.
   await selectType(page, dialog, 'Header');
   await addConditionRow(dialog);
   await chooseCondition(page, dialog, 'Entire Site');
   await selectType(page, dialog, 'Search Results');
-  await expect(dialog.getByRole('button', { name: 'Remove condition' }), 'A rule Search templates do not offer is dropped').toHaveCount(0);
-  await expect(dialog.getByText(NOT_DISPLAYED)).toBeVisible();
-  await checkpoint('rule-dropped');
+  await expect(dialog.getByRole('button', { name: 'Remove condition' }), 'Only the Search Results default is left').toHaveCount(1);
+  await expect(dialog.getByRole('combobox', { name: 'Condition', exact: true }).filter({ hasText: /^Entire Site$/ }), 'A rule Search templates do not offer is dropped').toHaveCount(0);
+  await expect(dialog.getByRole('combobox', { name: 'Condition', exact: true }).filter({ hasText: /^Search Results$/ })).toBeVisible();
+  await expect(dialog.getByText(NOT_DISPLAYED)).toHaveCount(0);
+  await checkpoint('rule-replaced-by-default');
 
   await dialog.getByRole('button', { name: 'Create Template', exact: true }).click();
   await expect(dialog).not.toBeVisible();
@@ -170,7 +174,7 @@ test('elemacy:journey:condition:search/type-switch @theme-builder', async ({ pag
   await expect(templateCard(page, title).locator('[data-display-state="unpublished"]'), 'A new template is a draft').toBeVisible();
 
   const settings = await openTemplateSettings(page, title);
-  await expect(settings.getByRole('button', { name: 'Remove condition' })).toHaveCount(0);
-  await expect(settings.getByText(NOT_DISPLAYED)).toBeVisible();
-  await checkpoint('nothing-persisted');
+  await expect(settings.getByRole('button', { name: 'Remove condition' })).toHaveCount(1);
+  await expect(settings.getByRole('combobox', { name: 'Condition', exact: true }).filter({ hasText: /^Search Results$/ }), 'The default persisted').toBeVisible();
+  await checkpoint('default-persisted');
 });

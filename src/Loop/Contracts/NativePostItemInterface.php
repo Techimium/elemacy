@@ -12,9 +12,14 @@ use WP_Post;
  * fact, chiefly) can ask for it directly, without checking a concrete item
  * class.
  *
- * @api
+ * @since 1.0.0
  */
 interface NativePostItemInterface
 {
+    /**
+     * Returns the WordPress post behind the item.
+     *
+     * @since 1.0.0
+     */
     public function get_post(): WP_Post;
 }

@@ -10,7 +10,7 @@ defined('ABSPATH') || exit;
  * always restoring the prior blog context via `finally` — even if the callback
  * throws.
  *
- * @internal
+ * @since 1.0.0
  */
 class SiteBatchIterator
 {
@@ -19,6 +19,8 @@ class SiteBatchIterator
      * $offset (site-ID query order — stable across calls as long as no site
      * is created/deleted between them), wrapping each call in
      * switch_to_blog()/restore_current_blog().
+     *
+     * @since 1.0.0
      *
      * @param callable(int): void $callback
      * @return array{processed: int, has_more: bool} How many sites this call

@@ -9,9 +9,13 @@ defined('ABSPATH') || exit;
  * listeners: one resolver per step kind.
  *
  * @since 1.0.0
- * @api
  */
 interface AddressStepResolverRegistrarInterface
 {
+    /**
+     * Adds a resolver for the step kind it reports.
+     *
+     * @since 1.0.0
+     */
     public function register(AddressStepResolverInterface $resolver): self;
 }

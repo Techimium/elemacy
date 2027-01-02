@@ -34,26 +34,78 @@ use Elemacy\Modules\Popups\Contracts\PopupRepositoryInterface;
  * only what is specific to popups — the fixed Canvas editor defaults,
  * triggers/rules, and conditions — plus its own public DTO-shaped responses.
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupService implements PopupRepositoryInterface
 {
+    /**
+     * Library group that popup items belong to.
+     *
+     * @since 1.0.0
+     */
     public const GROUP = 'popup';
+    /**
+     * Elementor document type of popups.
+     *
+     * @since 1.0.0
+     */
     public const DOCUMENT_TYPE = 'elemacy_popup';
 
     /**
      * Default page size when the request omits (or under/over-shoots) per_page.
      *
+     * @since 1.0.0
+     *
      * @var int
      */
     public const DEFAULT_PER_PAGE = 20;
 
+    /**
+     * Reads and saves popup display conditions.
+     *
+     * @since 1.0.0
+     *
+     * @var ConditionRepository
+     */
     protected ConditionRepository $conditions;
+    /**
+     * Finds, deletes and reads or writes meta of library items.
+     *
+     * @since 1.0.0
+     *
+     * @var LibraryRepository
+     */
     protected LibraryRepository $repository;
+    /**
+     * Creates and updates popup library documents.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentWriter
+     */
     protected DocumentWriter $writer;
+    /**
+     * Copies popup library documents.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentDuplicator
+     */
     protected DocumentDuplicator $duplicator;
+    /**
+     * Registry of library item types, used to list popup types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
 
+    /**
+     * Stores the repositories, document services and type registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(
         ConditionRepository $conditions,
         LibraryRepository $repository,
@@ -70,6 +122,8 @@ class PopupService implements PopupRepositoryInterface
 
     /**
      * A page of popups (PopupDTO items) matching the filter, plus pagination totals.
+     *
+     * @since 1.0.0
      */
     public function get_all(PopupListFilterDTO $filter_dto): PaginatedResultDTO
     {
@@ -128,6 +182,11 @@ class PopupService implements PopupRepositoryInterface
         return new PaginatedResultDTO($popups, (int) $query->found_posts, (int) $query->max_num_pages, $page, $per_page);
     }
 
+    /**
+     * Returns the popup with the given ID, or null if it is not a popup.
+     *
+     * @since 1.0.0
+     */
     public function get(int $id)
     {
         $post = $this->repository->find($id);
@@ -139,6 +198,11 @@ class PopupService implements PopupRepositoryInterface
         return $this->create_dto($post);
     }
 
+    /**
+     * Returns the popup with the given ID, or throws a not found error.
+     *
+     * @since 1.0.0
+     */
     public function get_or_fail(int $id): PopupDTO
     {
         $popup = $this->get($id);
@@ -150,6 +214,11 @@ class PopupService implements PopupRepositoryInterface
         return $popup;
     }
 
+    /**
+     * Creates a popup with its conditions, triggers and rules and returns it.
+     *
+     * @since 1.0.0
+     */
     public function create(CreatePopupDTO $dto)
     {
         if (isset($dto->conditions)) {
@@ -181,6 +250,11 @@ class PopupService implements PopupRepositoryInterface
         return $this->create_dto(get_post($post_id));
     }
 
+    /**
+     * Updates the supplied fields of a popup and returns it.
+     *
+     * @since 1.0.0
+     */
     public function update(int $id, UpdatePopupDTO $dto)
     {
         if (isset($dto->conditions)) {
@@ -216,14 +290,14 @@ class PopupService implements PopupRepositoryInterface
         return $this->create_dto(get_post($id));
     }
 
+    /**
+     * Copies a popup and returns the new one.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(int $id)
     {
-        // Meta keys add-ons own and should not carry over to the copy (e.g. pro
-        // resets analytics counters for the new popup) — merged with the
-        // shared LIBRARY_DUPLICATE_EXCLUDED_META_FILTER inside DocumentDuplicator.
-        $extra_excluded_meta = (array) apply_filters(Hooks::POPUP_DUPLICATE_EXCLUDED_META_FILTER, []);
-
-        $new_id = $this->duplicator->duplicate($id, self::GROUP, $extra_excluded_meta, self::DOCUMENT_TYPE);
+        $new_id = $this->duplicator->duplicate($id, self::GROUP, self::DOCUMENT_TYPE);
 
         $this->apply_editor_defaults($new_id);
         $this->notify($new_id, LibraryChanged::DUPLICATED);
@@ -231,6 +305,11 @@ class PopupService implements PopupRepositoryInterface
         return $this->create_dto(get_post($new_id));
     }
 
+    /**
+     * Deletes a popup after checking that the ID belongs to one.
+     *
+     * @since 1.0.0
+     */
     public function delete(int $id)
     {
         $this->writer->owned_or_fail($id, self::GROUP);
@@ -244,6 +323,8 @@ class PopupService implements PopupRepositoryInterface
      * Popups render in an isolated Elementor canvas (no theme header/footer),
      * reasserted unconditionally so a duplicate whose source predates these
      * defaults still gets them.
+     *
+     * @since 1.0.0
      */
     protected function apply_editor_defaults(int $id): void
     {
@@ -252,6 +333,10 @@ class PopupService implements PopupRepositoryInterface
     }
 
     /**
+     * Announces that a popup in the library has changed.
+     *
+     * @since 1.0.0
+     *
      * @param int                                                                                                $id
      * @param LibraryChanged::CREATED|LibraryChanged::UPDATED|LibraryChanged::DUPLICATED|LibraryChanged::DELETED $action
      */
@@ -259,11 +344,18 @@ class PopupService implements PopupRepositoryInterface
     {
         $type = (string) $this->repository->get_meta($id, LibraryMetaKeys::TEMPLATE_TYPE);
 
+        /**
+         * Fires after a popup is created, updated, duplicated or deleted.
+         *
+         * @since 1.0.0
+         */
         do_action(Hooks::LIBRARY_CHANGED_ACTION, new LibraryChanged($id, self::GROUP, $type, $action));
     }
 
     /**
      * The triggers a new popup starts with: one Page Load trigger, no delay.
+     *
+     * @since 1.0.0
      *
      * @return array<int, array{type: string, params: array{delay: int}}>
      */
@@ -277,6 +369,11 @@ class PopupService implements PopupRepositoryInterface
         ];
     }
 
+    /**
+     * Returns the popup's saved triggers.
+     *
+     * @since 1.0.0
+     */
     protected function get_triggers(int $popup_id): array
     {
         $raw = get_post_meta($popup_id, MetaKeys::TRIGGERS, true);
@@ -284,11 +381,21 @@ class PopupService implements PopupRepositoryInterface
         return TriggerDTO::collection(is_array($raw) ? $raw : []);
     }
 
+    /**
+     * Validates the triggers, gives them IDs and saves them to the popup.
+     *
+     * @since 1.0.0
+     */
     protected function save_triggers(int $popup_id, array $triggers): void
     {
         update_post_meta($popup_id, MetaKeys::TRIGGERS, $this->normalize_items(TriggerDTO::collection_or_fail($triggers)));
     }
 
+    /**
+     * Returns the popup's saved display rules.
+     *
+     * @since 1.0.0
+     */
     protected function get_rules(int $popup_id): array
     {
         $raw = get_post_meta($popup_id, MetaKeys::RULES, true);
@@ -296,6 +403,11 @@ class PopupService implements PopupRepositoryInterface
         return RuleDTO::collection(is_array($raw) ? $raw : []);
     }
 
+    /**
+     * Validates the rules, gives them IDs and saves them to the popup.
+     *
+     * @since 1.0.0
+     */
     protected function save_rules(int $popup_id, array $rules): void
     {
         update_post_meta($popup_id, MetaKeys::RULES, $this->normalize_items(RuleDTO::collection_or_fail($rules)));
@@ -303,6 +415,8 @@ class PopupService implements PopupRepositoryInterface
 
     /**
      * Ensures every trigger/rule DTO has an id, then serializes back.
+     *
+     * @since 1.0.0
      *
      * @param (TriggerDTO|RuleDTO)[] $items
      * @return array
@@ -319,6 +433,8 @@ class PopupService implements PopupRepositoryInterface
     /**
      * The library item types this service is responsible for.
      *
+     * @since 1.0.0
+     *
      * @return string[]
      */
     protected function popup_types(): array
@@ -326,6 +442,11 @@ class PopupService implements PopupRepositoryInterface
         return $this->types->names_in_group(self::GROUP);
     }
 
+    /**
+     * Builds the popup data object from a post and its meta.
+     *
+     * @since 1.0.0
+     */
     protected function create_dto($post): PopupDTO
     {
         $dto = new PopupDTO();

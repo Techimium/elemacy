@@ -57,6 +57,8 @@ const launchOptions = process.env.ELEMACY_CHROMIUM ? { executablePath: process.e
 const browser = await chromium.launch(launchOptions);
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
+const earlyWarnings = [];
+page.on('console', (m) => { if (m.type() === 'warning') earlyWarnings.push(m.text()); });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 
@@ -125,6 +127,16 @@ await check('103 topbar opens too, non-modal (no overlay)', async () => {
   const s = await state(103);
   return s.open && !s.hasOverlay;
 });
+await check('a top bar spans the screen even with a width saved while it was a popup', async () => {
+  // What Elementor prints for a Width of 600px on the document.
+  await page.addStyleTag({ content: '.elementor-103 { width: 600px; }' });
+  return page.evaluate(() => {
+    // The bar itself spans the page (this harness keeps the body's 8px margin).
+    const bar = document.querySelector('.elemacy-popup-103').getBoundingClientRect();
+    const box = document.querySelector('.elemacy-popup-103 .elemacy-popup__box').getBoundingClientRect();
+    return bar.width > document.documentElement.clientWidth - 20 && Math.abs(box.width - bar.width) < 1;
+  });
+});
 await check('widgets initialize after their popup is visible (non-zero size at init)', () =>
   page.evaluate(() => window.__hydrated.length >= 2 && window.__hydrated.every((h) => h.width > 0)));
 await check('shown events fired for 101 and 103 only', () =>
@@ -158,6 +170,8 @@ await check('topbar 103 (on_esc=false, non-modal) stays open after ESC', async (
 await page.click('.open-b');
 await page.waitForTimeout(100);
 await check('102 opens via click-trigger selector', async () => (await state(102)).open);
+await check('102 invalid saved selector is skipped with a warning naming it', async () =>
+  earlyWarnings.some((t) => t.includes('popup 102') && t.includes('"."')));
 await check('102 zero blur leaves its overlay unfiltered', async () =>
   (await state(102)).overlayBlur === 'blur(0px)');
 await check('102 click-trigger open recorded in storage', async () =>

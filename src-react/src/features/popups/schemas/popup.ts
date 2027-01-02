@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { __ } from '@wordpress/i18n';
 import { ConditionRuleSchema, ConditionRulesHaveRequiredValues } from '@/schemas/condition';
 import { AvailabilitySchema } from '@/schemas/availability';
+import { SELECTOR_PARAM_KEYS, isValidSelector } from '@/features/popups/lib/css-selector';
 
 const StatusSchema = z.enum(['publish', 'draft', 'trash']);
 
@@ -14,7 +15,19 @@ export const TriggerRuleSchema = z.object({
     availability: AvailabilitySchema.optional(),
 });
 
-const TriggerSchema = TriggerRuleSchema;
+// A trigger's selector must be one the browser can use: a bad one (such as
+// a lone ".") would be saved and the popup would never open, with no error.
+const TriggerSchema = TriggerRuleSchema.superRefine((entry, ctx) => {
+    for (const key of SELECTOR_PARAM_KEYS) {
+        if (key in entry.params && !isValidSelector(entry.params[key])) {
+            ctx.addIssue({
+                code: 'custom',
+                path: ['params', key],
+                message: __('Enter a valid CSS selector, such as .my-button or #signup.', 'elemacy'),
+            });
+        }
+    }
+});
 const RuleSchema = TriggerRuleSchema;
 
 export type TriggerRule = z.infer<typeof TriggerRuleSchema>;
@@ -62,7 +75,9 @@ export const PopupSchema = z.object({
     author: z.number().optional(),
     date: z.string().nullable().optional(),
     conditions: z.array(ConditionRuleSchema).default([]),
-    triggers: z.array(TriggerSchema).default([]),
+    // Read as stored: a selector saved before validation existed must still
+    // load, so the popup can be opened and repaired.
+    triggers: z.array(TriggerRuleSchema).default([]),
     rules: z.array(RuleSchema).default([]),
     edit_with_elementor: z.string(),
 });

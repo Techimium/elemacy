@@ -14,17 +14,32 @@ defined('ABSPATH') || exit;
  * requested ID in the owner's saved Elementor data, with Elementor's control
  * defaults applied (the editor does not store values equal to a default).
  *
- * @internal
+ * @since 1.0.0
  */
 final class ElementorFormSource implements FormSourceInterface
 {
+    /**
+     * Elementor widget name of the Form widget.
+     *
+     * @since 1.0.0
+     */
     public const WIDGET = 'elemacy-form';
 
+    /**
+     * Returns the Elementor form source's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return ElementorFormDefinitions::SOURCE;
     }
 
+    /**
+     * Loads a Form widget from the post's Elementor data, or throws if unavailable.
+     *
+     * @since 1.0.0
+     */
     public function resolve(int $owner, string $form_id): FormDefinition
     {
         if ('builder' !== get_post_meta($owner, '_elementor_edit_mode', true) || '' === $form_id || strlen($form_id) > 100) {

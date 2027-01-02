@@ -98,41 +98,47 @@ try {
             $flat_grid = elemacy_browser_loop_grid($inner_settings + ['template_id' => $flat_template]);
             elemacy_test_assert((bool) $flat_page->save(['elements' => $flat_grid, 'settings' => ['post_status' => 'publish']]), 'Could not save flat pagination host.');
 
-            // Nested scenario: an outer Loop Grid (one classic item, no AJAX
-            // of its own) whose item template contains another,
-            // AJAX-paginated Loop Grid over the same post pool.
+            // Nested scenarios: an outer Loop Grid showing two items, each
+            // holding its own Loop Grid over the same post pool. Two items are
+            // the point: with one, a list that acts on a neighbour goes unseen.
             $nested_inner_template = $documents->create('Nested inner loop item ' . $suffix, 'loop', 'publish', elemacy_browser_loop_item($suffix));
             $owned_posts[] = $nested_inner_template;
-            $outer_template = $documents->create(
-                'Outer loop item ' . $suffix,
-                'loop',
-                'publish',
-                elemacy_browser_loop_grid($inner_settings + ['template_id' => $nested_inner_template])
-            );
-            $owned_posts[] = $outer_template;
-            $nested_page = Elementor\Plugin::instance()->documents->create('wp-page', [
-                'post_type' => 'page', 'post_title' => 'Nested pagination host ' . $suffix, 'post_status' => 'draft',
-            ]);
-            elemacy_test_assert(!is_wp_error($nested_page), 'Could not create nested pagination host.');
-            $nested_page_id = $nested_page->get_main_id();
-            $owned_posts[] = $nested_page_id;
-            update_post_meta($nested_page_id, '_elemacy_fixture_environment', ELEMACY_INTEGRATION_TOKEN);
-            $outer_grid = elemacy_browser_loop_grid([
-                'data_source' => 'posts', 'post_type' => 'post', 'posts_per_page' => 1,
+            $outer_settings = [
+                'data_source' => 'posts', 'post_type' => 'post', 'posts_per_page' => 2,
                 'orderby' => 'title', 'order' => 'ASC', 'exclude_current_post' => 'no', 'offset' => 0,
-                'pagination_type' => '', 'pagination_ajax' => 'no',
-                'template_id' => $outer_template,
-            ]);
-            elemacy_test_assert((bool) $nested_page->save(['elements' => $outer_grid, 'settings' => ['post_status' => 'publish']]), 'Could not save nested pagination host.');
+            ];
+            $nested_urls = [];
+            foreach ([
+                'nested_url' => [['pagination_type' => '', 'pagination_ajax' => 'no'], []],
+                'nested_paged_url' => [['pagination_type' => 'numbers', 'pagination_ajax' => 'yes'], []],
+                'nested_load_more_url' => [['pagination_type' => 'load_more'], ['pagination_type' => 'load_more']],
+            ] as $key => [$outer_pagination, $inner_pagination]) {
+                $outer_template = $documents->create(
+                    'Outer loop item ' . $key . ' ' . $suffix,
+                    'loop',
+                    'publish',
+                    elemacy_browser_loop_grid($inner_pagination + $inner_settings + ['template_id' => $nested_inner_template])
+                );
+                $owned_posts[] = $outer_template;
+                $nested_page = Elementor\Plugin::instance()->documents->create('wp-page', [
+                    'post_type' => 'page', 'post_title' => 'Nested pagination host ' . $key . ' ' . $suffix, 'post_status' => 'draft',
+                ]);
+                elemacy_test_assert(!is_wp_error($nested_page), 'Could not create nested pagination host.');
+                $nested_page_id = $nested_page->get_main_id();
+                $owned_posts[] = $nested_page_id;
+                update_post_meta($nested_page_id, '_elemacy_fixture_environment', ELEMACY_INTEGRATION_TOKEN);
+                $outer_grid = elemacy_browser_loop_grid($outer_pagination + $outer_settings + ['template_id' => $outer_template]);
+                elemacy_test_assert((bool) $nested_page->save(['elements' => $outer_grid, 'settings' => ['post_status' => 'publish']]), 'Could not save nested pagination host.');
+                $nested_urls[$key] = get_permalink($nested_page_id);
+            }
 
             $fixture = [
                 'token' => ELEMACY_INTEGRATION_TOKEN,
                 'flat_url' => get_permalink($flat_page_id),
-                'nested_url' => get_permalink($nested_page_id),
                 'owned_posts' => $owned_posts,
                 'previous_permalink_structure' => $previous_structure,
                 'manifest' => $directory . '/loop-pagination-fixture-' . wp_generate_uuid4() . '.json',
-            ];
+            ] + $nested_urls;
             elemacy_test_assert((bool) file_put_contents($fixture['manifest'], wp_json_encode($fixture)), 'Cannot record fixture ownership.');
             chmod($fixture['manifest'], 0600);
             echo wp_json_encode($fixture) . "\n";

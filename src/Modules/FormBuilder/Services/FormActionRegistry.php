@@ -17,13 +17,15 @@ defined('ABSPATH') || exit;
  * whatever add-ons register on Hooks::FORM_ACTIONS_REGISTER_ACTION. Every
  * setting key of an action starts with "{key}_".
  *
- * @internal
+ * @since 1.0.0
  */
 final class FormActionRegistry extends Registry implements FormActionRegistrarInterface
 {
     /**
      * Class-string entries are built through the container, so a built-in
      * may declare constructor dependencies.
+     *
+     * @since 1.0.0
      */
     public static function from_config(Container $container): self
     {
@@ -36,11 +38,22 @@ final class FormActionRegistry extends Registry implements FormActionRegistrarIn
                 $registry->register($action);
             }
 
+            /**
+             * Fires after the built-in submit actions are registered, so add-ons can add their own.
+             *
+             * @since 1.0.0
+             */
             do_action(Hooks::FORM_ACTIONS_REGISTER_ACTION, $registry);
         });
     }
 
-    /** @return bool False when refused. */
+    /**
+     * Adds a submit action after checking that its settings are valid and prefixed.
+     *
+     * @since 1.0.0
+     *
+     * @return bool False when refused.
+     */
     public function register(FormActionInterface $action): bool
     {
         $prefix = $action->key() . '_';
@@ -58,6 +71,11 @@ final class FormActionRegistry extends Registry implements FormActionRegistrarIn
         return $this->add($action->key(), $action);
     }
 
+    /**
+     * Returns the submit action with the given key, or null when there is none.
+     *
+     * @since 1.0.0
+     */
     public function get(string $key): ?FormActionInterface
     {
         $action = $this->find($key);
@@ -65,7 +83,13 @@ final class FormActionRegistry extends Registry implements FormActionRegistrarIn
         return $action instanceof FormActionInterface ? $action : null;
     }
 
-    /** @return FormActionInterface[] In registration order. */
+    /**
+     * Returns every registered submit action.
+     *
+     * @since 1.0.0
+     *
+     * @return FormActionInterface[] In registration order.
+     */
     public function all(): array
     {
         return $this->items();

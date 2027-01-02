@@ -10,13 +10,15 @@ defined('ABSPATH') || exit;
  * and turns it into instances of one type. Each caller still registers them
  * with its own manager, whose register signature it alone knows.
  *
- * @api
+ * @since 1.0.0
  */
 class ConfigList
 {
     /**
      * Instantiates each class-string entry, passes instances through, and
      * drops any entry that is not a $type.
+     *
+     * @since 1.0.0
      *
      * @param string $file Absolute path of a config file returning a list.
      * @param string $type Class or interface every kept entry must satisfy.
@@ -30,6 +32,8 @@ class ConfigList
     /**
      * Same as instances(), for a list already read from a config file (e.g.
      * one group's entries in a keyed config).
+     *
+     * @since 1.0.0
      *
      * @param array  $entries Class-strings and/or ready-made instances.
      * @param string $type    Class or interface every kept entry must satisfy.

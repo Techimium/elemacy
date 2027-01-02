@@ -5,6 +5,9 @@ namespace Elemacy\Modules\ThemeBuilder\Services;
 defined('ABSPATH') || exit;
 
 use Elemacy\Conditions\ConditionRepository;
+use Elemacy\TemplateLibrary\TypeDefinition;
+use Elemacy\Conditions\DTO\ConditionRuleDTO;
+use Elemacy\Conditions\ConditionManager;
 use Elemacy\Core\Constants\PostStatus;
 use Elemacy\Http\DTO\PaginatedResultDTO;
 use Elemacy\Http\Exceptions\NotFoundException;
@@ -32,25 +35,72 @@ use WP_Query;
  * per-type page template and conditions — plus its own public DTO-shaped
  * responses.
  *
- * @internal
+ * @since 1.0.0
  */
 class TemplateService
 {
+    /**
+     * Library group of theme templates.
+     *
+     * @since 1.0.0
+     */
     public const GROUP = 'theme';
 
     /**
      * Default page size when the request omits (or under/over-shoots) per_page.
      *
+     * @since 1.0.0
+     *
      * @var int
      */
     public const DEFAULT_PER_PAGE = 20;
 
+    /**
+     * Repository that stores display conditions.
+     *
+     * @since 1.0.0
+     *
+     * @var ConditionRepository
+     */
     protected ConditionRepository $conditions;
+    /**
+     * Repository for library posts and their meta.
+     *
+     * @since 1.0.0
+     *
+     * @var LibraryRepository
+     */
     protected LibraryRepository $repository;
+    /**
+     * Writes library documents and keeps their type in step.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentWriter
+     */
     protected DocumentWriter $writer;
+    /**
+     * Copies library documents.
+     *
+     * @since 1.0.0
+     *
+     * @var DocumentDuplicator
+     */
     protected DocumentDuplicator $duplicator;
+    /**
+     * Registry of library item types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     protected TypeRegistry $types;
 
+    /**
+     * Sets up the repositories and services used for theme templates.
+     *
+     * @since 1.0.0
+     */
     public function __construct(
         ConditionRepository $conditions,
         LibraryRepository $repository,
@@ -67,6 +117,8 @@ class TemplateService
 
     /**
      * A page of theme templates (TemplateDTO items) matching the filter, plus pagination totals.
+     *
+     * @since 1.0.0
      */
     public function get_all(TemplateListFilterDTO $filter_dto): PaginatedResultDTO
     {
@@ -125,6 +177,11 @@ class TemplateService
         return new PaginatedResultDTO($templates, (int) $query->found_posts, (int) $query->max_num_pages, $page, $per_page);
     }
 
+    /**
+     * Returns the theme template with this ID, or null.
+     *
+     * @since 1.0.0
+     */
     public function get(int $id)
     {
         $post = $this->repository->find($id);
@@ -136,6 +193,11 @@ class TemplateService
         return $this->create_dto($post);
     }
 
+    /**
+     * Returns the theme template with this ID, or throws when it is not found.
+     *
+     * @since 1.0.0
+     */
     public function get_or_fail(int $id): TemplateDTO
     {
         $template = $this->get($id);
@@ -147,6 +209,11 @@ class TemplateService
         return $template;
     }
 
+    /**
+     * Creates a theme template, a draft by default, and saves its conditions.
+     *
+     * @since 1.0.0
+     */
     public function create(CreateTemplateDTO $dto)
     {
         if (isset($dto->conditions)) {
@@ -175,6 +242,11 @@ class TemplateService
         return $this->create_dto(get_post($post_id));
     }
 
+    /**
+     * Updates a template's title, status, type and conditions.
+     *
+     * @since 1.0.0
+     */
     public function update(int $id, UpdateTemplateDTO $dto)
     {
         if (isset($dto->conditions)) {
@@ -202,8 +274,17 @@ class TemplateService
             $this->repository->set_meta($id, '_wp_page_template', $this->page_template_for_type((string) $dto->type));
         }
 
-        if (isset($dto->conditions)) {
-            $this->conditions->save($id, (array) $dto->conditions);
+        $conditions = isset($dto->conditions) ? (array) $dto->conditions : null;
+
+        if (isset($dto->type) && (string) $dto->type !== $previous_type) {
+            $conditions = $this->conditions_for_type(
+                (string) $dto->type,
+                $conditions ?? ConditionRuleDTO::to_arrays($this->conditions->get($id))
+            );
+        }
+
+        if (null !== $conditions) {
+            $this->conditions->save($id, $conditions);
         }
 
         $this->notify($id, LibraryChanged::UPDATED);
@@ -211,6 +292,11 @@ class TemplateService
         return $this->create_dto(get_post($id));
     }
 
+    /**
+     * Copies a template as a draft and returns the copy.
+     *
+     * @since 1.0.0
+     */
     public function duplicate(int $id)
     {
         $new_id = $this->duplicator->duplicate($id, self::GROUP);
@@ -225,6 +311,11 @@ class TemplateService
         return $this->create_dto(get_post($new_id));
     }
 
+    /**
+     * Permanently deletes a theme template.
+     *
+     * @since 1.0.0
+     */
     public function delete(int $id)
     {
         $this->writer->owned_or_fail($id, self::GROUP);
@@ -235,6 +326,10 @@ class TemplateService
     }
 
     /**
+     * Announces that a theme template has changed.
+     *
+     * @since 1.0.0
+     *
      * @param int                                                                                                $id
      * @param LibraryChanged::CREATED|LibraryChanged::UPDATED|LibraryChanged::DUPLICATED|LibraryChanged::DELETED $action
      */
@@ -242,11 +337,14 @@ class TemplateService
     {
         $type = (string) $this->repository->get_meta($id, MetaKeys::TEMPLATE_TYPE);
 
+        /** This action is documented in elemacy/src/Modules/Popups/Services/PopupService.php */
         do_action(Hooks::LIBRARY_CHANGED_ACTION, new LibraryChanged($id, self::GROUP, $type, $action));
     }
 
     /**
      * The library item types this service is responsible for.
+     *
+     * @since 1.0.0
      *
      * @return string[]
      */
@@ -256,8 +354,55 @@ class TemplateService
     }
 
     /**
+     * The rules a template keeps when it moves to $type: those the new type
+     * offers, plus any whose condition is unknown here (kept for repair).
+     * When no include rule is left, the type's default conditions; a type
+     * targeted by location (the 404) has none.
+     *
+     * @since 1.0.0
+     *
+     * @param string $type  The new template type.
+     * @param array  $rules ConditionRuleDTOs and/or their array form.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function conditions_for_type(string $type, array $rules): array
+    {
+        $definition = $this->types->get($type);
+
+        if (null === $definition) {
+            return ConditionRuleDTO::to_arrays(ConditionRuleDTO::collection($rules));
+        }
+
+        if (TypeDefinition::TARGETS_CONDITIONS !== $definition->targeting) {
+            return [];
+        }
+
+        $manager = ConditionManager::instance();
+        $kept = array_values(array_filter(
+            ConditionRuleDTO::collection($rules),
+            static function (ConditionRuleDTO $rule) use ($manager, $type): bool {
+                $condition = $manager->get((string) $rule->type);
+
+                return null === $condition || $condition->applies_to($type);
+            }
+        ));
+
+        if (ConditionRuleDTO::any_include($kept)) {
+            return ConditionRuleDTO::to_arrays($kept);
+        }
+
+        return array_values(array_map(
+            static fn (array $rule): array => ['id' => 'cond_' . str_replace('-', '', wp_generate_uuid4())] + $rule,
+            $definition->default_conditions
+        ));
+    }
+
+    /**
      * Elementor page template the editor (and direct preview) renders the type
      * in.
+     *
+     * @since 1.0.0
      */
     protected function page_template_for_type(string $type): string
     {
@@ -266,6 +411,11 @@ class TemplateService
             : 'elementor_header_footer';
     }
 
+    /**
+     * Builds the template data object from a post.
+     *
+     * @since 1.0.0
+     */
     protected function create_dto($post): TemplateDTO
     {
         $dto = new TemplateDTO();

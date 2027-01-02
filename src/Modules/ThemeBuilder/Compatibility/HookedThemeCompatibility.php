@@ -21,16 +21,24 @@ use Elemacy\Modules\ThemeBuilder\Contracts\ThemeCompatibilityInterface;
  * chrome callbacks one by one; a name the theme no longer registers is
  * recorded in missing_callbacks() so the pinned-theme tests catch the drift.
  *
- * @api
+ * @since 1.0.0
  */
 abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
 {
-    /** @var string[] "hook: callback" entries declared but not registered by the theme. */
+    /**
+     * Theme callbacks that could not be removed, as hook and callback names.
+     *
+     * @since 1.0.0
+     *
+     * @var string[] "hook: callback" entries declared but not registered by the theme.
+     */
     private array $missing = [];
 
     /**
      * Per side ('header', 'footer'), the theme hook the Elemacy template
      * renders on and the priority it renders at.
+     *
+     * @since 1.0.0
      *
      * @return array<string, array{hook: string, priority?: int}>
      */
@@ -40,6 +48,8 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
      * Per side, theme hooks whose theme-attached callbacks are all part of
      * that side's chrome (its markup, a top bar, a mobile header), mapped to
      * the highest priority to clean on them.
+     *
+     * @since 1.0.0
      *
      * @return array<string, array<string, int>>
      */
@@ -52,6 +62,8 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
      * Per side, chrome callbacks on hooks that also carry page content, as
      * [hook, callback, priority].
      *
+     * @since 1.0.0
+     *
      * @return array<string, array<int, array{0: string, 1: callable-string, 2: int}>>
      */
     protected function chrome_callbacks(): array
@@ -62,6 +74,8 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
     /**
      * Per side, theme filters that switch the theme's own chrome off, the
      * theme's public way to do so, applied before anything renders.
+     *
+     * @since 1.0.0
      *
      * @return array<string, string[]>
      */
@@ -75,6 +89,8 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
      * `<footer>` element, so the template must not add a second landmark of
      * the same kind.
      *
+     * @since 1.0.0
+     *
      * @return string[]
      */
     protected function theme_landmark_sides(): array
@@ -82,6 +98,11 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
         return [];
     }
 
+    /**
+     * Swaps the theme's header and footer for the Theme Builder ones on its hooks.
+     *
+     * @since 1.0.0
+     */
     public function register(ThemeChromeInterface $manager): void
     {
         foreach (['header', 'footer'] as $side) {
@@ -112,6 +133,8 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
      * not register on this request, so a theme update that renamed one is
      * visible instead of leaving its chrome on the page.
      *
+     * @since 1.0.0
+     *
      * @return string[]
      */
     public function missing_callbacks(): array
@@ -119,6 +142,11 @@ abstract class HookedThemeCompatibility implements ThemeCompatibilityInterface
         return $this->missing;
     }
 
+    /**
+     * Removes the theme's own header or footer callbacks and records failures.
+     *
+     * @since 1.0.0
+     */
     private function remove_native_chrome(string $side): void
     {
         foreach ($this->chrome_hooks()[$side] ?? [] as $hook => $max_priority) {

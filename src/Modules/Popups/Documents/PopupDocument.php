@@ -19,7 +19,7 @@ use Elementor\Modules\PageTemplates\Module as PageTemplatesModule;
  * Elementor Pro needed) so popups edit on a real CPT post with page controls,
  * forced onto the Canvas template (no theme header/footer).
  *
- * @internal
+ * @since 1.0.0
  */
 class PopupDocument extends PageBase
 {
@@ -31,29 +31,56 @@ class PopupDocument extends PageBase
      * the button at the same specificity a bare `{{WRAPPER}} .elemacy-popup__close`
      * would have, and it loads after the popup's generated CSS on the frontend,
      * so a tie silently hands the author's settings to the fallback.
+     *
+     * @since 1.0.0
      */
     protected const CLOSE_BUTTON_SELECTOR = '{{WRAPPER}} button.elemacy-popup__close';
 
+    /**
+     * Returns the popup document's type.
+     *
+     * @since 1.0.0
+     */
     public static function get_type()
     {
         return 'elemacy_popup';
     }
 
+    /**
+     * Returns the popup document's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name()
     {
         return 'elemacy_popup';
     }
 
+    /**
+     * Returns the popup document's title.
+     *
+     * @since 1.0.0
+     */
     public static function get_title()
     {
         return esc_html__('Popup', 'elemacy');
     }
 
+    /**
+     * Returns the popup document's plural title.
+     *
+     * @since 1.0.0
+     */
     public static function get_plural_title()
     {
         return esc_html__('Popups', 'elemacy');
     }
 
+    /**
+     * Returns the popup document properties, with kit support and no library listing.
+     *
+     * @since 1.0.0
+     */
     public static function get_properties()
     {
         $properties = parent::get_properties();
@@ -67,6 +94,8 @@ class PopupDocument extends PageBase
 
     /**
      * Forces Canvas so a freshly-created popup opens blank before _wp_page_template is persisted.
+     *
+     * @since 1.0.0
      */
     public function __construct(array $data = [])
     {
@@ -87,12 +116,19 @@ class PopupDocument extends PageBase
      * Scope settings CSS to `.elementor-{id}` (the popup box), not PageBase's
      * default `body.elementor-page-{id}`: that element exists in both the editor
      * canvas and the frontend footer injection, so controls preview and apply.
+     *
+     * @since 1.0.0
      */
     public function get_css_wrapper_selector()
     {
         return '.elementor-' . $this->get_main_id();
     }
 
+    /**
+     * Registers the popup document's layout and close button controls.
+     *
+     * @since 1.0.0
+     */
     protected function register_controls()
     {
         $type     = get_post_meta($this->get_main_id(), MetaKeys::TEMPLATE_TYPE, true);
@@ -100,9 +136,19 @@ class PopupDocument extends PageBase
         $defaults = DisplayDefaults::for_type($type);
 
         $this->register_layout_controls($type, $defaults);
+        // Elementor's own Title and Status: its top bar names the document
+        // from the Title setting, so without it a popup shows as "(Draft)".
+        // After the layout section, which stays the one the panel opens.
+        $this->register_document_controls();
+        $this->register_box_style_controls();
         $this->register_close_style_controls();
     }
 
+    /**
+     * Returns the position choices available for a popup type.
+     *
+     * @since 1.0.0
+     */
     protected function position_options(string $type): array
     {
         if (PopupTypes::TOPBAR === $type) {
@@ -124,6 +170,11 @@ class PopupDocument extends PageBase
         ];
     }
 
+    /**
+     * Adds the position, size, animation and closing controls for a popup type.
+     *
+     * @since 1.0.0
+     */
     protected function register_layout_controls(string $type, array $defaults)
     {
         // Overlay, scroll-lock and the dialog-style close behaviors only apply to
@@ -256,35 +307,38 @@ class PopupDocument extends PageBase
             );
         }
 
-        $this->add_responsive_control(
-            DisplayKeys::WIDTH,
-            [
-                'label'      => esc_html__('Width', 'elemacy'),
-                'type'       => Controls_Manager::SLIDER,
-                'size_units' => ['px', '%', 'vw'],
-                'range'      => [
-                    'px' => [
-                        'min' => 0,
-                        'max' => 1200,
+        // A bar always spans the screen, so it has no width to set.
+        if (PopupTypes::TOPBAR !== $type) {
+            $this->add_responsive_control(
+                DisplayKeys::WIDTH,
+                [
+                    'label'      => esc_html__('Width', 'elemacy'),
+                    'type'       => Controls_Manager::SLIDER,
+                    'size_units' => ['px', '%', 'vw'],
+                    'range'      => [
+                        'px' => [
+                            'min' => 0,
+                            'max' => 1200,
+                        ],
+                        '%'  => [
+                            'min' => 0,
+                            'max' => 100,
+                        ],
+                        'vw' => [
+                            'min' => 0,
+                            'max' => 100,
+                        ],
                     ],
-                    '%'  => [
-                        'min' => 0,
-                        'max' => 100,
+                    'default'    => [
+                        'size' => $defaults['width']['value'],
+                        'unit' => 'auto' === $defaults['width']['unit'] ? 'px' : $defaults['width']['unit'],
                     ],
-                    'vw' => [
-                        'min' => 0,
-                        'max' => 100,
+                    'selectors'  => [
+                        '{{WRAPPER}}' => 'width: {{SIZE}}{{UNIT}};',
                     ],
-                ],
-                'default'    => [
-                    'size' => $defaults['width']['value'],
-                    'unit' => 'auto' === $defaults['width']['unit'] ? 'px' : $defaults['width']['unit'],
-                ],
-                'selectors'  => [
-                    '{{WRAPPER}}' => 'width: {{SIZE}}{{UNIT}};',
-                ],
-            ]
-        );
+                ]
+            );
+        }
 
         // A top bar is attached to the screen edge by design, so it has no gap.
         // The gap lives on the popup's root, which document CSS can only reach
@@ -474,6 +528,8 @@ class PopupDocument extends PageBase
      * Overlay (backdrop) controls — modal popups only. The backdrop is always
      * present for a popup (it is part of the modal contract); only its look is
      * configurable. Topbar/banner/floating are non-modal and have no backdrop.
+     *
+     * @since 1.0.0
      */
     protected function register_overlay_controls(array $defaults)
     {
@@ -536,6 +592,55 @@ class PopupDocument extends PageBase
         );
     }
 
+    /**
+     * Adds the box's background and text colour, white and dark by default.
+     *
+     * @since 1.0.0
+     */
+    protected function register_box_style_controls()
+    {
+        $this->start_controls_section(
+            'elemacy_box_style_section',
+            [
+                'label' => esc_html__('Box', 'elemacy'),
+                'tab'   => Controls_Manager::TAB_STYLE,
+            ]
+        );
+
+        // A new popup is readable before it is styled: content sits on a
+        // white box with dark text, not straight on the overlay.
+        $this->add_control(
+            'elemacy_box_background',
+            [
+                'label'     => esc_html__('Background Color', 'elemacy'),
+                'type'      => Controls_Manager::COLOR,
+                'default'   => '#ffffff',
+                'selectors' => [
+                    '{{WRAPPER}}' => 'background-color: {{VALUE}};',
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'elemacy_box_color',
+            [
+                'label'     => esc_html__('Text Color', 'elemacy'),
+                'type'      => Controls_Manager::COLOR,
+                'default'   => '#333333',
+                'selectors' => [
+                    '{{WRAPPER}}' => 'color: {{VALUE}};',
+                ],
+            ]
+        );
+
+        $this->end_controls_section();
+    }
+
+    /**
+     * Adds the style section for the popup's close button.
+     *
+     * @since 1.0.0
+     */
     protected function register_close_style_controls()
     {
         $btn = self::CLOSE_BUTTON_SELECTOR;

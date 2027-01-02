@@ -25,35 +25,73 @@ use WP_Term_Query;
  * instead of posts, so a Loop Grid/Carousel can build a "browse by category"
  * grid or similar.
  *
- * @internal
+ * @since 1.0.0
  */
 class TaxonomyDataSource implements LoopDataSourceInterface, PublicLoopSourcePolicyInterface
 {
+    /**
+     * Runs the term query for this data source.
+     *
+     * @since 1.0.0
+     *
+     * @var TermsQuery
+     */
     protected TermsQuery $query;
+    /**
+     * Rules for what public loop requests may ask of the terms source.
+     *
+     * @since 1.0.0
+     *
+     * @var TermsPolicy
+     */
     protected TermsPolicy $policy;
 
+    /**
+     * Sets up the term query and public policy, creating defaults when none are given.
+     *
+     * @since 1.0.0
+     */
     public function __construct(?TermsQuery $query = null, ?TermsPolicy $policy = null)
     {
         $this->query = $query ?? new TermsQuery();
         $this->policy = $policy ?? new TermsPolicy($this->query);
     }
 
+    /**
+     * Returns the terms data source's key.
+     *
+     * @since 1.0.0
+     */
     public function get_key(): string
     {
         return 'terms';
     }
 
+    /**
+     * Returns the terms data source's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return esc_html__('Terms', 'elemacy');
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     *
+     * @since 1.0.0
+     */
     public function get_public_settings(array $settings, array $context, int $page): array
     {
         return $this->policy->get_public_settings($settings, $context, $page);
     }
 
+    /**
+     * Returns the public taxonomy labels keyed by taxonomy name.
+     *
+     * @since 1.0.0
+     */
     protected function get_public_taxonomies(): array
     {
         $taxonomies = get_taxonomies(['public' => true], 'objects');
@@ -66,6 +104,11 @@ class TaxonomyDataSource implements LoopDataSourceInterface, PublicLoopSourcePol
         return $options;
     }
 
+    /**
+     * Adds the terms query controls to the widget.
+     *
+     * @since 1.0.0
+     */
     public function register_controls(BaseWidget $widget): void
     {
         $condition = ['data_source' => $this->get_key()];
@@ -146,11 +189,21 @@ class TaxonomyDataSource implements LoopDataSourceInterface, PublicLoopSourcePol
         );
     }
 
+    /**
+     * Returns the loop items for the terms matching the settings.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         return $this->query->get_items($settings);
     }
 
+    /**
+     * Adds the preview taxonomy and term controls to the loop document.
+     *
+     * @since 1.0.0
+     */
     public function register_preview_controls(PreviewablePageBase $document): void
     {
         $condition = ['preview_data_source' => $this->get_key()];
@@ -184,6 +237,11 @@ class TaxonomyDataSource implements LoopDataSourceInterface, PublicLoopSourcePol
         );
     }
 
+    /**
+     * Returns the chosen preview term, or the first term of the preview taxonomy.
+     *
+     * @since 1.0.0
+     */
     public function resolve_preview_item(array $settings): ?LoopItemInterface
     {
         $selected = (int) ($settings['preview_term'] ?? 0);

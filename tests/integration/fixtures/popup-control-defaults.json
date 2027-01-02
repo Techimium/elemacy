@@ -12,6 +12,18 @@
             "type": "number",
             "default": 0
         },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
+        },
         "elemacy_close_active_tab": {
             "type": "tab",
             "default": null
@@ -235,6 +247,18 @@
             "type": "number",
             "default": 0
         },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
+        },
         "elemacy_close_active_tab": {
             "type": "tab",
             "default": null
@@ -372,14 +396,6 @@
             "type": "switcher",
             "default": ""
         },
-        "elemacy_width": {
-            "type": "slider",
-            "default": {
-                "unit": "%",
-                "size": 100,
-                "sizes": []
-            }
-        },
         "elemacy_z_index": {
             "type": "number",
             "default": 9990
@@ -397,6 +413,18 @@
         "elemacy_auto_close": {
             "type": "number",
             "default": 0
+        },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
         },
         "elemacy_close_active_tab": {
             "type": "tab",
@@ -584,6 +612,18 @@
         "elemacy_auto_close": {
             "type": "number",
             "default": 0
+        },
+        "elemacy_box_background": {
+            "type": "color",
+            "default": "#ffffff"
+        },
+        "elemacy_box_color": {
+            "type": "color",
+            "default": "#333333"
+        },
+        "elemacy_box_style_section": {
+            "type": "section",
+            "default": null
         },
         "elemacy_close_active_tab": {
             "type": "tab",

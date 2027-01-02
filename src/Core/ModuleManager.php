@@ -11,17 +11,42 @@ use Elemacy\Http\Exceptions\ModuleNotFoundException;
 use Elemacy\Http\Response;
 
 /**
- * @internal
+ * Keeps the registered modules and starts the ones that are active.
+ *
+ * @since 1.0.0
  */
 class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
 {
+    /**
+     * Stores whether the active modules have already been started.
+     *
+     * @since 1.0.0
+     *
+     * @var bool
+     */
     protected bool $initialized = false;
 
+    /**
+     * Registered modules, keyed by slug.
+     *
+     * @since 1.0.0
+     *
+     * @var array
+     */
     protected array $modules = [];
+    /**
+     * Active modules, keyed by slug.
+     *
+     * @since 1.0.0
+     *
+     * @var array
+     */
     protected array $active_modules = [];
 
     /**
      * Registers a module, keyed by its slug.
+     *
+     * @since 1.0.0
      *
      * @param Module $module The module to register.
      * @return void
@@ -34,6 +59,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
     /**
      * Returns every registered module, keyed by slug.
      *
+     * @since 1.0.0
+     *
      * @return array<string, Module>
      */
     public function get_modules(): array
@@ -43,6 +70,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
 
     /**
      * Returns every registered module as a plain array, for the REST API.
+     *
+     * @since 1.0.0
      *
      * @return array<int, array{name:string,title:string,icon:string,description:string,is_active:bool,is_headless:bool,is_placeholder:bool,badge:?string,url:?string}>
      */
@@ -70,6 +99,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
     /**
      * Returns a registered module by slug, or null if it doesn't exist.
      *
+     * @since 1.0.0
+     *
      * @param string $name The module slug.
      * @return Module|null
      */
@@ -81,6 +112,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
     /**
      * Returns every currently active module, keyed by slug.
      *
+     * @since 1.0.0
+     *
      * @return array<string, Module>
      */
     public function get_active_modules(): array
@@ -90,6 +123,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
 
     /**
      * Whether a module is currently active.
+     *
+     * @since 1.0.0
      *
      * @param string $name The module slug.
      * @return bool
@@ -103,6 +138,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
      * Determines the active module set from the stored preferences (plus any
      * always-active modules), then runs every active module's register
      * before any module's boot. Runs once per request.
+     *
+     * @since 1.0.0
      *
      * @return void
      */
@@ -137,6 +174,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
     /**
      * Records an administrator's choice to activate a module.
      *
+     * @since 1.0.0
+     *
      * @param string $name The module slug.
      * @return void
      * @throws ModuleNotFoundException If no module matches `$name`.
@@ -148,6 +187,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
 
     /**
      * Records an administrator's choice to deactivate a module.
+     *
+     * @since 1.0.0
      *
      * @param string $name The module slug.
      * @return void
@@ -162,6 +203,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
      * Stores the choice even when it equals the module's default, so a later
      * release changing that default never overrides it. The lifecycle hooks
      * fire only when the module's effective state actually changes.
+     *
+     * @since 1.0.0
      *
      * @throws ModuleNotFoundException If no module matches `$name`.
      */
@@ -194,6 +237,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
      * A module with no recorded choice follows its own declared default, so a
      * default-active module added by a later release reaches existing sites.
      *
+     * @since 1.0.0
+     *
      * @param Module              $module
      * @param array<string, bool> $choices
      */
@@ -212,6 +257,8 @@ class ModuleManager implements ModuleRegistrarInterface, ModuleStatusInterface
      * The stored `slug => bool` choices. A list of slugs is the earlier shape,
      * where every module it did not name was off: it reads as that same set,
      * every listed slug on and every other registered module off.
+     *
+     * @since 1.0.0
      *
      * @return array<string, bool>
      */

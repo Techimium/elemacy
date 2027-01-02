@@ -260,7 +260,7 @@ final class PostsSourceFiltersTest extends IntegrationTestCase
         self::assertSame([$newer, $older], $this->query(['orderby' => 'title', 'order' => 'ASC']));
     }
 
-    public function testStickyPostsAreOnlyIgnoredWhenAsked(): void
+    public function testStickyPostsComeFirstOnlyWhenAsked(): void
     {
         $author = $this->author();
         $sticky = $this->event('Sticky', [], ['post_type' => 'post', 'post_author' => $author, 'post_date' => '2023-01-01 10:00:00']);
@@ -270,8 +270,8 @@ final class PostsSourceFiltersTest extends IntegrationTestCase
         try {
             $settings = ['post_type' => 'post', 'posts_include_authors' => [$author]];
 
-            self::assertSame([$sticky, $newer], $this->query($settings));
-            self::assertSame([$newer, $sticky], $this->query($settings + ['posts_ignore_sticky' => 'yes']));
+            self::assertSame([$newer, $sticky], $this->query($settings));
+            self::assertSame([$sticky, $newer], $this->query($settings + ['posts_ignore_sticky' => '']));
         } finally {
             unstick_post($sticky);
         }
@@ -345,7 +345,7 @@ final class PostsSourceFiltersTest extends IntegrationTestCase
 
         $this->query([]);
 
-        foreach (['tax_query', 'meta_query', 'date_query', 'author__in', 'author__not_in', 'ignore_sticky_posts', 'meta_key'] as $key) {
+        foreach (['tax_query', 'meta_query', 'date_query', 'author__in', 'author__not_in', 'meta_key'] as $key) {
             self::assertArrayNotHasKey($key, $seen, "$key must only appear when its filter is set.");
         }
     }

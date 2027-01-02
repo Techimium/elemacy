@@ -12,34 +12,96 @@ use stdClass;
  * Validated public pagination claims. Query settings are never part of this
  * DTO.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PublicLoopRequest
 {
+    /**
+     * Current version of the pagination request format.
+     *
+     * @since 1.0.0
+     */
     public const VERSION = 1;
+    /**
+     * Highest page number a pagination request may ask for.
+     *
+     * @since 1.0.0
+     */
     public const MAX_PAGE = 10000;
+    /**
+     * Largest allowed size of the context token in bytes.
+     *
+     * @since 1.0.0
+     */
     public const MAX_CONTEXT_BYTES = 8192;
+    /**
+     * Largest allowed size of the request JSON in bytes.
+     *
+     * @since 1.0.0
+     */
     public const MAX_REQUEST_BYTES = 12288;
+    /**
+     * Error code for a malformed pagination request.
+     *
+     * @since 1.0.0
+     */
     public const INVALID_REQUEST = 'elemacy_loop_invalid_request';
+    /**
+     * Error code telling the visitor to reload the page.
+     *
+     * @since 1.0.0
+     */
     public const REFRESH_REQUIRED = 'elemacy_loop_refresh_required';
 
-    /** @var int */
+    /**
+     * ID of the document that holds the loop widget.
+     *
+     * @since 1.0.0
+     *
+     * @var int
+     */
     private int $owner_id;
 
-    /** @var string */
+    /**
+     * Elementor ID of the loop widget.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $widget_id;
 
-    /** @var int */
+    /**
+     * Requested page number, starting at 1.
+     *
+     * @since 1.0.0
+     *
+     * @var int
+     */
     private int $page;
 
-    /** @var string */
+    /**
+     * Revision hash of the widget definition claimed by the page.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $fingerprint;
 
-    /** @var string */
+    /**
+     * Signed host context token, empty when none was sent.
+     *
+     * @since 1.0.0
+     *
+     * @var string
+     */
     private string $context;
 
     /**
      * Construct only after validation; consumers cannot mutate accepted claims.
+     *
+     * @since 1.0.0
      *
      * @param stdClass $claims Validated flat JSON claims.
      */
@@ -54,6 +116,8 @@ final class PublicLoopRequest
 
     /**
      * Validate an unslashed JSON string without coercing scalar shapes.
+     *
+     * @since 1.0.0
      *
      * @param mixed $raw Untrusted request value, including malformed nonstrings.
      * @return self
@@ -120,37 +184,73 @@ final class PublicLoopRequest
         return new self($claims);
     }
 
-    /** @return int Authoring document ID, still requiring authorization. */
+    /**
+     * Returns the ID of the document that holds the loop widget.
+     *
+     * @since 1.0.0
+     *
+     * @return int Authoring document ID, still requiring authorization.
+     */
     public function owner_id(): int
     {
         return $this->owner_id;
     }
 
-    /** @return string Exact saved Elementor widget ID. */
+    /**
+     * Returns the loop widget's Elementor ID.
+     *
+     * @since 1.0.0
+     *
+     * @return string Exact saved Elementor widget ID.
+     */
     public function widget_id(): string
     {
         return $this->widget_id;
     }
 
-    /** @return int Bounded one-based page number. */
+    /**
+     * Returns the requested page number.
+     *
+     * @since 1.0.0
+     *
+     * @return int Bounded one-based page number.
+     */
     public function page(): int
     {
         return $this->page;
     }
 
-    /** @return string Claimed definition revision, still requiring comparison. */
+    /**
+     * Returns the claimed definition revision hash.
+     *
+     * @since 1.0.0
+     *
+     * @return string Claimed definition revision, still requiring comparison.
+     */
     public function fingerprint(): string
     {
         return $this->fingerprint;
     }
 
-    /** @return string Opaque context, still requiring signature/policy checks. */
+    /**
+     * Returns the unverified host context token.
+     *
+     * @since 1.0.0
+     *
+     * @return string Opaque context, still requiring signature/policy checks.
+     */
     public function context(): string
     {
         return $this->context;
     }
 
-    /** @return ValidationException Stable stale/legacy-markup error envelope. */
+    /**
+     * Returns the error asking the visitor to reload the page.
+     *
+     * @since 1.0.0
+     *
+     * @return ValidationException Stable stale/legacy-markup error envelope.
+     */
     public static function refresh_required(): ValidationException
     {
         return ValidationException::with_errors(
@@ -159,7 +259,13 @@ final class PublicLoopRequest
         );
     }
 
-    /** @return ValidationException Client-safe malformed-request error. */
+    /**
+     * Returns the error for a malformed pagination request.
+     *
+     * @since 1.0.0
+     *
+     * @return ValidationException Client-safe malformed-request error.
+     */
     private static function invalid(): ValidationException
     {
         return ValidationException::with_errors(

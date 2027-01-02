@@ -15,6 +15,8 @@ require_once __DIR__ . '/src/Core/Multisite/SiteBatchIterator.php';
 /**
  * The form rate-limit rows (elemacy_form_limit_<HMAC>): short-lived and useless
  * without the plugin, so they go on every uninstall, opt-in or not.
+ *
+ * @since 1.0.0
  */
 function elemacy_uninstall_temporary_data(): void
 {
@@ -34,6 +36,11 @@ function elemacy_uninstall_temporary_data(): void
     } while ($batch_full);
 }
 
+/**
+ * Deletes this site's Elemacy library items, metadata and options.
+ *
+ * @since 1.0.0
+ */
 function elemacy_uninstall_current_site(): void
 {
     global $wpdb;
@@ -112,6 +119,10 @@ function elemacy_uninstall_current_site(): void
 }
 
 /**
+ * Runs a cleanup on this site, or on every site of a multisite network.
+ *
+ * @since 1.0.0
+ *
  * @param callable(): void $cleanup Run once on every site of the network.
  */
 function elemacy_uninstall_all_sites(callable $cleanup): void

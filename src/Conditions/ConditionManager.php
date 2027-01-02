@@ -10,15 +10,35 @@ use Elemacy\Core\Capabilities\FeatureAvailability;
 use Elemacy\Core\Capabilities\RegistryIdentifierGuard;
 
 /**
- * @internal
+ * Registry of all display conditions, keyed by identifier.
+ *
+ * @since 1.0.0
  */
 class ConditionManager implements ConditionRegistrarInterface
 {
+    /**
+     * Stores the shared instance of the registry.
+     *
+     * @since 1.0.0
+     *
+     * @var self|null
+     */
     protected static ?self $instance = null;
 
-    /** @var ConditionInterface[] */
+    /**
+     * Stores the registered conditions, keyed by identifier.
+     *
+     * @since 1.0.0
+     *
+     * @var ConditionInterface[]
+     */
     protected array $conditions = [];
 
+    /**
+     * Returns the shared registry, creating it on first use.
+     *
+     * @since 1.0.0
+     */
     public static function instance(): self
     {
         if (static::$instance === null) {
@@ -28,20 +48,27 @@ class ConditionManager implements ConditionRegistrarInterface
         return static::$instance;
     }
 
+    /**
+     * Adds a condition unless its identifier is invalid or already taken.
+     *
+     * @since 1.0.0
+     */
     public function register(ConditionInterface $condition): self
     {
-        RegistryIdentifierGuard::assert_registrable(
-            'Condition',
-            $condition->get_name(),
-            $this->conditions[$condition->get_name()] ?? null,
-            $condition
-        );
+        $name = $condition->get_name();
 
-        $this->conditions[$condition->get_name()] = $condition;
+        if (RegistryIdentifierGuard::accepts('Condition', $name, $this->conditions[$name] ?? null, $condition)) {
+            $this->conditions[$name] = $condition;
+        }
 
         return $this;
     }
 
+    /**
+     * Returns the condition with the given identifier, or null.
+     *
+     * @since 1.0.0
+     */
     public function get(string $name): ?ConditionInterface
     {
         return $this->conditions[$name] ?? null;
@@ -53,6 +80,8 @@ class ConditionManager implements ConditionRegistrarInterface
      * used to provide it is gone) from one that only resolves to a
      * non-functional Pro placeholder (e.g. the extension is present but
      * inactive) from a real, available condition.
+     *
+     * @since 1.0.0
      */
     public function get_availability(string $name): FeatureAvailability
     {
@@ -69,7 +98,13 @@ class ConditionManager implements ConditionRegistrarInterface
         return FeatureAvailability::available();
     }
 
-    /** @return ConditionInterface[] */
+    /**
+     * Returns all registered conditions, keyed by identifier.
+     *
+     * @since 1.0.0
+     *
+     * @return ConditionInterface[]
+     */
     public function get_all(): array
     {
         return $this->conditions;
@@ -77,6 +112,8 @@ class ConditionManager implements ConditionRegistrarInterface
 
     /**
      * Returns conditions grouped by their type.
+     *
+     * @since 1.0.0
      *
      * @return array<string, ConditionInterface[]>
      */

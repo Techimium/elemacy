@@ -17,18 +17,34 @@ defined('ABSPATH') || exit;
  * template's business, and its form can only reach its own authored
  * recipients either way.
  *
- * @internal
+ * @since 1.0.0
  */
 final class OwnerAccessPolicy
 {
+    /**
+     * Holds the registry of library template types.
+     *
+     * @since 1.0.0
+     *
+     * @var TypeRegistry
+     */
     private TypeRegistry $types;
 
+    /**
+     * Sets up the policy with the template type registry.
+     *
+     * @since 1.0.0
+     */
     public function __construct(TypeRegistry $types)
     {
         $this->types = $types;
     }
 
     /**
+     * Throws unless the current visitor may submit a form stored in the post.
+     *
+     * @since 1.0.0
+     *
      * @throws FormUnavailableException When the visitor may not use the owner.
      */
     public function assert_accessible(int $owner): void

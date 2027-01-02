@@ -5,7 +5,7 @@ import ThemeBuilder from "@/features/theme-builder/pages/theme-builder"
 import Popups from "@/features/popups/pages/popups"
 import Widgets from "@/features/widgets/pages/widgets"
 import Library from "@/features/library/pages/library"
-import Modules from "@/pages/modules/modules"
+import Modules from "@/features/modules/pages/modules"
 import { routeRegistry } from "@/lib/route-registry"
 
 function App() {

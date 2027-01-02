@@ -43,8 +43,19 @@ final class ThemeHookCleanerTest extends IntegrationTestCase
         add_action(self::HOOK, $plugin_closure, 10);
         add_action(self::HOOK, 'strtoupper', 10, 1);
 
-        $removed = ThemeHookCleaner::remove_defined_in(self::HOOK, [$this->theme_directory()]);
+        $deprecations = [];
+        set_error_handler(static function (int $level, string $message) use (&$deprecations): bool {
+            $deprecations[] = $message;
 
+            return true;
+        }, E_DEPRECATED);
+        try {
+            $removed = ThemeHookCleaner::remove_defined_in(self::HOOK, [$this->theme_directory()]);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
         self::assertSame(5, $removed, 'The theme function, closure, method, static method and invokable object are removed.');
         self::assertSame(10, has_action(self::HOOK, 'Elemacy\Tests\Integration\plugin_owned_function'), 'A plugin function on the same priority survives.');
         self::assertSame(10, has_action(self::HOOK, $plugin_closure), 'A plugin closure survives.');

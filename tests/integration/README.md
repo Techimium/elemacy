@@ -24,6 +24,8 @@ python3 tests/integration/setup.py --private-mysql --wordpress-source /path/to/w
   --with-pro --acf-plugin /path/to/acf-pro
 ```
 
+`tests/run-all.sh` provisions its sites this way. `--private-mysql` needs MySQL's `mysqld --initialize-insecure`, which MariaDB does not have: on a MariaDB machine, export `ELEMACY_TEST_DB_USER`, `ELEMACY_TEST_DB_PASSWORD` and, for a socket, `ELEMACY_TEST_DB_HOST=localhost` and `ELEMACY_TEST_DB_SOCKET` before `run-all.sh`. Each site then gets its own new database on that server, dropped with the site. WP-CLI refuses to run as root unless `WP_CLI_ALLOW_ROOT=1` is set, which the package group needs in a root container.
+
 This creates a new MySQL datadir inside the mode-0700 environment directory, disables TCP and MySQL X networking, and uses an unpassworded root account accessible only through that directory's private Unix socket. The provisioner prints its exact `mysqladmin ... shutdown` command. Stop that instance before removing the environment directory. Temporary directories may be cleared between sessions; provision a new environment in that case instead of falling back to a development database.
 
 Add `--with-pro` to activate the sibling Pro checkout. Add `--acf-plugin /path/to/advanced-custom-fields[-pro]` for an explicitly available ACF installation. Neither option overrides entitlement or pretends an unavailable ACF feature exists.

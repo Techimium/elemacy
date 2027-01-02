@@ -146,6 +146,10 @@ try {
   // be attached to the hydrated popup's form — not merely present as
   // markup — for its AJAX submission path to run at all.
   responses.length = 0;
+  // A new form requires Email and Message, so fill it in as a visitor would.
+  for (const field of await popupRoot.locator('.elemacy-form input:not([type=hidden]):not([name=elemacy_honeypot]), .elemacy-form textarea').all()) {
+    await field.fill((await field.getAttribute('type')) === 'email' ? 'visitor@example.com' : 'Hello from the popup');
+  }
   const submission = page.waitForResponse(response => response.url().includes('admin-ajax.php'));
   await popupRoot.locator('.elemacy-form button[type="submit"]').click();
   const formResponse = await submission;

@@ -90,7 +90,7 @@ const scenarios = {
       await inOrder(preview, ['[I=Apple]', '[T=red]'], 'The preview section\'s first item and its first tag');
       assert.ok(!(await textOf(preview)).includes('[I=Carrot]'), 'Only the preview section\'s items.');
 
-      await page.evaluate(() => $e.run('document/elements/settings', { container: window.itemsLoop(), settings: { rows_number: 0 } }));
+      await page.evaluate(() => $e.run('document/elements/settings', { container: window.itemsLoop(), settings: { acf_repeater_number: 0 } }));
       await frame.waitForFunction(() => document.body.textContent.includes('[I=Banana]'), null, { timeout: 20_000 });
       await inOrder(frame.locator('[data-widget_type="elemacy-loop-grid.default"]').first(), ['[I=Apple]', '[I=Banana]', '[T=yellow]'], 'Re-rendered alone, the loop still reads the preview row');
 
@@ -98,12 +98,12 @@ const scenarios = {
       frame = await openEditor(page);
       await inOrder(frame.locator('[data-widget_type="elemacy-loop-grid.default"]').first(), ['[I=Apple]', '[I=Banana]'], 'After save and reopen');
       // 0 is the control's default, which Elementor does not store, so read the live value.
-      const saved = await page.evaluate(() => ({ rows: window.itemsLoop().settings.get('rows_number'), source: window.itemsLoop().settings.get('source_type') }));
+      const saved = await page.evaluate(() => ({ rows: window.itemsLoop().settings.get('acf_repeater_number'), source: window.itemsLoop().settings.get('acf_repeater_source') }));
       assert.equal(String(saved.rows), '0', 'The setting persisted.');
       assert.equal(saved.source, 'parent_row');
     } finally {
       // Restore one row per page for the visitor scenarios.
-      await page.evaluate(() => $e.run('document/elements/settings', { container: window.itemsLoop(), settings: { rows_number: 1 } })).catch(() => {});
+      await page.evaluate(() => $e.run('document/elements/settings', { container: window.itemsLoop(), settings: { acf_repeater_number: 1 } })).catch(() => {});
       await save().catch(() => {});
       await page.close();
     }

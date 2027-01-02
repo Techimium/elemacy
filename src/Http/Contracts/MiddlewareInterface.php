@@ -8,7 +8,6 @@ defined('ABSPATH') || exit;
  * Contract for middleware that can intercept and authorize API requests.
  *
  * @since 1.0.0
- * @api
  */
 interface MiddlewareInterface
 {

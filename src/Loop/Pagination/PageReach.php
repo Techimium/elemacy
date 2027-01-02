@@ -18,11 +18,15 @@ use Elemacy\TemplateLibrary\TypeRegistry;
  * at least that page. WordPress counts pages from the main query alone, so it
  * answers 404 for a page that only such a widget has.
  *
- * @internal
+ * @since 1.0.0
  */
 final class PageReach
 {
     /**
+     * Checks whether a widget using the site's paged URLs reaches this page of a document.
+     *
+     * @since 1.0.0
+     *
      * @param int $owner_id The document that saves the widgets: a Theme Builder template or the viewed post.
      * @param int $page     The page of the requested URL.
      * @return bool
@@ -55,6 +59,10 @@ final class PageReach
     }
 
     /**
+     * Returns the last page a widget can show to the public, or 0 if it cannot be queried.
+     *
+     * @since 1.0.0
+     *
      * @param int                                              $owner_id
      * @param array{id: string, type: string, settings: array} $widget
      * @return int

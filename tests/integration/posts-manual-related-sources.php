@@ -118,7 +118,7 @@ final class PostsManualRelatedSourcesTest extends IntegrationTestCase
         $term = $this->term('Shared');
         $current = $this->post('Current', self::TYPE, [$term]);
         $others = [$this->post('One', self::TYPE, [$term]), $this->post('Two', self::TYPE, [$term]), $this->post('Three', self::TYPE, [$term])];
-        $saved = ['posts_per_page' => 2, 'post_type' => self::TYPE, 'manual_posts_ids' => $others];
+        $saved = ['posts_per_page' => 2, 'pagination_type' => 'numbers', 'post_type' => self::TYPE, 'manual_posts_ids' => $others];
         $context = [HostFacts::POST_ID => $current];
 
         foreach (['posts', 'manual_posts', 'related_posts'] as $key) {

@@ -9,10 +9,17 @@ use Elemacy\Http\Sanitizer;
 use Elemacy\TemplateLibrary\TypeRegistry;
 
 /**
- * @internal
+ * Validated REST request for creating a block template.
+ *
+ * @since 1.0.0
  */
 class CreateBlockTemplateRequest extends Request
 {
+    /**
+     * Returns the validation rules for a new block template.
+     *
+     * @since 1.0.0
+     */
     public function rules()
     {
         return [
@@ -22,6 +29,11 @@ class CreateBlockTemplateRequest extends Request
         ];
     }
 
+    /**
+     * Returns the sanitizers for each field of a new block template.
+     *
+     * @since 1.0.0
+     */
     public function filters()
     {
         return [

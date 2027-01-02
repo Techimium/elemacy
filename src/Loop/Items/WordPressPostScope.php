@@ -11,15 +11,31 @@ use WP_Post;
  * `setup_postdata()` changes — and restores exactly the state that was active
  * before enter ran, not the site's main-query post.
  *
- * @internal
+ * @since 1.0.0
  */
 final class WordPressPostScope
 {
+    /**
+     * Marks a global that did not exist when the snapshot was taken.
+     *
+     * @since 1.0.0
+     */
     private const UNSET_MARKER = "\0elemacy-unset\0";
 
-    /** @var array<string,mixed>|null */
+    /**
+     * Post globals saved on enter, or null when no post is entered.
+     *
+     * @since 1.0.0
+     *
+     * @var array<string,mixed>|null
+     */
     private ?array $snapshot = null;
 
+    /**
+     * Saves the current post globals and makes the given post current.
+     *
+     * @since 1.0.0
+     */
     public function enter(WP_Post $post): void
     {
         $this->snapshot = self::capture();
@@ -28,6 +44,11 @@ final class WordPressPostScope
         setup_postdata($post);
     }
 
+    /**
+     * Restores the post globals saved by enter(), if any.
+     *
+     * @since 1.0.0
+     */
     public function exit(): void
     {
         if (null === $this->snapshot) {
@@ -42,6 +63,8 @@ final class WordPressPostScope
      * Every native "current post" global as it is now, for restoring after
      * an item's enter() failed partway (see LoopRenderer).
      *
+     * @since 1.0.0
+     *
      * @return array<string,mixed>
      */
     public static function snapshot(): array
@@ -50,6 +73,10 @@ final class WordPressPostScope
     }
 
     /**
+     * Puts back the post globals held in a snapshot.
+     *
+     * @since 1.0.0
+     *
      * @param array<string,mixed> $snapshot What snapshot() returned.
      */
     public static function restore_snapshot(array $snapshot): void
@@ -57,7 +84,13 @@ final class WordPressPostScope
         self::restore($snapshot);
     }
 
-    /** @return array<string,mixed> */
+    /**
+     * Returns the current values of all post globals, marking the unset ones.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string,mixed>
+     */
     private static function capture(): array
     {
         $snapshot = [];
@@ -69,7 +102,13 @@ final class WordPressPostScope
         return $snapshot;
     }
 
-    /** @param array<string,mixed> $snapshot */
+    /**
+     * Writes a snapshot back to the globals, unsetting those that were not set.
+     *
+     * @since 1.0.0
+     *
+     * @param array<string,mixed> $snapshot
+     */
     private static function restore(array $snapshot): void
     {
         foreach ($snapshot as $key => $value) {
@@ -81,7 +120,13 @@ final class WordPressPostScope
         }
     }
 
-    /** @return string[] */
+    /**
+     * Returns the names of the globals that describe the current post.
+     *
+     * @since 1.0.0
+     *
+     * @return string[]
+     */
     private static function keys(): array
     {
         return ['post', 'id', 'authordata', 'currentday', 'currentmonth', 'page', 'pages', 'multipage', 'more', 'numpages'];

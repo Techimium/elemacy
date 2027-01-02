@@ -9,10 +9,15 @@ defined('ABSPATH') || exit;
  * listeners. Adds a form source.
  *
  * @since 1.0.0
- * @api
  */
 interface FormSourceRegistrarInterface
 {
-    /** @return bool False when refused: the key is already taken. */
+    /**
+     * Adds a form source under its key.
+     *
+     * @since 1.0.0
+     *
+     * @return bool False when refused: the key is already taken.
+     */
     public function register(FormSourceInterface $source): bool;
 }

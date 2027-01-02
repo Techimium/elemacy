@@ -376,11 +376,12 @@ final class PostCardTest extends IntegrationTestCase
 
     public function testAPasswordProtectedPostWithholdsItsExcerptAndFields(): void
     {
-        $id = $this->post('Locked', ['post_content' => 'Secret body', 'post_password' => 'pw'], ['price' => '42']);
+        // A value no post id or generated class can contain by chance.
+        $id = $this->post('Locked', ['post_content' => 'Secret body', 'post_password' => 'pw'], ['price' => 'Secret price']);
         $html = $this->card($id, [['part' => 'title'], ['part' => 'excerpt'], ['part' => 'custom_field', 'custom_field_key' => 'price']]);
 
         self::assertStringNotContainsString('Secret body', $html);
-        self::assertStringNotContainsString('42', $html);
+        self::assertStringNotContainsString('Secret price', $html);
     }
 
     public function testCustomFieldLinksAUrlValue(): void

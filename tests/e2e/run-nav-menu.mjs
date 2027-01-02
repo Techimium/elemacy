@@ -291,6 +291,30 @@ const scenarios = {
     await page.close();
   },
 
+  async 'The mobile dropdown adds no height when closed and opens over the page without moving it'(context) {
+    const page = await open(context, fixture.urls.horizontal, MOBILE);
+    const nav = widget(page, 'nmw0001');
+    const below = () => page.evaluate(() => {
+      const widgetBox = document.querySelector('.elementor-element-nmw0001').getBoundingClientRect();
+      const next = [...document.querySelectorAll('body *')].find(element => element.getBoundingClientRect().top >= widgetBox.bottom && element.offsetParent !== null && !element.closest('.elementor-element-nmw0001'));
+      return next ? next.getBoundingClientRect().top : null;
+    });
+    const rootHeight = (await box(nav.root)).height;
+    const toggleHeight = (await box(nav.toggle)).height;
+    assert.ok(Math.abs(rootHeight - toggleHeight) < 1.5, `The closed widget is as tall as its toggle (${rootHeight} vs ${toggleHeight}).`);
+    const before = await below();
+
+    await nav.toggle.click();
+    await page.waitForTimeout(400);
+    const dropdown = await box(nav.dropdown);
+    const root = await box(nav.root);
+    assert.ok(dropdown.height > 0, 'Open.');
+    const distance = await nav.dropdown.evaluate(element => parseFloat(getComputedStyle(element).marginTop) || 0);
+    assert.ok(Math.abs(dropdown.top - root.bottom - distance) < 1.5, 'The dropdown starts right under the widget, at the Dropdown distance.');
+    assert.equal(await below(), before, 'The content below stays where it was.');
+    await page.close();
+  },
+
   async 'Submenus in the mobile dropdown slide open in place, indented, and close from the indicator'(context) {
     const page = await open(context, fixture.urls.horizontal, MOBILE);
     const nav = widget(page, 'nmw0001');

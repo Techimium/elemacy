@@ -7,11 +7,17 @@ defined('ABSPATH') || exit;
 /**
  * The site's WordPress menus, as the Menu control lists them.
  *
- * @internal
+ * @since 1.0.0
  */
 final class MenuOptions
 {
-    /** @return array<string, string> Menu name by slug, in WordPress's order. */
+    /**
+     * Returns the site's menu names, keyed by slug.
+     *
+     * @since 1.0.0
+     *
+     * @return array<string, string> Menu name by slug, in WordPress's order.
+     */
     public static function all(): array
     {
         $options = [];

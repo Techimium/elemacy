@@ -7,10 +7,17 @@ defined('ABSPATH') || exit;
 use Elemacy\Http\Resource;
 
 /**
- * @internal
+ * REST representation of a block template.
+ *
+ * @since 1.0.0
  */
 class BlockTemplateResource extends Resource
 {
+    /**
+     * Returns the block template fields with its Elementor edit link.
+     *
+     * @since 1.0.0
+     */
     public function to_array()
     {
         return [

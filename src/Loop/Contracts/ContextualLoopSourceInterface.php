@@ -12,9 +12,14 @@ use Elemacy\Loop\LoopQuery;
  * the loop frame the loop renders inside, instead of from settings alone. Core
  * calls query() when a source implements this and get_items() otherwise.
  *
- * @api
+ * @since 1.0.0
  */
 interface ContextualLoopSourceInterface
 {
+    /**
+     * Returns the items for a loop query, including its loop context.
+     *
+     * @since 1.0.0
+     */
     public function query(LoopQuery $query): LoopResultDTO;
 }

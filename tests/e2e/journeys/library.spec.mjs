@@ -45,9 +45,9 @@ test('elemacy:journey:library:management @library @smoke', async ({ page, author
   await expect(page.getByText('No templates match your search or filter.', { exact: true })).toBeVisible();
   await page.getByPlaceholder(/^Search templates/).fill(renamed);
   await expect(templateCard(page, renamed)).toBeVisible();
+  // Loop Item is the only type the first release offers; Section is not a library type.
+  await expect(page.getByRole('tab', { name: 'Section', exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Loop Item', exact: true }).click();
-  await expect(templateCard(page, renamed)).toHaveCount(0);
-  await page.getByRole('tab', { name: 'Section', exact: true }).click();
   await expect(templateCard(page, renamed)).toBeVisible();
   await templateCard(page, renamed).getByRole('button', { name: 'Actions', exact: true }).click();
   const duplicate = page.waitForResponse(response => response.url().endsWith('/duplicate') && response.request().method() === 'POST');
@@ -59,7 +59,8 @@ test('elemacy:journey:library:management @library @smoke', async ({ page, author
   const copy = renamed + ' (Copy)';
   dialog = await openTemplateSettings(page, copy);
   await expect(dialog.getByRole('combobox', { name: 'Status', exact: true })).toHaveText('Draft');
-  await expect(dialog.getByRole('combobox', { name: 'Type', exact: true })).toHaveText('Section');
+  // With one type offered the form shows no type choice.
+  await expect(dialog.getByRole('combobox', { name: 'Type', exact: true })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await checkpoint('edited-and-duplicated');
   await templateCard(page, copy).getByRole('button', { name: 'Actions', exact: true }).click();

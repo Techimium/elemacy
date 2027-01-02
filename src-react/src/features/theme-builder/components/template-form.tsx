@@ -80,10 +80,31 @@ export function TemplateForm({ defaultValues, onSubmit, onSaveAndEdit, submitLab
     // the builder drops because the new type does not offer them are not an
     // edit; they arrive through onPrune.
     const edited = useRef(!creating);
+    // Set when the author picks another type: from then on, rules that leave
+    // nothing included give way to the new type's defaults, as the server
+    // does when it saves a type change.
+    const typeChanged = useRef(false);
+    const hasInclude = (rules: ConditionRule[] | undefined) =>
+        (rules ?? []).some((rule) => rule.operator === 'include');
+
     useEffect(() => {
-        if (!typeDefinition || edited.current) return;
-        form.setValue('conditions', withIds(typeDefinition));
+        if (!typeDefinition) return;
+        if (!edited.current) {
+            form.setValue('conditions', withIds(typeDefinition));
+            return;
+        }
+        if (!typeChanged.current) return;
+        if (typeDefinition.targeting === 'location') {
+            form.setValue('conditions', [], { shouldDirty: true });
+        } else if (!hasInclude(form.getValues('conditions'))) {
+            form.setValue('conditions', withIds(typeDefinition), { shouldDirty: true });
+        }
     }, [typeDefinition, form]);
+
+    const onPrune = (kept: ConditionRule[]) => {
+        const reseed = typeChanged.current && typeDefinition && !hasInclude(kept);
+        form.setValue('conditions', reseed ? withIds(typeDefinition) : kept, { shouldDirty: true });
+    };
 
     const runSave = form.handleSubmit(async (values) => {
         setPending('save');
@@ -131,7 +152,13 @@ export function TemplateForm({ defaultValues, onSubmit, onSaveAndEdit, submitLab
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>{__('Type', 'elemacy')}</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select
+                                onValueChange={(value) => {
+                                    if (value !== field.value) typeChanged.current = true;
+                                    field.onChange(value);
+                                }}
+                                defaultValue={field.value}
+                            >
                                 <FormControl>
                                     <SelectTrigger className="w-full" disabled={isLoadingTypes}>
                                         <SelectValue placeholder={__('Select a template type', 'elemacy')} />
@@ -155,7 +182,13 @@ export function TemplateForm({ defaultValues, onSubmit, onSaveAndEdit, submitLab
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>{__('Status', 'elemacy')}</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select
+                                onValueChange={(value) => {
+                                    if (value !== field.value) typeChanged.current = true;
+                                    field.onChange(value);
+                                }}
+                                defaultValue={field.value}
+                            >
                                 <FormControl>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder={__('Select a template status', 'elemacy')} />
@@ -189,7 +222,7 @@ export function TemplateForm({ defaultValues, onSubmit, onSaveAndEdit, submitLab
                                         edited.current = true;
                                         field.onChange(rules);
                                     }}
-                                    onPrune={field.onChange}
+                                    onPrune={onPrune}
                                     templateType={type}
                                     emptyMessage={__('No conditions — this template is not displayed anywhere. Add one to choose where it appears.', 'elemacy')}
                                 />

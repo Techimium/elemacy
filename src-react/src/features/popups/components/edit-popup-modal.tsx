@@ -4,6 +4,7 @@ import { PopupForm } from './popup-form';
 import type { CreatePopup, Popup, UpdatePopup } from '@/features/popups/schemas/popup';
 import { usePopup, useUpdatePopupMutation } from '@/features/popups/services/popup';
 import { DialogDescription, DialogTitle } from '@radix-ui/react-dialog';
+import { LoadError } from '@/components/load-error';
 import Spinner from '@/components/spinner';
 
 interface EditPopupModalProps {
@@ -14,7 +15,7 @@ interface EditPopupModalProps {
 }
 
 export function EditPopupModal({ popupId, open, onOpenChange, onSuccess }: EditPopupModalProps) {
-    const { data: popup, isLoading } = usePopup(open ? popupId : null);
+    const { data: popup, isLoadingError, refetch } = usePopup(open ? popupId : null);
     const { mutateAsync: updatePopup } = useUpdatePopupMutation();
 
     const onSubmit = async (values: UpdatePopup) => {
@@ -61,7 +62,13 @@ export function EditPopupModal({ popupId, open, onOpenChange, onSuccess }: EditP
                     </DialogDescription>
                 </DialogHeader>
 
-                {isLoading || !popup ? (
+                {isLoadingError ? (
+                    <LoadError
+                        title={__('This popup could not be loaded', 'elemacy')}
+                        description={__('Something went wrong while loading this popup. It has not been changed.', 'elemacy')}
+                        onRetry={() => refetch()}
+                    />
+                ) : !popup ? (
                     <div className="flex justify-center items-center h-40">
                         <Spinner />
                     </div>

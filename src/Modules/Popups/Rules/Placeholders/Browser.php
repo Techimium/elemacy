@@ -6,20 +6,37 @@ defined('ABSPATH') || exit;
 
 
 /**
- * @internal
+ * Placeholder for the browser rule, listed without a working check.
+ *
+ * @since 1.0.0
  */
 class Browser extends PlaceholderRule
 {
+    /**
+     * Returns the browser rule's name.
+     *
+     * @since 1.0.0
+     */
     public function get_name(): string
     {
         return 'browser';
     }
 
+    /**
+     * Returns the browser rule's label.
+     *
+     * @since 1.0.0
+     */
     public function get_label(): string
     {
         return __('By browser', 'elemacy');
     }
 
+    /**
+     * Returns the browser rule's settings schema.
+     *
+     * @since 1.0.0
+     */
     public function get_config_schema(): array
     {
         return [

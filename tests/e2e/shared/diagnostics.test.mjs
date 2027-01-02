@@ -18,3 +18,10 @@ test('native cancellation is recognized only around the Elemacy-to-editor naviga
   }
   assert.equal(isEditorNavigationCancellation(cancellation, []), false);
 });
+
+test('the invalid-state wording of the same cancellation is recognized too', () => {
+  const aborted = { name: 'InvalidStateError', message: 'Transition was aborted because of invalid state. ViewTransition opt-in disabled', stack: '', time: 10100 };
+  assert.equal(isEditorNavigationCancellation(aborted, [navigation]), true);
+  assert.equal(isEditorNavigationCancellation({ ...aborted, message: 'Something else' }, [navigation]), false);
+  assert.equal(isEditorNavigationCancellation({ ...aborted, time: 20000 }, [navigation]), false);
+});

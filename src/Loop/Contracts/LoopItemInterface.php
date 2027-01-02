@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
  * of data it wraps (a post, a term, a repeater row, an API response object,
  * ...).
  *
- * @api
+ * @since 1.0.0
  */
 interface LoopItemInterface
 {
@@ -18,6 +18,8 @@ interface LoopItemInterface
      * class token (see Support\LoopItemIdentity). Does not need to correspond
      * to a WordPress post.
      *
+     * @since 1.0.0
+     *
      * @return string
      */
     public function get_identity(): string;
@@ -25,6 +27,8 @@ interface LoopItemInterface
     /**
      * Resolves one field's value for this item. Meaning and available keys
      * are defined by whichever data source produced this item.
+     *
+     * @since 1.0.0
      *
      * @param string $key
      * @return mixed
@@ -37,12 +41,16 @@ interface LoopItemInterface
      * widget in the loop item template resolve correctly without knowing this
      * abstraction exists.
      *
+     * @since 1.0.0
+     *
      * @return void
      */
     public function enter(): void;
 
     /**
      * Tears down whatever enter() set up.
+     *
+     * @since 1.0.0
      *
      * @return void
      */

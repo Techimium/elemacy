@@ -106,7 +106,7 @@ try {
                 ['title' => 'Vegetables', 'items' => [['name' => 'Carrot', 'tags' => [['tag' => 'orange']]]]],
             ], $source), 'Could not save the nested rows.');
 
-            $paged = ['pagination_type' => 'load_more', 'rows_number' => 1];
+            $paged = ['pagination_type' => 'load_more', 'acf_repeater_number' => 1];
             $tag = $documents->create('Nested tag card ' . $s, 'loop', 'publish', elemacy_nr_container('nrc1', [
                 elemacy_nr_heading('nrh1', elemacy_nr_tag('tag', 0, '[T=')),
                 elemacy_nr_heading('nrh2', elemacy_nr_tag('name', 1, '[TI=')),
@@ -114,16 +114,16 @@ try {
             ]));
             $item = $documents->create('Nested item card ' . $s, 'loop', 'publish', elemacy_nr_container('nrc2', [
                 elemacy_nr_heading('nrh4', elemacy_nr_tag('name', 0, '[I=')),
-                elemacy_nr_grid('nrtags', ['data_source' => 'acf_repeater', 'repeater_field' => 'tags', 'source_type' => 'parent_row', 'template_id' => $tag] + $paged),
+                elemacy_nr_grid('nrtags', ['data_source' => 'acf_repeater', 'acf_repeater_field' => 'tags', 'acf_repeater_source' => 'parent_row', 'template_id' => $tag] + $paged),
             ]));
             $section = $documents->create('Nested section card ' . $s, 'loop', 'publish', elemacy_nr_container('nrc3', [
                 elemacy_nr_heading('nrh5', elemacy_nr_tag('title', 0, '[S=')),
-                elemacy_nr_grid('nritems', ['data_source' => 'acf_repeater', 'repeater_field' => 'items', 'source_type' => 'parent_row', 'template_id' => $item] + $paged),
+                elemacy_nr_grid('nritems', ['data_source' => 'acf_repeater', 'acf_repeater_field' => 'items', 'acf_repeater_source' => 'parent_row', 'template_id' => $item] + $paged),
             ]));
             $page_settings = get_post_meta($section, '_elementor_page_settings', true) ?: [];
             update_post_meta($section, '_elementor_page_settings', [
-                'preview_data_source' => 'acf_repeater', 'repeater_field' => "sections_$s",
-                'source_type' => 'specific_post', 'specific_post_id' => $source,
+                'preview_data_source' => 'acf_repeater', 'acf_repeater_field' => "sections_$s",
+                'acf_repeater_source' => 'specific_post', 'acf_repeater_post_id' => $source,
             ] + $page_settings);
 
             $host = wp_insert_post([
@@ -136,8 +136,8 @@ try {
             update_post_meta($host, '_elementor_version', ELEMENTOR_VERSION);
             update_post_meta($host, '_elementor_data', wp_slash((string) wp_json_encode(elemacy_nr_container('nrc4', [
                 elemacy_nr_grid('nrouter', [
-                    'data_source' => 'acf_repeater', 'repeater_field' => "sections_$s", 'source_type' => 'specific_post',
-                    'specific_post_id' => $source, 'template_id' => $section, 'rows_number' => 0,
+                    'data_source' => 'acf_repeater', 'acf_repeater_field' => "sections_$s", 'acf_repeater_source' => 'specific_post',
+                    'acf_repeater_post_id' => $source, 'template_id' => $section, 'acf_repeater_number' => 0,
                 ]),
             ]))));
 

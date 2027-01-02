@@ -14,20 +14,35 @@ use WP_Post;
 /**
  * The post's featured image, or a fallback.
  *
- * @internal
+ * @since 1.0.0
  */
 final class ImagePart extends AbstractPostCardPart
 {
+    /**
+     * Returns the Image part's key.
+     *
+     * @since 1.0.0
+     */
     public function key(): string
     {
         return 'image';
     }
 
+    /**
+     * Returns the Image part's label.
+     *
+     * @since 1.0.0
+     */
     public function label(): string
     {
         return esc_html__('Image', 'elemacy');
     }
 
+    /**
+     * Returns the Image part's default row settings.
+     *
+     * @since 1.0.0
+     */
     public function defaults(): array
     {
         return [
@@ -41,6 +56,11 @@ final class ImagePart extends AbstractPostCardPart
         ];
     }
 
+    /**
+     * Adds the Image part's content controls to the card rows.
+     *
+     * @since 1.0.0
+     */
     public function register_row_controls(Repeater $rows, array $condition): void
     {
         $defaults = $this->defaults();
@@ -96,6 +116,11 @@ final class ImagePart extends AbstractPostCardPart
         );
     }
 
+    /**
+     * Adds the card image's style section to the widget.
+     *
+     * @since 1.0.0
+     */
     public function register_style_section(BaseWidget $widget): void
     {
         $this->open_style_section($widget);
@@ -201,6 +226,11 @@ final class ImagePart extends AbstractPostCardPart
         $widget->end_controls_section();
     }
 
+    /**
+     * Returns the featured or fallback image, linked to the post if the row asks.
+     *
+     * @since 1.0.0
+     */
     public function render(WP_Post $post, array $row, PostCardContext $card): string
     {
         $id = (int) get_post_thumbnail_id($post);

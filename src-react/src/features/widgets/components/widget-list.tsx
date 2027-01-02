@@ -3,9 +3,11 @@ import { useWidgetsQuery, useToggleWidgetMutation } from "@/features/widgets/ser
 import { WidgetCard } from "@/features/widgets/components/widget-card";
 import Spinner from "@/components/spinner";
 import NoData from "@/components/no-data";
+import { LoadError } from "@/components/load-error";
+import { Card } from "@/components/ui/card";
 
 export function WidgetList() {
-    const { data: widgets, isLoading } = useWidgetsQuery();
+    const { data: widgets, isLoading, isError, refetch } = useWidgetsQuery();
     const { mutate: toggleWidget } = useToggleWidgetMutation();
 
     if (isLoading) {
@@ -13,6 +15,18 @@ export function WidgetList() {
             <div className="flex justify-center items-center h-64">
                 <Spinner />
             </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <Card>
+                <LoadError
+                    title={__("Widgets could not be loaded", "elemacy")}
+                    description={__("Something went wrong while loading your widgets. Their settings have not been changed.", "elemacy")}
+                    onRetry={() => refetch()}
+                />
+            </Card>
         );
     }
 

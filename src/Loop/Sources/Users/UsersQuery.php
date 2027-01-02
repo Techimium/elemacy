@@ -14,10 +14,15 @@ use WP_User_Query;
  * widget/document dependency; UsersDataSource delegates get_items() and
  * sanitize_ajax_settings() to an instance of this class.
  *
- * @internal
+ * @since 1.0.0
  */
 class UsersQuery
 {
+    /**
+     * Queries users and returns them as loop items with total and page counts.
+     *
+     * @since 1.0.0
+     */
     public function get_items(array $settings): LoopResultDTO
     {
         $settings = PublicLoopLimits::bound_ajax_page_size($settings, UsersSettings::NUMBER);
@@ -39,6 +44,11 @@ class UsersQuery
         return new LoopResultDTO($items, $total_items, $max_num_pages, true);
     }
 
+    /**
+     * Builds the user query arguments, including roles, paging and exclusion.
+     *
+     * @since 1.0.0
+     */
     protected function build_query_args(array $settings): array
     {
         $args = [
@@ -76,6 +86,11 @@ class UsersQuery
         return $args;
     }
 
+    /**
+     * Validates request settings for a users page, dropping unknown roles and values.
+     *
+     * @since 1.0.0
+     */
     public function sanitize_ajax_settings(array $raw_settings, int $paged): array
     {
         $roles = [];

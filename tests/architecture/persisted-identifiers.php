@@ -73,7 +73,6 @@ return [
     $returned('popups', 'src/Modules/Popups/Popups.php'),
 
     // Template type names (_elemacy_template_type).
-    $type('section', 'src/TemplateLibrary/LibraryBootstrap.php'),
     $type('loop', 'src/Modules/LoopBuilder/LoopBuilder.php'),
     $type('header', 'src/Modules/ThemeBuilder/ThemeBuilder.php'),
     $type('footer', 'src/Modules/ThemeBuilder/ThemeBuilder.php'),
@@ -126,6 +125,7 @@ return [
     $returned('elemacy-post-carousel', 'src/Modules/LoopBuilder/Widgets/PostCarousel/PostCarousel.php'),
     $returned('elemacy-form', 'src/Modules/FormBuilder/Widgets/Form/Form.php'),
     $returned('elemacy-search', 'src/Widgets/Search/Search.php'),
+    $returned('elemacy-post-comments', 'src/Widgets/PostComments/PostComments.php'),
     $returned('elemacy-acf-accordion', 'src/Widgets/AcfAccordion/AcfAccordion.php'),
     $returned('elemacy-acf-icon-list', 'src/Widgets/AcfIconList/AcfIconList.php'),
     $returned('elemacy-acf-gallery', 'src/Widgets/AcfGallery/AcfGallery.php'),
@@ -365,6 +365,12 @@ return [
     ['id' => 'name', 'file' => $form_widget, 'declaration' => "/'type'\\s*=>\\s*'text',\\s*'label'\\s*=>\\s*esc_html__\\('Name', 'elemacy'\\),[^\\]]*'custom_id'\\s*=>\\s*'name'/"],
     ['id' => 'email', 'file' => $form_widget, 'declaration' => "/'type'\\s*=>\\s*'email',\\s*'label'\\s*=>\\s*esc_html__\\('Email', 'elemacy'\\),[^\\]]*'custom_id'\\s*=>\\s*'email'/"],
     ['id' => 'message', 'file' => $form_widget, 'declaration' => "/'type'\\s*=>\\s*'textarea',\\s*'label'\\s*=>\\s*esc_html__\\('Message', 'elemacy'\\),[^\\]]*'custom_id'\\s*=>\\s*'message'/"],
+
+    // Controls Elemacy adds to Elementor's own elements and page settings,
+    // saved in every element's and document's settings. Every registered
+    // setting name and default is permanent (docs/CONTRACTS.md § Permanent
+    // identifiers); tests/integration/registered-settings.php pins them all.
+    ['id' => 'elemacy_custom_css', 'file' => 'src/Modules/CustomCss/Services/CustomCssManager.php', 'declaration' => "/add_control\\(\\s*'elemacy_custom_css'/"],
 
     // Stored post type, meta and option keys.
     ['id' => 'elemacy_library', 'file' => 'src/TemplateLibrary/LibraryPostType.php'],
