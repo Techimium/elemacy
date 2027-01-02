@@ -92,7 +92,8 @@
     border-inline-end: 0;
 }
 
-.elemacy-search-form__submit {
+/* The element name outranks a theme's own [type="submit"] and button colors. */
+button.elemacy-search-form__submit {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -113,8 +114,8 @@
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-.elemacy-search-form__submit:hover,
-.elemacy-search-form__submit:focus {
+button.elemacy-search-form__submit:hover,
+button.elemacy-search-form__submit:focus {
     background-color: #6a7378;
     outline: none;
 }

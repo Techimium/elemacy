@@ -129,6 +129,11 @@ async function carousel() {
   await page.locator('[data-id="fxcar01"] .elemacy-swiper-button-next').click();
   await page.waitForTimeout(800);
   check('The next arrow moves the carousel', await offset() !== before);
+  const arrowIcons = await page.locator('[data-id="fxcar01"] .elemacy-swiper-button').evaluateAll((arrows) => arrows.map((arrow) => {
+    const svg = arrow.querySelector('svg');
+    return svg ? svg.getBoundingClientRect().width : Boolean(arrow.querySelector('i')) && Boolean(document.querySelector('#elementor-icons-css'));
+  }));
+  check('Visitors see an icon in both carousel arrows', arrowIcons.length === 2 && arrowIcons.every(Boolean));
   for (const width of [390, 768, 1400]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(400);

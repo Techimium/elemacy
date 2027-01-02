@@ -29,7 +29,7 @@ You have a page you love. Now you need a header that matches, a contact form, an
 * **Dynamic Tags and ACF widgets** — connect designs to WordPress content and custom fields instead of retyping the same information.
 * **Navigation, search and finishing touches** — add a responsive nav menu, site logo, search form and Custom CSS.
 
-**Works with the free version of Elementor. Elementor Pro is not required.** ACF tools need Advanced Custom Fields; repeater and gallery features need those field types, such as those provided by ACF Pro. Elemacy Pro is an optional, separate addon for advanced targeting, popup analytics and custom ACF repeater loops.
+**Works with the free version of Elementor. Elementor Pro is not required.** ACF tools need Advanced Custom Fields or the free Secure Custom Fields plugin; repeater and gallery features need those field types, which Secure Custom Fields and ACF Pro provide. Elemacy Pro is an optional, separate addon for advanced targeting, popup analytics and custom ACF repeater loops.
 
 = Make the whole site feel like yours: Elementor Theme Builder =
 
@@ -120,7 +120,7 @@ Three free **ACF widgets** turn existing fields into finished content:
 * **ACF Icon List** displays repeater text with a shared icon and consistent styling.
 * **ACF Gallery** displays images from a gallery field in a styled grid.
 
-The widgets are included in Elemacy Free. Repeater and gallery fields are separate ACF capabilities, usually supplied by **ACF Pro**. An **Elemacy Pro** license does not include ACF Pro.
+The widgets are included in Elemacy Free. Repeater and gallery fields are separate capabilities, supplied by the free **Secure Custom Fields** plugin or by **ACF Pro**. An **Elemacy Pro** license does not include ACF Pro.
 
 = Help people find their way: Navigation, search and site identity =
 
@@ -177,7 +177,7 @@ The admin screens ship as a compiled script. Its human-readable source, and the 
 2. In WordPress, go to **Plugins → Add New**, search for **Elemacy**, then install and activate it. You can also upload the Elemacy plugin ZIP from **Plugins → Add New → Upload Plugin**.
 3. Open **Elemacy** in the admin menu and enable the modules and widgets you want to use.
 4. Edit a page with Elementor, or create a template from the Theme Builder or Template Library.
-5. For ACF features, activate Advanced Custom Fields and create the required fields. Repeater and gallery tools need the matching field-type support, such as ACF Pro.
+5. For ACF features, activate Secure Custom Fields (free) or Advanced Custom Fields and create the required fields. Repeater and gallery tools need the matching field types, which Secure Custom Fields and ACF Pro include.
 
 Requires WordPress 6.8+, PHP 7.4+ and Elementor 3.35.9+. Elementor Pro is optional. Elemacy Pro requires Elemacy Free 1.0.0 or newer.
 
@@ -209,7 +209,7 @@ Elemacy supports classic and block themes, with dedicated adapters for the theme
 
 = Do the ACF widgets require ACF Pro or Elemacy Pro? =
 
-ACF Accordion, ACF Icon List and ACF Gallery are Elemacy Free widgets. They need ACF plus the relevant repeater or gallery field type; these field types are supplied by ACF Pro or compatible field-type support. Elemacy Pro is needed when you want a custom Loop Item template for ACF repeater rows. ACF Pro and Elemacy Pro are separate products.
+ACF Accordion, ACF Icon List and ACF Gallery are Elemacy Free widgets. They need ACF plus the relevant repeater or gallery field type; these field types are supplied by ACF Pro or by the free Secure Custom Fields plugin. Elemacy Pro is needed when you want a custom Loop Item template for ACF repeater rows. ACF Pro and Elemacy Pro are separate products.
 
 = What form fields and actions are available? =
 

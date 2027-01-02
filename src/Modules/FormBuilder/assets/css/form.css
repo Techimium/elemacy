@@ -96,7 +96,8 @@ textarea.elemacy-form-control {
     resize: vertical;
 }
 
-.elemacy-form-button {
+/* The element name outranks a theme's own [type="submit"] and button colors. */
+button.elemacy-form-button {
     display: inline-block;
     padding: 12px 24px;
     background-color: var(--e-global-color-accent, #61ce70);
@@ -110,12 +111,12 @@ textarea.elemacy-form-control {
     text-align: center;
 }
 
-.elemacy-form-button:hover {
+button.elemacy-form-button:hover {
     /* Darkens whatever the background is, the site's Accent by default. */
     filter: brightness(0.92);
 }
 
-.elemacy-form-button:disabled {
+button.elemacy-form-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }

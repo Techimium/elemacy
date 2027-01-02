@@ -31,6 +31,7 @@ use Elemacy\Loop\Rendering\ItemPlacement;
 use Elemacy\TemplateLibrary\DTO\BlockTemplateListFilterDTO;
 use Elemacy\TemplateLibrary\Services\BlockTemplateService;
 use Elementor\Controls_Manager;
+use Elementor\Icons_Manager;
 use Elementor\Plugin;
 use Elemacy\Widgets\BaseWidget;
 
@@ -407,8 +408,8 @@ abstract class LoopWidget extends BaseWidget
         echo '</div>'; // End swiper element.
 
         if ($arrows) {
-            echo '<div class="elemacy-swiper-button elemacy-swiper-button-prev swiper-button-prev"><i class="eicon-chevron-left"></i></div>';
-            echo '<div class="elemacy-swiper-button elemacy-swiper-button-next swiper-button-next"><i class="eicon-chevron-right"></i></div>';
+            $this->render_arrow('prev', 'eicon-chevron-left');
+            $this->render_arrow('next', 'eicon-chevron-right');
         }
 
         if ($dots) {
@@ -416,6 +417,22 @@ abstract class LoopWidget extends BaseWidget
         }
 
         echo '</div>'; // End elemacy-loop-carousel-container.
+    }
+
+    /**
+     * Prints one slider arrow. Elementor draws its icon, as inline SVG on the
+     * sites where it does not load its icon font for visitors.
+     *
+     * @since 1.0.0
+     */
+    private function render_arrow(string $direction, string $icon): void
+    {
+        printf('<div class="elemacy-swiper-button elemacy-swiper-button-%1$s swiper-button-%1$s">', esc_attr($direction));
+        Icons_Manager::render_icon([
+            'value' => $icon,
+            'library' => 'eicons',
+        ], ['aria-hidden' => 'true']);
+        echo '</div>';
     }
 
     /**
