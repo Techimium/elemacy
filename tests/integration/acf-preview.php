@@ -21,6 +21,10 @@ final class AcfPreviewTest extends IntegrationTestCase
     /** @var array<string, mixed> */
     private array $request = [];
 
+    private bool $was_preview = false;
+
+    private int $user = 0;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -28,6 +32,8 @@ final class AcfPreviewTest extends IntegrationTestCase
             self::markTestSkipped('Requires ACF or Secure Custom Fields.');
         }
         $this->request = $_GET;
+        $this->was_preview = (bool) $GLOBALS['wp_query']->is_preview;
+        $this->user = get_current_user_id();
         acf_add_local_field_group([
             'key'      => self::GROUP,
             'title'    => 'Preview',
@@ -49,6 +55,8 @@ final class AcfPreviewTest extends IntegrationTestCase
     {
         try {
             $_GET = $this->request;
+            $GLOBALS['wp_query']->is_preview = $this->was_preview;
+            wp_set_current_user($this->user);
             wp_reset_postdata();
             if ($this->page) {
                 wp_delete_post($this->page, true);
@@ -115,8 +123,11 @@ final class AcfPreviewTest extends IntegrationTestCase
         return $revision;
     }
 
+    /** A preview as WordPress serves it; Secure Custom Fields also checks the query and the viewer. */
     private function preview(): void
     {
+        $GLOBALS['wp_query']->is_preview = true;
+        wp_set_current_user((int) get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID'])[0]);
         $_GET['preview'] = 'true';
         $_GET['preview_id'] = (string) $this->page;
         $GLOBALS['post'] = get_post($this->page);
