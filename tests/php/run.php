@@ -812,6 +812,7 @@ $fixture_63_classes = [
     LibraryBootstrap::class,
     PreviewManager::class,
     PreviewAssets::class,
+    \Elemacy\Integrations\Acf\PreviewFieldSource::class,
     QueryControlManager::class,
     TemplateAssetsRegistrar::class,
     \Elemacy\Core\Admin\CoreAdminMenu::class,
@@ -5472,7 +5473,7 @@ check('CoreServiceProvider builds every bootstrap through the container rather t
     $source = elemacy_code_without_comments(ELEMACY_PATH . 'src/Core/Providers/CoreServiceProvider.php');
 
     return false === strpos($source, '(new ')
-        && preg_match_all('/\$container->(?:make|singleton)\([A-Za-z]+::class\)->register_hooks\(\)/', $source) === 12;
+        && preg_match_all('/\$container->(?:make|singleton)\([A-Za-z]+::class\)->register_hooks\(\)/', $source) === 13;
 });
 
 check('Core\Preview\PreviewManager and Core\Documents\PreviewablePageBase source files import no concrete Elemacy\Modules\Widgets class', static function () {
@@ -6782,6 +6783,12 @@ if (!function_exists('get_term_meta')) {
 
 check('a term field is read from term meta when ACF is inactive', static fn() => !function_exists('get_field')
     && 'From the term' === (new \Elemacy\Integrations\Acf\AcfFieldReader())->get_field_value('subtitle', 'term_5'));
+
+$preview_results = json_decode((string) shell_exec('php ' . escapeshellarg(__DIR__ . '/acf-preview.php')), true);
+check('the ACF preview checks ran', static fn() => is_array($preview_results) && $preview_results);
+foreach ((array) $preview_results as $preview_check => $preview_passed) {
+    check('ACF preview: ' . $preview_check, static fn() => true === $preview_passed);
+}
 
 $tag_results = json_decode((string) shell_exec('php ' . escapeshellarg(__DIR__ . '/acf-logo-tags.php')), true);
 check('the ACF and Site Logo tag checks ran', static fn() => is_array($tag_results) && $tag_results);

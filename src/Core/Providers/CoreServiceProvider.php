@@ -47,6 +47,7 @@ use Elemacy\Loop\Contracts\AddressStepResolverRegistrarInterface;
 use Elemacy\Loop\Address\AddressStepResolverRegistry;
 use Elemacy\Integrations\Acf\Contracts\AcfRowCursorInterface;
 use Elemacy\Integrations\Acf\AcfCursor;
+use Elemacy\Integrations\Acf\PreviewFieldSource;
 use Elemacy\TemplateLibrary\Contracts\LibraryTypeRegistrarInterface;
 use Elemacy\Loop\Contracts\PlacementResolverRegistrarInterface;
 use Elemacy\Elementor\Contracts\QueryResolverRegistrarInterface;
@@ -135,6 +136,7 @@ class CoreServiceProvider implements ServiceProviderInterface
         $container->make(WidgetsBootstrap::class)->register_hooks();
         $container->make(PreviewManager::class)->register_hooks();
         $container->make(PreviewAssets::class)->register_hooks();
+        $container->make(PreviewFieldSource::class)->register_hooks();
         $container->make(QueryControlManager::class)->register_hooks();
         // Shared, so TemplateAssetsRegistrarInterface resolves to this hooked instance.
         $container->singleton(TemplateAssetsRegistrar::class)->register_hooks();

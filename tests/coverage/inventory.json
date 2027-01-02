@@ -3772,6 +3772,11 @@
       "path": "tests/integration/acf-field-tag.php"
     },
     {
+      "id": "elemacy:integration:acf-preview",
+      "layer": "native-integration",
+      "path": "tests/integration/acf-preview.php"
+    },
+    {
       "id": "elemacy:integration:widget-titles",
       "layer": "native-integration",
       "path": "tests/integration/widget-titles.php"

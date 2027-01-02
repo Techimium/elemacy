@@ -27,6 +27,7 @@
             <file>block-theme-menus.php</file>
             <file>post-comments-widget.php</file>
             <file>acf-field-tag.php</file>
+            <file>acf-preview.php</file>
             <file>widget-titles.php</file>
             <file>site-logo-widget.php</file>
             <file>singular-conditions.php</file>

@@ -307,6 +307,7 @@ Use the WordPress.org support forum for Elemacy Free. Report bugs or contribute 
 * Module management admin page — enable or disable individual feature modules
 * Elemacy Post Comments widget: the viewed post's comments and comment form in a Single template, with your theme's comments template or WordPress's on block themes
 * The ACF Field tag lists your fields by label and shows a field's default value on posts that never saved it
+* Previewing a page shows its ACF content, and ACF edits you have not saved yet
 * Popups start as a white box with dark text (Style > Box), and a Top Bar always spans the screen
 * Elemacy Nav Menu turns on Appearance > Menus for block themes such as Twenty Twenty-Five
 * Load More and Infinite Scroll keep the page's URL parameters, and work in a draft preview
